@@ -22,6 +22,7 @@ import dev.amble.ait.core.engine.SubSystem;
 import dev.amble.ait.core.engine.impl.GravitationalCircuit;
 import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.tardis.Tardis;
+import dev.amble.ait.core.tardis.handler.RealFlightHandler;
 import dev.amble.ait.core.tardis.util.TardisUtil;
 import dev.amble.ait.mixin.rwf.LivingEntityAccessor;
 import dev.amble.ait.module.planet.core.space.planet.Planet;
@@ -205,6 +206,17 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
         if (this.getWorld().isClient())
             CLIENT_SOUNDS.accept(this);
 
+        if (this.getWorld() instanceof ServerWorld && this.isLinked()) {
+            Tardis linked = this.tardis().get();
+
+            if (linked == null || !linked.flight().isFlying()) {
+                this.endStaleFlight(linked);
+                return;
+            }
+
+            linked.flight().heartbeat();
+        }
+
         if (this.getPlayer() == null && this.getWorld() instanceof ServerWorld world)
             this.tryMountPilot(world);
 
@@ -287,6 +299,54 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
         } else {
             this.landedTicks = 0;
         }
+    }
+
+    private void endStaleFlight(@Nullable Tardis tardis) {
+        if (this.getPlayer() instanceof ServerPlayerEntity player) {
+            player.stopRiding();
+
+            if (tardis == null) {
+                this.discard();
+                return;
+            }
+
+            if (this.interiorPos == null) {
+                TardisUtil.teleportInside(tardis.asServer(), player);
+            } else {
+                TardisUtil.teleportToInteriorPosition(tardis.asServer(), player, this.interiorPos);
+            }
+        }
+
+        this.discard();
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+
+        if (this.getWorld().isClient() || !(passenger instanceof ServerPlayerEntity player))
+            return;
+
+        RealFlightHandler.restorePilot(player);
+        this.pilot = player.getUuid();
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!this.getWorld().isClient() && this.isLinked() && reason.shouldDestroy()
+                && this.getWorld() instanceof ServerWorld world) {
+            Tardis tardis = this.tardis().get();
+
+            if (tardis != null && tardis.flight().isFlying())
+                tardis.flight().abandonFlight(world, this.getBlockPos());
+        }
+
+        super.remove(reason);
+    }
+
+    @Override
+    public boolean canUsePortals() {
+        return false;
     }
 
     private void tryMountPilot(ServerWorld world) {

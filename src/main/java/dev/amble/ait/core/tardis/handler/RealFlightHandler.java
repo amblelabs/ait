@@ -34,6 +34,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
 
     private static final ChunkTicketType<ChunkPos> FALLING_TICKET = ChunkTicketType.create("ait_falling", Comparator.comparingLong(ChunkPos::toLong));
     private static final int FALLING_TICKET_RADIUS = 2;
+    private static final int ORPHAN_TIMEOUT = 100;
 
     private static final BoolProperty IS_FALLING = new BoolProperty("falling", false);
     private static final BoolProperty FLYING = new BoolProperty("flying", false);
@@ -45,6 +46,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
 
     @Exclude private ServerWorld fallingWorld;
     @Exclude private ChunkPos fallingChunk;
+    @Exclude private int orphanTicks;
 
     static {
         TardisEvents.DEMAT.register(tardis -> {
@@ -76,6 +78,33 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
         } else {
             this.releaseFallingChunk();
         }
+
+        this.tickOrphan();
+    }
+
+    public void heartbeat() {
+        this.orphanTicks = 0;
+    }
+
+    private void tickOrphan() {
+        if (!this.flying.get()) {
+            this.orphanTicks = 0;
+            return;
+        }
+
+        if (++this.orphanTicks <= ORPHAN_TIMEOUT)
+            return;
+
+        this.orphanTicks = 0;
+        CachedDirectedGlobalPos pos = this.tardis.travel().position();
+
+        if (pos == null || pos.getWorld() == null) {
+            this.flying.set(false);
+            return;
+        }
+
+        AITMod.LOGGER.warn("TARDIS {} was flying with no flight entity, landing it at {}", this.tardis.getUuid(), pos);
+        this.abandonFlight(pos.getWorld(), pos.getPos());
     }
 
     private void holdFallingChunk() {
@@ -110,10 +139,12 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
     }
 
     public void tickFlight(ServerPlayerEntity player, BlockPos pos, boolean grounded) {
+        ServerWorld world = player.getServerWorld();
+
         if (grounded) {
-            tardis.travel().forcePosition(cached -> cached.pos(pos));
+            tardis.travel().forcePosition(cached -> cached.world(world.getRegistryKey()).pos(pos));
         } else {
-            tardis.travel().forcePosition(cached -> cached.pos(pos)
+            tardis.travel().forcePosition(cached -> cached.world(world.getRegistryKey()).pos(pos)
                     .rotation((byte) RotationPropertyHelper.fromYaw(player.getYaw())));
         }
 
@@ -174,8 +205,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
     public void exitFlight(ServerPlayerEntity player) {
         this.flying.set(false);
 
-        player.setInvisible(false);
-        player.setInvulnerable(false);
+        restorePilot(player);
 
         tardis.travel().forcePosition(cached -> cached.world(player.getServerWorld()));
         tardis.travel().forceDestination(tardis.travel().position());
@@ -191,8 +221,14 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
         tardis.travel().speed(0);
         tardis.travel().forcePosition(cached -> cached.world(world.getRegistryKey()).pos(pos));
         tardis.travel().forceDestination(tardis.travel().position());
+        tardis.travel().placeExterior(false);
 
         tardis.travel().finishRemat();
+    }
+
+    public static void restorePilot(ServerPlayerEntity player) {
+        player.setInvisible(false);
+        player.setInvulnerable(false);
     }
 
     public BoolValue falling() {
