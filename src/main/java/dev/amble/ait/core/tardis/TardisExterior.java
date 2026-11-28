@@ -5,8 +5,6 @@ import java.util.Optional;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisComponent;
 import dev.amble.ait.api.tardis.TardisEvents;
-import dev.amble.ait.client.tardis.ClientTardis;
-import dev.amble.ait.client.util.ClientTardisUtil;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
 import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.manager.ServerTardisManager;
@@ -75,9 +73,6 @@ public class TardisExterior extends TardisComponent {
     }
 
     private void setMissing() {
-        if (this.tardis instanceof ClientTardis clientTardis)
-            ClientTardisUtil.changeExteriorWithScreen(clientTardis, MISSING_VARIANT.id(), true);
-
         this.category = MISSING_CATEGORY;
         this.variant = MISSING_VARIANT;
     }

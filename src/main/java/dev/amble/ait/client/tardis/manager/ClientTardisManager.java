@@ -69,7 +69,8 @@ public class ClientTardisManager extends TardisManager<ClientTardis, MinecraftCl
     }
 
     private void remove(PacketByteBuf buf) {
-        this.lookup.remove(buf.readUuid());
+        UUID uuid = buf.readUuid();
+        MinecraftClient.getInstance().execute(() -> this.lookup.remove(uuid));
     }
 
     @Override
@@ -113,47 +114,58 @@ public class ClientTardisManager extends TardisManager<ClientTardis, MinecraftCl
     }
 
     private void syncTardis(PacketByteBuf buf) {
-        this.syncTardis(buf.readUuid(), buf.readString());
+        UUID uuid = buf.readUuid();
+        String json = buf.readString();
+
+        MinecraftClient.getInstance().execute(() -> this.syncTardis(uuid, json));
     }
 
     private void syncBulk(PacketByteBuf buf) {
         int count = buf.readInt();
+        UUID[] uuids = new UUID[count];
+        String[] jsons = new String[count];
 
         for (int i = 0; i < count; i++) {
-            this.syncTardis(buf);
+            uuids[i] = buf.readUuid();
+            jsons[i] = buf.readString();
         }
+
+        MinecraftClient.getInstance().execute(() -> {
+            for (int i = 0; i < count; i++) {
+                this.syncTardis(uuids[i], jsons[i]);
+            }
+        });
     }
 
     private void syncDelta(PacketByteBuf buf) {
         UUID id = buf.readUuid();
         int count = buf.readShort();
 
-        ClientTardis tardis = this.demandTardis(id);
-
-        TardisComponent[] components = new TardisComponent[count];
-        TardisComponent.IdLike[] ids = new TardisComponent.IdLike[count];
-
-        if (tardis == null)
-            return; // wait 'till the server sends a full update
+        String[] rawIds = new String[count];
+        String[] jsons = new String[count];
 
         for (int i = 0; i < count; i++) {
-            String rawId = buf.readString();
-            TardisComponent.IdLike idLike = TardisComponentRegistry.getInstance().get(rawId);
-            ids[i] = idLike;
-            TardisComponent component = this.networkGson.fromJson(buf.readString(), idLike.clazz());
-            if (component == null) {
-                AITMod.LOGGER.error("Received null component for id {} in TARDIS {}", rawId, tardis.getUuid());
-                continue;
-            }
-            components[i] = component;
+            rawIds[i] = buf.readString();
+            jsons[i] = buf.readString();
         }
+
         MinecraftClient.getInstance().execute(() -> {
-            for (int p = 0; p < components.length; p++) {
-                TardisComponent component = components[p];
-                if (component == null) continue;
+            ClientTardis tardis = this.demandTardis(id);
+
+            if (tardis == null)
+                return;
+
+            for (int i = 0; i < count; i++) {
+                TardisComponent.IdLike idLike = TardisComponentRegistry.getInstance().get(rawIds[i]);
+                TardisComponent component = this.networkGson.fromJson(jsons[i], idLike.clazz());
+
+                if (component == null) {
+                    AITMod.LOGGER.error("Received null component for id {} in TARDIS {}", rawIds[i], tardis.getUuid());
+                    continue;
+                }
 
                 TardisComponent.init(component, tardis, TardisComponent.InitContext.deserialize());
-                ids[p].set(tardis, component);
+                idLike.set(tardis, component);
             }
         });
     }
