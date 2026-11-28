@@ -2,6 +2,7 @@ package dev.amble.ait.client.renderers.machines;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.machines.UntemperedSchismModel;
+import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
 import dev.amble.ait.core.blockentities.UntemperedSchismBlockEntity;
 
 import net.minecraft.block.BlockState;
@@ -13,6 +14,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -44,5 +46,10 @@ public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> imp
                 1.0F, 1.0F, 1.0F);
 
         matrices.pop();
+    }
+
+    @Override
+    public boolean isInRenderDistance(T blockEntity, Vec3d vec3d) {
+        return Vec3d.ofCenter(blockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
     }
 }
