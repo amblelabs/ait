@@ -109,7 +109,7 @@ public class WaypointHandler extends KeyedTardisComponent {
             return prev;
         }
 
-        if (spawnItem && this.current != null && this.hasCartridge()) {
+        if (spawnItem && this.current != null && this.hasCartridge() && tardis.asServer().hasWorld()) {
             ItemEntity entity = new ItemEntity(tardis.asServer().world(),
                     console.getX(), console.getY() + 1, console.getZ(), this.createStack());
 
