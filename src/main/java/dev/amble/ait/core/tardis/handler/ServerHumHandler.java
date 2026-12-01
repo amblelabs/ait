@@ -51,6 +51,8 @@ public class ServerHumHandler extends TardisComponent {
     }
 
     private void updateClientHum() {
+        if (!this.tardis.asServer().hasWorld()) return;
+
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeIdentifier(this.current.sound().getId());
 
