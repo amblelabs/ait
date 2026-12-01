@@ -7,3 +7,4 @@
 - super secret tracking | by [@vmbbi](https://github.com/vmbbi) ([#2335](https://github.com/amblelabs/ait/pull/2335))
 - fix: make space sands prefer iron shovels | by [@drtheodor](https://github.com/drtheodor) ([#2342](https://github.com/amblelabs/ait/pull/2342))
 - fix: sneak to view repair time left, right click to take | by [@drtheodor](https://github.com/drtheodor) ([#2345](https://github.com/amblelabs/ait/pull/2345))
+- perf: don't load the tardis world if it can be avoided | by [@drtheodor](https://github.com/drtheodor) ([#2347](https://github.com/amblelabs/ait/pull/2347))
