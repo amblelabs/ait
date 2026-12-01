@@ -43,10 +43,16 @@ public class PermissionHandler extends KeyedTardisComponent {
                     if (tardis == null)
                         return;
 
-                    PermissionHandler permissions = tardis.handler(Id.PERMISSIONS);
                     Loyalty.Type type = buf.readEnumConstant(Loyalty.Type.class);
 
-                    server.execute(() -> permissions.p19Loyalty.set(type));
+                    server.execute(() -> {
+                        if (!tardis.loyalty().get(player).isOf(type)) {
+                            player.playSound(SoundEvents.CHAIN_BREAK, 1.0F, 1.0F);
+                            return;
+                        }
+                        
+                        tardis.<PermissionHandler>handler(Id.PERMISSIONS).p19Loyalty.set(type);
+                    });
                 })));
     }
 
