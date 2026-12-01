@@ -88,7 +88,7 @@ public class TardisSecurityScreen extends ConsoleScreen {
                 () -> onOff(this.tardis().travel().leaveBehind().get()));
         createTextButton(Text.translatable("screen.ait.security.hostile_alarms"), (button -> toggleHostileAlarms()),
                 () -> onOff(this.tardis().alarm().hostilePresence().get()));
-        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), (button -> changeMinimumLoyalty()),
+        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), (button -> changeMinimumLoyalty(button)),
                 () -> getMinimumLoyalty(this.tardis()).text());
         createTextButton(Text.translatable("screen.ait.security.receive_distress_calls"), (button -> receiveDistressCalls()),
                 () -> onOff(this.tardis().stats().receiveCalls().get()));
@@ -146,9 +146,10 @@ public class TardisSecurityScreen extends ConsoleScreen {
         SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), TravelHandlerBase.TOGGLE_LEAVE_BEHIND);
     }
 
-    private void changeMinimumLoyalty() {
+    private void changeMinimumLoyalty(int button) {
         ClientTardis tardis = this.tardis();
-        PermissionHandler.p19Loyalty(tardis, getMinimumLoyalty(tardis).next());
+        Loyalty.Type type = getMinimumLoyalty(tardis);
+        PermissionHandler.p19Loyalty(tardis, button == 0 ? type.next() : type.previous());
     }
 
     private static Loyalty.Type getMinimumLoyalty(ClientTardis tardis) {
