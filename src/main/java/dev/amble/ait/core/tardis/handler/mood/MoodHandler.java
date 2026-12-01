@@ -87,7 +87,7 @@ public class MoodHandler extends TardisComponent implements TardisTickable {
             return;
 
         this.moodEvent = moodEvent;
-        this.tardis.asServer().world().getPlayers().forEach(player -> player
+        if (this.tardis.asServer().hasWorld()) this.tardis.asServer().world().getPlayers().forEach(player -> player
                 .sendMessage(Text.literal(this.moodEvent.id().getPath()).formatted(Formatting.BOLD), true));
 
         raceMoods();
