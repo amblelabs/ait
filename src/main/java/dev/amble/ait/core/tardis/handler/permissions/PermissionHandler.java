@@ -48,7 +48,7 @@ public class PermissionHandler extends KeyedTardisComponent {
 
                     server.execute(() -> {
                         if (!tardis.loyalty().get(player).isOf(type)) {
-                            player.playSound(SoundEvents.CHAIN_BREAK, 1.0F, 1.0F);
+                            player.playSound(SoundEvents.BLOCK_CHAIN_BREAK, 1.0F, 1.0F);
                             return;
                         }
                         
