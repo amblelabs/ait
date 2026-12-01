@@ -64,26 +64,28 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
         if (tardis.sequence().hasActiveSequence())
             tardis.sequence().setActiveSequence(null, true);
 
-        ServerWorld world = tardis.asServer().world();
+        if (tardis.asServer().hasWorld()) {
+            ServerWorld world = tardis.asServer().world();
 
-        tardis.getDesktop().getConsolePos().forEach(console -> {
-            startCrashEffects(tardis, console);
-        });
-
-        Random random = AITMod.RANDOM;
-
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            float xVel = random.nextFloat(-2f, 3f);
-            float yVel = random.nextFloat(-1f, 2f);
-            float zVel = random.nextFloat(-2f, 3f);
-
-            player.setVelocity(xVel * power, yVel * power, zVel * power);
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40 * power, 1, true, false, false));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40 * power, 1, true, false, false));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 40 * power, 2, true, false, false));
-
-            int damage = (int) Math.round(0.5 * power);
-            player.damage(world.getDamageSources().generic(), damage);
+            tardis.getDesktop().getConsolePos().forEach(console -> {
+                startCrashEffects(tardis, console);
+            });
+    
+            Random random = AITMod.RANDOM;
+    
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                float xVel = random.nextFloat(-2f, 3f);
+                float yVel = random.nextFloat(-1f, 2f);
+                float zVel = random.nextFloat(-2f, 3f);
+    
+                player.setVelocity(xVel * power, yVel * power, zVel * power);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40 * power, 1, true, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40 * power, 1, true, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 40 * power, 2, true, false, false));
+    
+                int damage = (int) Math.round(0.5 * power);
+                player.damage(world.getDamageSources().generic(), damage);
+            }
         }
 
         tardis.door().setLocked(true);
@@ -107,8 +109,8 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
         }
 
         // play new arpalarm music - its stereo so it shouldn't matter where it's played from
-        if (random.nextInt(0, 15) == 2){
-            tardis.asServer().world().playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
+        if (AITMod.RANDOM.nextInt(0, 15) == 2){
+            world.playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
         }
 
         TardisEvents.CRASH.invoker().onCrash(tardis);
