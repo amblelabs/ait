@@ -73,7 +73,7 @@ public class DataCommand {
         source.sendMessage(Text.translatable("command.ait.data.get",
                 value.getProperty().getName(), json));
 
-        return bbj == null ? 0 : obj.hashCode();
+        return obj == null ? 0 : obj.hashCode();
     }
 
     @SuppressWarnings("unchecked")
