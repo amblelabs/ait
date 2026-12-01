@@ -91,7 +91,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
 
         PermissionHandler permissions = tardis.handler(Id.PERMISSIONS);
         Loyalty.Type p19 = permissions.p19Loyalty().get();
-        
+
         if (prevLoyalty != null && prevLoyalty.isOf(p19) && !loyalty.isOf(p19)) {
             Loyalty maxLoyalty = null;
             UUID found = null;
@@ -101,7 +101,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
 
                 if (entry.getKey().equals(player.getUuid()))
                     pLoyalty = loyalty;
-                
+
                 if (maxLoyalty == null || maxLoyalty.smallerThan(pLoyalty)) {
                     found = entry.getKey();
                     maxLoyalty = pLoyalty;

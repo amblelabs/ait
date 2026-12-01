@@ -100,7 +100,7 @@ public record Loyalty(int level, Type type) {
         public Type next() {
             return VALUES[(this.ordinal() + 1) % VALUES.length];
         }
-        
+
         public Type previous() {
             return VALUES[(this.ordinal() + VALUES.length - 1) % VALUES.length];
         }

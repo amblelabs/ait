@@ -51,7 +51,7 @@ public class PermissionHandler extends KeyedTardisComponent {
                             player.playSound(SoundEvents.BLOCK_CHAIN_BREAK, 1.0F, 1.0F);
                             return;
                         }
-                        
+
                         tardis.<PermissionHandler>handler(Id.PERMISSIONS).p19Loyalty.set(type);
                     });
                 })));

@@ -89,7 +89,7 @@ public class TardisSecurityScreen extends ConsoleScreen {
                 () -> onOff(this.tardis().travel().leaveBehind().get()));
         createTextButton(Text.translatable("screen.ait.security.hostile_alarms"), (button -> toggleHostileAlarms()),
                 () -> onOff(this.tardis().alarm().hostilePresence().get()));
-        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), b -> changeMinimumLoyalty(true), 
+        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), b -> changeMinimumLoyalty(true),
                 b -> changeMinimumLoyalty(false), () -> getMinimumLoyalty(this.tardis()).text());
         createTextButton(Text.translatable("screen.ait.security.receive_distress_calls"), (button -> receiveDistressCalls()),
                 () -> onOff(this.tardis().stats().receiveCalls().get()));
@@ -184,7 +184,7 @@ public class TardisSecurityScreen extends ConsoleScreen {
 
         var widget = new FlexiblePressableTextWidget(left + PADDING, y, this.textRenderer.getWidth(text), 10, text, onPress, this.textRenderer);
         widget.setRightClickAction(onAltPress);
-        
+
         this.addButton(widget);
 
         if (value != null)
@@ -246,15 +246,15 @@ public class TardisSecurityScreen extends ConsoleScreen {
 
     static class FlexiblePressableTextWidget extends PressableTextWidget {
         private ButtonWidget.PressAction rightClickAction;
-    
+
         public FlexiblePressableTextWidget(int x, int y, int width, int height, Text text, ButtonWidget.PressAction onPress, TextRenderer textRenderer) {
             super(x, y, width, height, text, onPress, textRenderer);
         }
-    
+
         public void setRightClickAction(ButtonWidget.PressAction action) {
             this.rightClickAction = action;
         }
-    
+
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button == 1 && this.rightClickAction != null && this.clicked(mouseX, mouseY)) {
