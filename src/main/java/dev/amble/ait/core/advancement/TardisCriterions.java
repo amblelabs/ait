@@ -47,6 +47,7 @@ public class TardisCriterions {
                                     .getPlayers().forEach(player -> TardisCriterions.CRASH.trigger(player)));
 
         TardisEvents.ENTER_FLIGHT.register(tardis -> {
+            if (!tardis.asServer().hasWorld()) return;
             tardis.asServer().world().getPlayers().forEach(player -> {
                 TardisCriterions.TAKEOFF.trigger(player);
 
@@ -82,14 +83,14 @@ public class TardisCriterions {
         });
 
         TardisEvents.SUBSYSTEM_ENABLE.register(system -> {
-            if (system.isClient() || system instanceof EngineSystem)
+            if (system.isClient() || system instanceof EngineSystem || !system.tardis().asServer().hasWorld())
                 return;
 
             system.tardis().asServer().world().getPlayers().forEach(player ->
                     TardisCriterions.ENABLE_SUBSYSTEM.trigger(player));
         });
         TardisEvents.SUBSYSTEM_REPAIR.register(system -> {
-            if (system.isClient())
+            if (system.isClient() || !system.tardis().asServer().hasWorld())
                 return;
 
             system.tardis().asServer().world().getPlayers().forEach(player ->
