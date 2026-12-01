@@ -123,7 +123,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
             this.refreshUnlocks();
         }
 
-        if (server.getTicks() % 40 != 0)
+        if (server.getTicks() % 40 != 0 || !tardis.asServer().hasWorld())
             return;
 
         for (ServerPlayerEntity player : tardis.asServer().world().getPlayers()) {
@@ -230,7 +230,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
     }
 
     public ServerPlayerEntity getLoyalPlayerInside() {
-        if (!(this.tardis instanceof ServerTardis serverTardis))
+        if (!(this.tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld())
             return null;
 
         ServerPlayerEntity highest = null;

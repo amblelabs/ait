@@ -41,7 +41,7 @@ public class SonicHandler extends KeyedTardisComponent implements ArtronHolderIt
                     server.execute(() -> {
                         if (!tardis.isUnlocked(SonicRegistry.getInstance().get(id))) return;
 
-                        if (!tardis.world().isChunkLoaded(pos)) return;
+                        if (!tardis.hasWorld() || !tardis.world().isChunkLoaded(pos)) return;
 
                         if (!(tardis.world().getBlockEntity(pos) instanceof ConsoleBlockEntity consoleBlockEntity)) return;
 

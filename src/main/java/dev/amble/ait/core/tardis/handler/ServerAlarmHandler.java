@@ -175,7 +175,7 @@ public class ServerAlarmHandler extends KeyedTardisComponent implements TardisTi
             tardis.travel().position().getWorld().playSound(null, tardis.travel().position().getPos(),
                     AITSounds.CLOISTER, SoundCategory.AMBIENT, volume, pitch);
 
-            if (currentAlarm != null) {
+            if (currentAlarm != null && tardis.asServer().hasWorld()) {
                 tardis.asServer().world().getPlayers().forEach(player -> {
                     currentAlarm.sendMessage(player);
                 });

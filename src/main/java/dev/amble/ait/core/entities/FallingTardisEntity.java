@@ -184,12 +184,14 @@ public class FallingTardisEntity extends LinkableDummyEntity implements ISpaceIm
 
         boolean isCrashing = travel.isCrashing();
 
-        tardis.asServer().world().getPlayers().forEach(player -> {
-            SoundEvent sound = isCrashing ? SoundEvents.ENTITY_GENERIC_EXPLODE : AITSounds.LAND_CRASH;
-            float volume = isCrashing ? 1.0F : 3.0F;
-
-            player.playSound(sound, volume, 1.0f);
-        });
+        if (tardis.asServer().hasWorld()) {
+            tardis.asServer().world().getPlayers().forEach(player -> {
+                SoundEvent sound = isCrashing ? SoundEvents.ENTITY_GENERIC_EXPLODE : AITSounds.LAND_CRASH;
+                float volume = isCrashing ? 1.0F : 3.0F;
+    
+                player.playSound(sound, volume, 1.0f);
+            });
+        }
 
         if (isCrashing) {
             this.getWorld().createExplosion(this, null, TardisUtil.EXPLOSION_BEHAVIOR, this.getPos(), 10, TardisUtil.doCreateFire(this.getWorld()),

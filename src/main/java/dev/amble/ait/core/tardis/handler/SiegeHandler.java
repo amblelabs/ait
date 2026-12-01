@@ -157,7 +157,7 @@ public class SiegeHandler extends KeyedTardisComponent implements TardisTickable
 
         this.siegeTime += 1;
 
-        if (server.getTicks() % 10 == 0)
+        if (server.getTicks() % 10 == 0 || !this.tardis.asServer().hasWorld())
             return;
 
         boolean freeze = this.siegeTime > 60 * 20 && !this.isSiegeBeingHeld()
