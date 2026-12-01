@@ -68,7 +68,7 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
             ServerWorld world = tardis.asServer().world();
 
             tardis.getDesktop().getConsolePos().forEach(console -> {
-                startCrashEffects(tardis, console);
+                TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
             });
     
             Random random = AITMod.RANDOM;
@@ -85,6 +85,11 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
     
                 int damage = (int) Math.round(0.5 * power);
                 player.damage(world.getDamageSources().generic(), damage);
+            }
+
+            // play new arpalarm music - its stereo so it shouldn't matter where it's played from
+            if (AITMod.RANDOM.nextInt(0, 15) <= 5) {
+                world.playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
             }
         }
 
@@ -108,16 +113,6 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
             tardis.crash().setState(TardisCrashHandler.State.UNSTABLE);
         }
 
-        // play new arpalarm music - its stereo so it shouldn't matter where it's played from
-        if (AITMod.RANDOM.nextInt(0, 15) == 2){
-            world.playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
-        }
-
         TardisEvents.CRASH.invoker().onCrash(tardis);
-    }
-
-    default void startCrashEffects(Tardis tardis, BlockPos console) {
-        ServerWorld world = tardis.asServer().world();
-        TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
     }
 }
