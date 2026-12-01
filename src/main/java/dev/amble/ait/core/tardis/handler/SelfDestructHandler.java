@@ -80,6 +80,7 @@ public class SelfDestructHandler extends KeyedTardisComponent implements TardisT
     }
 
     private void warnPlayers() {
+        if (!this.tardis.asServer().hasWorld()) return;
         for (PlayerEntity player : this.tardis.asServer().world().getPlayers()) {
             player.sendMessage(Text.translatable("tardis.message.self_destruct.warning").formatted(Formatting.RED),
                     true);
