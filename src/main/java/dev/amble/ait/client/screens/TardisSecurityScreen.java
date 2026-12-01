@@ -18,6 +18,7 @@ import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.data.Loyalty;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -88,8 +89,8 @@ public class TardisSecurityScreen extends ConsoleScreen {
                 () -> onOff(this.tardis().travel().leaveBehind().get()));
         createTextButton(Text.translatable("screen.ait.security.hostile_alarms"), (button -> toggleHostileAlarms()),
                 () -> onOff(this.tardis().alarm().hostilePresence().get()));
-        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), (button -> changeMinimumLoyalty()),
-                () -> getMinimumLoyalty(this.tardis()).text());
+        createTextButton(Text.translatable("screen.ait.security.minimum_loyalty"), b -> changeMinimumLoyalty(true), 
+                b -> changeMinimumLoyalty(false), () -> getMinimumLoyalty(this.tardis()).text());
         createTextButton(Text.translatable("screen.ait.security.receive_distress_calls"), (button -> receiveDistressCalls()),
                 () -> onOff(this.tardis().stats().receiveCalls().get()));
 
@@ -146,9 +147,10 @@ public class TardisSecurityScreen extends ConsoleScreen {
         SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), TravelHandlerBase.TOGGLE_LEAVE_BEHIND);
     }
 
-    private void changeMinimumLoyalty() {
+    private void changeMinimumLoyalty(boolean next) {
         ClientTardis tardis = this.tardis();
-        PermissionHandler.p19Loyalty(tardis, getMinimumLoyalty(tardis).next());
+        Loyalty.Type type = getMinimumLoyalty(tardis);
+        PermissionHandler.p19Loyalty(tardis, next ? type.next() : type.previous());
     }
 
     private static Loyalty.Type getMinimumLoyalty(ClientTardis tardis) {
@@ -174,10 +176,16 @@ public class TardisSecurityScreen extends ConsoleScreen {
     }
 
     private void createTextButton(Text text, ButtonWidget.PressAction onPress, Supplier<Text> value) {
+        this.createTextButton(text, onPress, null, value);
+    }
+
+    private void createTextButton(Text text, ButtonWidget.PressAction onPress, ButtonWidget.PressAction onAltPress, Supplier<Text> value) {
         int y = this.rowY(choicesCount);
 
-        this.addButton(new PressableTextWidget(left + PADDING, y, this.textRenderer.getWidth(text), 10, text,
-                onPress, this.textRenderer));
+        var widget = new FlexiblePressableTextWidget(left + PADDING, y, this.textRenderer.getWidth(text), 10, text, onPress, this.textRenderer);
+        widget.setRightClickAction(onAltPress);
+        
+        this.addButton(widget);
 
         if (value != null)
             this.rows.add(new Row(text, y, value));
@@ -233,6 +241,28 @@ public class TardisSecurityScreen extends ConsoleScreen {
 
             context.drawTexture(TEXTURE, left + BORDER, top + BORDER + offset, innerWidth, height,
                     BORDER, BORDER, innerSourceWidth, height, 256, 256);
+        }
+    }
+
+    static class FlexiblePressableTextWidget extends PressableTextWidget {
+        private ButtonWidget.PressAction rightClickAction;
+    
+        public FlexiblePressableTextWidget(int x, int y, int width, int height, Text text, ButtonWidget.PressAction onPress, TextRenderer textRenderer) {
+            super(x, y, width, height, text, onPress, textRenderer);
+        }
+    
+        public void setRightClickAction(ButtonWidget.PressAction action) {
+            this.rightClickAction = action;
+        }
+    
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (button == 1 && this.rightClickAction != null && this.clicked(mouseX, mouseY)) {
+                this.playDownSound(MinecraftClient.getInstance().getSoundManager());
+                this.rightClickAction.onPress(this);
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
         }
     }
 }

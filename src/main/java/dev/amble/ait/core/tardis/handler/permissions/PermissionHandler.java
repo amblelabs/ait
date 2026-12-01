@@ -16,6 +16,7 @@ import dev.amble.ait.data.properties.Value;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
 public class PermissionHandler extends KeyedTardisComponent {
@@ -43,10 +44,16 @@ public class PermissionHandler extends KeyedTardisComponent {
                     if (tardis == null)
                         return;
 
-                    PermissionHandler permissions = tardis.handler(Id.PERMISSIONS);
                     Loyalty.Type type = buf.readEnumConstant(Loyalty.Type.class);
 
-                    server.execute(() -> permissions.p19Loyalty.set(type));
+                    server.execute(() -> {
+                        if (!tardis.loyalty().get(player).isOf(type)) {
+                            player.playSound(SoundEvents.BLOCK_CHAIN_BREAK, 1.0F, 1.0F);
+                            return;
+                        }
+                        
+                        tardis.<PermissionHandler>handler(Id.PERMISSIONS).p19Loyalty.set(type);
+                    });
                 })));
     }
 
