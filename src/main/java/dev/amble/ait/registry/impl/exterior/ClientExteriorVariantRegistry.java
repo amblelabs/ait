@@ -125,7 +125,11 @@ public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteri
                 return variant.model().map(modelId -> BedrockModelRegistry.getInstance().get(modelId))
                         .map(BedrockExteriorModel::new).orElseGet(() -> {
                     var parent = getInstance().get(variant.getParentId());
-                    if (parent == null) return ClientExteriorVariantRegistry.CAPSULE_DEFAULT.model();
+
+                    if (parent == null) {
+                        AITMod.LOGGER.info("Missing model '{}' for variant '{}'", variant.model(), variant.id());
+                        return ClientExteriorVariantRegistry.CAPSULE_DEFAULT.model();
+                    }
 
                     return parent.model();
                 });
