@@ -20,6 +20,7 @@ import dev.amble.ait.core.sounds.landing.LandingNotificationRegistry;
 import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.tardis.animation.v2.TardisAnimation;
 import dev.amble.ait.core.tardis.animation.v2.datapack.TardisAnimationRegistry;
+import dev.amble.ait.core.tardis.handler.permission.PermissionHandler;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReference;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReferenceRegistry;
 import dev.amble.ait.data.Exclude;
@@ -85,8 +86,31 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
     }
 
     public Loyalty set(ServerPlayerEntity player, Loyalty loyalty) {
-        this.data.put(player.getUuid(), loyalty);
+        Loyalty prevLoyalty = this.data.put(player.getUuid(), loyalty);
         this.unlock(player, loyalty);
+
+        PermissionHandler permissions = tardis.handler(Id.PERMISSIONS);
+        Loyalty.Type p19 = permissions.p19Loyalty().get();
+        
+        if (prevLoyalty != null && prevLoyalty.isOf(p19) && !loyalty.isOf(p19)) {
+            Loyalty maxLoyalty;
+            UUID found;
+
+            for (Map.Entry<UUID, Loyalty> entry : this.data.entrySet()) {
+                Loyalty pLoyalty = entry.getValue();
+
+                if (entry.getKey().equals(player.getUuid()))
+                    pLoyalty = loyalty;
+                
+                if (maxLoyalty.smallerThan(pLoyalty)) {
+                    found = entry.getKey();
+                    maxLoyalty = pLoyalty;
+                }
+            }
+
+            if (found.equals(player.getUuid()))
+                permissions.p19Loyalty().set(loyalty.type());
+        }
 
         this.sync();
         return loyalty;
