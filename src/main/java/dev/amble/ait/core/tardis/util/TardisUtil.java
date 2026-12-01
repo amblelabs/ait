@@ -509,7 +509,7 @@ public class TardisUtil {
     }
 
     public static boolean isInteriorEmpty(ServerTardis tardis) {
-        return tardis.hasWorld() ? tardis.world().getPlayers().isEmpty() : List.of();
+        return tardis.hasWorld() ? tardis.world().getPlayers().isEmpty() : true;
     }
 
     public static void sendMessageToInterior(ServerTardis tardis, Text text) {
