@@ -7,6 +7,7 @@ import dev.amble.lib.container.impl.BlockContainer;
 import dev.amble.lib.datagen.util.AutomaticModel;
 import dev.amble.lib.datagen.util.NoBlockDrop;
 import dev.amble.lib.datagen.util.PickaxeMineable;
+import dev.amble.lib.datagen.util.ShovelMineable;
 import dev.amble.lib.item.AItemSettings;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 
@@ -160,6 +161,7 @@ public class PlanetBlocks extends BlockContainer {
 
         // Sand
 
+    @ShovelMineable(tool = ShovelMineable.Tool.IRON)
     public static final Block MARTIAN_SAND = new FallingBlock(
             AbstractBlock.Settings.copy(Blocks.SAND));
 
@@ -350,6 +352,7 @@ public class PlanetBlocks extends BlockContainer {
 
         // Sand (Regolith)
 
+    @ShovelMineable(tool = ShovelMineable.Tool.IRON)
     public static final Block REGOLITH = new FallingBlock(
             AbstractBlock.Settings.copy(Blocks.SAND));
 
