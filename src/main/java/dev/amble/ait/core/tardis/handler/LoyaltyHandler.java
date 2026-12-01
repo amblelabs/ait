@@ -123,7 +123,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
             this.refreshUnlocks();
         }
 
-        if (server.getTicks() % 40 != 0)
+        if (server.getTicks() % 40 != 0 || !tardis.hasWorld())
             return;
 
         for (ServerPlayerEntity player : tardis.asServer().world().getPlayers()) {
