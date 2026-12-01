@@ -149,12 +149,12 @@ public class MoodEventPoolRegistry {
 
         ADD_LOYALTY = register(
                 MoodDictatedEvent.Builder.create(AITMod.id("add_loyalty"),
-                        tardis -> tardis.world().getPlayers()
+                        tardis -> if (tardis.asServer().hasWorld()) tardis.world().getPlayers()
                                 .forEach(player -> tardis.loyalty().get(player).add(7)),
                         1, TardisMood.Alignment.POSITIVE));
 
         RANDOM_XP_GRANT = register(MoodDictatedEvent.Builder.create(AITMod.id("random_xp_grant"),
-                tardis -> tardis.world().getPlayers()
+                tardis -> if (tardis.asServer().hasWorld()) tardis.world().getPlayers()
                         .forEach(player -> player
                                 .addExperience((int) (player.getNextLevelExperience() + player.experienceProgress))),
                 1, TardisMood.Alignment.POSITIVE));
