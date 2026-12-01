@@ -93,8 +93,8 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
         Loyalty.Type p19 = permissions.p19Loyalty().get();
         
         if (prevLoyalty != null && prevLoyalty.isOf(p19) && !loyalty.isOf(p19)) {
-            Loyalty maxLoyalty;
-            UUID found;
+            Loyalty maxLoyalty = null;
+            UUID found = null;
 
             for (Map.Entry<UUID, Loyalty> entry : this.data.entrySet()) {
                 Loyalty pLoyalty = entry.getValue();
@@ -102,13 +102,13 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
                 if (entry.getKey().equals(player.getUuid()))
                     pLoyalty = loyalty;
                 
-                if (maxLoyalty.smallerThan(pLoyalty)) {
+                if (maxLoyalty == null || maxLoyalty.smallerThan(pLoyalty)) {
                     found = entry.getKey();
                     maxLoyalty = pLoyalty;
                 }
             }
 
-            if (found.equals(player.getUuid()))
+            if (found != null && found.equals(player.getUuid()))
                 permissions.p19Loyalty().set(loyalty.type());
         }
 
