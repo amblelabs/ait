@@ -16,6 +16,7 @@ import dev.amble.ait.data.properties.Value;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
 public class PermissionHandler extends KeyedTardisComponent {
