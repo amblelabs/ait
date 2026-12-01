@@ -122,15 +122,13 @@ public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteri
 
             @Override
             public ExteriorModel model() {
-                if (variant.model().isPresent()) {
-                    return new BedrockExteriorModel(BedrockModelRegistry.getInstance().get(variant.model().get()));
-                }
+                return variant.model().map(modelId -> BedrockModelRegistry.getInstance().get(modelId))
+                        .map(BedrockExteriorModel::new).orElseGet(() -> {
+                    var parent = getInstance().get(variant.getParentId());
+                    if (parent == null) return ClientExteriorVariantRegistry.CAPSULE_DEFAULT.model();
 
-                var parent = getInstance().get(variant.getParentId());
-
-                if (parent == null) return ClientExteriorVariantRegistry.CAPSULE_DEFAULT.model();
-
-                return parent.model();
+                    return parent.model();
+                });
             }
 
             @Override
