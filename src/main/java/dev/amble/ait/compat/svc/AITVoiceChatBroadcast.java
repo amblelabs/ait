@@ -88,6 +88,6 @@ public final class AITVoiceChatBroadcast {
     }
 
     private static void refresh(ServerTardis tardis) {
-        LISTENERS.put(tardis.getUuid(), tardis.world().getPlayers().stream().map(Entity::getUuid).toList());
+        LISTENERS.put(tardis.getUuid(), tardis.asServer().hasWorld() ? tardis.world().getPlayers().stream().map(Entity::getUuid).toList() : List.of());
     }
 }
