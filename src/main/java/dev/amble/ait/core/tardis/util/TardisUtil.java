@@ -479,7 +479,7 @@ public class TardisUtil {
     }
 
     public static List<LivingEntity> getLivingEntitiesInInterior(Tardis tardis, int area) {
-        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of(); 
+        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of();
         DirectedBlockPos directedPos = tardis.getDesktop().getDoorPos();
 
         if (directedPos == null)
@@ -492,7 +492,7 @@ public class TardisUtil {
     }
 
     public static List<Entity> getEntitiesInInterior(Tardis tardis, int area) {
-        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of(); 
+        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of();
         DirectedBlockPos directedPos = tardis.getDesktop().getDoorPos();
 
         if (directedPos == null)

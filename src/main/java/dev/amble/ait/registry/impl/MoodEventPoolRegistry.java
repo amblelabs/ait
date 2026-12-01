@@ -154,7 +154,7 @@ public class MoodEventPoolRegistry {
                         }, 1, TardisMood.Alignment.POSITIVE));
 
         RANDOM_XP_GRANT = register(MoodDictatedEvent.Builder.create(AITMod.id("random_xp_grant"), tardis -> {
-                            if (tardis.asServer().hasWorld()) 
+                            if (tardis.asServer().hasWorld())
                                 tardis.world().getPlayers().forEach(player -> player
                                     .addExperience((int) (player.getNextLevelExperience() + player.experienceProgress)));
                         }, 1, TardisMood.Alignment.POSITIVE));

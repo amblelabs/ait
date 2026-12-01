@@ -106,17 +106,17 @@ public class TardisCrashHandler extends KeyedTardisComponent implements TardisTi
 
             for (ServerPlayerEntity serverPlayerEntity : tardisWorld.getPlayers()) {
                 ItemStack stack = serverPlayerEntity.getEquippedStack(EquipmentSlot.HEAD);
-    
+
                 if (stack.isIn(AITTags.Items.FULL_RESPIRATORS) || stack.isIn(AITTags.Items.HALF_RESPIRATORS))
                     continue;
-    
+
                 // serverPlayerEntity.playSound(AITSounds.CLOISTER, 1f, 1f);
                 serverPlayerEntity.damage(exteriorWorld.getDamageSources().magic(), 3f);
                 serverPlayerEntity
                         .addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 100, 3, true, false, false));
                 serverPlayerEntity
                         .addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 5, true, false, false));
-    
+
                 tardis.loyalty().get(serverPlayerEntity).subtract(loyaltySubAmount);
             }
         }

@@ -20,7 +20,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
 
 public sealed interface CrashableTardisTravel permits TravelHandler {
 
@@ -70,19 +69,19 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
             tardis.getDesktop().getConsolePos().forEach(console -> {
                 TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
             });
-    
+
             Random random = AITMod.RANDOM;
-    
+
             for (ServerPlayerEntity player : world.getPlayers()) {
                 float xVel = random.nextFloat(-2f, 3f);
                 float yVel = random.nextFloat(-1f, 2f);
                 float zVel = random.nextFloat(-2f, 3f);
-    
+
                 player.setVelocity(xVel * power, yVel * power, zVel * power);
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40 * power, 1, true, false, false));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40 * power, 1, true, false, false));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 40 * power, 2, true, false, false));
-    
+
                 int damage = (int) Math.round(0.5 * power);
                 player.damage(world.getDamageSources().generic(), damage);
             }
