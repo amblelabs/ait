@@ -230,7 +230,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
     }
 
     public ServerPlayerEntity getLoyalPlayerInside() {
-        if (!(this.tardis instanceof ServerTardis serverTardis))
+        if (!(this.tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld())
             return null;
 
         ServerPlayerEntity highest = null;
