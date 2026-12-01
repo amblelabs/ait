@@ -43,8 +43,8 @@ public class TardisCriterions {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ROOT.trigger(handler.getPlayer()));
 
-        TardisEvents.CRASH.register(tardis -> tardis.asServer().world().getPlayers().forEach(
-                player -> TardisCriterions.CRASH.trigger(player)));
+        TardisEvents.CRASH.register(tardis -> if (tardis.asServer().hasWorld()) tardis.asServer().world()
+                                    .getPlayers().forEach(player -> TardisCriterions.CRASH.trigger(player)));
 
         TardisEvents.ENTER_FLIGHT.register(tardis -> {
             tardis.asServer().world().getPlayers().forEach(player -> {
