@@ -168,7 +168,7 @@ public class DoorHandler extends KeyedTardisComponent implements TardisTickable 
                 .filter(entity -> !entity.isSpectator())
                 .forEach(entity -> {
                     DirectedBlockPos directed = tardis.getDesktop().getDoorPos();
-                    if (!(tardis.asServer().world().getBlockEntity(directed.getPos()) instanceof DoorBlockEntity))
+                    if (!tardis.asServer().hasWorld() || !(tardis.asServer().world().getBlockEntity(directed.getPos()) instanceof DoorBlockEntity))
                         return;
 
                     Vec3d pos = directed.getPos().toCenterPos().offset(directed.toMinecraftDirection(), 0.5f);
