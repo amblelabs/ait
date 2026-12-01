@@ -67,6 +67,8 @@ public record Loyalty(int level, Type type) {
     public enum Type {
         REJECT(0), NEUTRAL(125), COMPANION(245), PILOT(450), OWNER(500);
 
+        private static final Type[] VALUES = values();
+
         public final int level;
 
         Type(int start) {
@@ -81,8 +83,8 @@ public record Loyalty(int level, Type type) {
             level = Type.normalize(level);
 
             for (int i = 0; i < values().length - 1; i++) {
-                Type current = values()[i];
-                Type next = values()[i + 1];
+                Type current = VALUES[i];
+                Type next = VALUES[i + 1];
 
                 if (current.level <= level && level < next.level)
                     return current;
@@ -96,13 +98,11 @@ public record Loyalty(int level, Type type) {
         }
 
         public Type next() {
-            return switch (this) {
-                case REJECT -> NEUTRAL;
-                case NEUTRAL -> COMPANION;
-                case COMPANION -> PILOT;
-                case PILOT -> OWNER;
-                case OWNER -> REJECT;
-            };
+            return VALUES[(this.ordinal() + 1) % VALUES.length];
+        }
+        
+        public Type previous() {
+            return VALUES[(this.ordinal() + VALUES.length - 1) % VALUES.length];
         }
 
         public MutableText text() {
