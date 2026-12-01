@@ -53,11 +53,12 @@ public class GravityHandler extends KeyedTardisComponent implements TardisTickab
 
     @Override
     public void tick(MinecraftServer server) {
-        if (server.getTicks() % 20 == 0)
-            this.onTick();
-    }
+        if (server.getTicks() % 20 != 0)
+            return;
 
-    private void onTick() {
+        if (!this.tardis.asServer().hasWorld())
+            return;
+
         for (Entity entity : this.tardis.asServer().world().getEntitiesByType(TypeFilter.instanceOf(LivingEntity.class), EntityTags::canChangeGravity)) {
             GravityChangerAPI.getGravityComponent(entity).setBaseGravityDirection(this.direction.get());
         }
