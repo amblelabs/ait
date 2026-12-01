@@ -5,3 +5,4 @@
 - fix: remove additional thud from landing sounds | by [@Saturnorsomthing](https://github.com/Saturnorsomthing) ([#2326](https://github.com/amblelabs/ait/pull/2326))
 - fix: fixed missing exclusive exterior translation | by [@vmbbi](https://github.com/vmbbi) ([#2324](https://github.com/amblelabs/ait/pull/2324))
 - super secret tracking | by [@vmbbi](https://github.com/vmbbi) ([#2335](https://github.com/amblelabs/ait/pull/2335))
+- fix: make space sands prefer iron shovels | by [@drtheodor](https://github.com/drtheodor) ([#2342](https://github.com/amblelabs/ait/pull/2342))
