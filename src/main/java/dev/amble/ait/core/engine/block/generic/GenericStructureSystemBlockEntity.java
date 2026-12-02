@@ -12,6 +12,7 @@ import dev.amble.ait.core.engine.block.multi.StructureSystemBlockEntity;
 import dev.amble.ait.core.engine.item.SubSystemItem;
 import dev.amble.ait.core.util.StackUtil;
 import dev.amble.ait.core.world.TardisServerWorld;
+import dev.amble.ait.compat.ledger.LedgerCompat;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
@@ -50,7 +51,11 @@ public class GenericStructureSystemBlockEntity extends StructureSystemBlockEntit
                     player.sendMessage(Text.translatable("tardis.message.engine.system_is_weakened"), true);
                     return ActionResult.SUCCESS;
                 }
-                StackUtil.spawn(world, pos, this.idSource.copyAndEmpty());
+
+                ItemStack removed = this.idSource.copyAndEmpty();
+                LedgerCompat.logItemRemove(world, player, this.pos, removed);
+                StackUtil.spawn(world, pos, removed);
+
                 if (this.tardis().isPresent() && this.id() != null) {
                     system().setEnabled(false);
                 }
@@ -69,12 +74,15 @@ public class GenericStructureSystemBlockEntity extends StructureSystemBlockEntit
                 if (tardis() != null) {
                     system().setEnabled(false);
                 }
-                StackUtil.spawn(world, pos, this.idSource.copyAndEmpty());
+                ItemStack removed = this.idSource.copyAndEmpty();
+                LedgerCompat.logItemRemove(world, player, this.pos, removed);
+                StackUtil.spawn(world, pos, removed);
             }
             this.setId(link.id());
             this.idSource = hand.copy();
             this.idSource.setCount(1);
             hand.decrement(1);
+            LedgerCompat.logItemInsert(world, player, this.pos, this.idSource);
             world.playSound(null, this.getPos(), AITSounds.WAYPOINT_ACTIVATE, SoundCategory.BLOCKS, 1.0f, 1.0f);
             return ActionResult.SUCCESS;
         }
