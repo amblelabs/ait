@@ -260,7 +260,7 @@ public class AITBlocks extends BlockContainer {
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block UNTEMPERED_SCHISM = new UntemperedSchismBlock(ABlockSettings.create()
-            .strength(1.5F, 6.0F).itemSettings(new AItemSettings().group(AITItemGroups.MAIN)).lightLevel(7));
+            .strength(1.5F, 6.0F).requiresTool().itemSettings(new AItemSettings().group(AITItemGroups.MAIN)).lightLevel(7));
 
     @NoBlockItem
     @NoBlockDrop
