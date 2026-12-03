@@ -3,13 +3,14 @@ package dev.amble.ait.compat.ledger;
 import com.github.quiltservertools.ledger.callbacks.ItemInsertCallback;
 import com.github.quiltservertools.ledger.callbacks.ItemRemoveCallback;
 import com.github.quiltservertools.ledger.utility.Sources;
+import dev.amble.ait.compat.DependencyChecker;
+
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import dev.amble.ait.compat.DependencyChecker;
 
 public final class LedgerCompat {
 

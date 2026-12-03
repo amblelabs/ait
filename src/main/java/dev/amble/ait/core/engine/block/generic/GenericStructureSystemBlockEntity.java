@@ -2,6 +2,7 @@ package dev.amble.ait.core.engine.block.generic;
 
 import java.util.Optional;
 
+import dev.amble.ait.compat.ledger.LedgerCompat;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.AITSounds;
 import dev.amble.ait.core.engine.DurableSubSystem;
@@ -12,7 +13,6 @@ import dev.amble.ait.core.engine.block.multi.StructureSystemBlockEntity;
 import dev.amble.ait.core.engine.item.SubSystemItem;
 import dev.amble.ait.core.util.StackUtil;
 import dev.amble.ait.core.world.TardisServerWorld;
-import dev.amble.ait.compat.ledger.LedgerCompat;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
