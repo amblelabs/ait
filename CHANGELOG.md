@@ -9,3 +9,4 @@
 - fix: sneak to view repair time left, right click to take | by [@drtheodor](https://github.com/drtheodor) ([#2345](https://github.com/amblelabs/ait/pull/2345))
 - perf: don't load the tardis world if it can be avoided | by [@drtheodor](https://github.com/drtheodor) ([#2347](https://github.com/amblelabs/ait/pull/2347))
 - fix: make untempered schism iron level and sturdy | by [@drtheodor](https://github.com/drtheodor) ([#2354](https://github.com/amblelabs/ait/pull/2354))
+- fix: no more crash when breaking a matrix energizer under certain conditions | by [@drtheodor](https://github.com/drtheodor) ([#2355](https://github.com/amblelabs/ait/pull/2355))
