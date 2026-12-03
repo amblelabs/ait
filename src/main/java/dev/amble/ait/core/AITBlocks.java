@@ -70,6 +70,7 @@ public class AITBlocks extends BlockContainer {
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).requiresTool()
             .instrument(Instrument.BASEDRUM).nonOpaque().strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE)
             .luminance(state -> state.get(EngineBlock.LIGHT)));
+
     @PickaxeMineable
     public static final Block CONSOLE_GENERATOR = new ConsoleGeneratorBlock(
             FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().requiresTool().strength(1.5F)
@@ -245,7 +246,6 @@ public class AITBlocks extends BlockContainer {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
             entries.addAfter(Items.COBBLESTONE, ZEITON_COBBLE);
         });
-
     }
 
     @NoEnglish
@@ -254,14 +254,13 @@ public class AITBlocks extends BlockContainer {
             .instrument(Instrument.GUITAR).strength(1.5F, 6.0F));
 
     @NoEnglish
-
     public static final Block CABLE_CONNECTOR_BLOCK = new FullCableBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
             .instrument(Instrument.GUITAR).strength(1.5F, 6.0F));
 
-    public static final Block UNTEMPERED_SCHISM = new UntemperedSchismBlock(ABlockSettings.create().itemSettings(
-            new AItemSettings().group(AITItemGroups.MAIN)).lightLevel(7)
-    );
+    @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
+    public static final Block UNTEMPERED_SCHISM = new UntemperedSchismBlock(ABlockSettings.create()
+            .strength(1.5F, 6.0F).itemSettings(new AItemSettings().group(AITItemGroups.MAIN)).lightLevel(7));
 
     @NoBlockItem
     @NoBlockDrop
