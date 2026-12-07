@@ -148,16 +148,16 @@ public class MoodEventPoolRegistry {
                 tardis -> tardis.fuel().refueling().set(true), 1, TardisMood.Alignment.POSITIVE));
 
         ADD_LOYALTY = register(
-                MoodDictatedEvent.Builder.create(AITMod.id("add_loyalty"),
-                        tardis -> tardis.world().getPlayers()
-                                .forEach(player -> tardis.loyalty().get(player).add(7)),
-                        1, TardisMood.Alignment.POSITIVE));
+                MoodDictatedEvent.Builder.create(AITMod.id("add_loyalty"), tardis -> {
+                            if (tardis.asServer().hasWorld()) tardis.world().getPlayers()
+                                .forEach(player -> tardis.loyalty().get(player).add(7));
+                        }, 1, TardisMood.Alignment.POSITIVE));
 
-        RANDOM_XP_GRANT = register(MoodDictatedEvent.Builder.create(AITMod.id("random_xp_grant"),
-                tardis -> tardis.world().getPlayers()
-                        .forEach(player -> player
-                                .addExperience((int) (player.getNextLevelExperience() + player.experienceProgress))),
-                1, TardisMood.Alignment.POSITIVE));
+        RANDOM_XP_GRANT = register(MoodDictatedEvent.Builder.create(AITMod.id("random_xp_grant"), tardis -> {
+                            if (tardis.asServer().hasWorld())
+                                tardis.world().getPlayers().forEach(player -> player
+                                    .addExperience((int) (player.getNextLevelExperience() + player.experienceProgress)));
+                        }, 1, TardisMood.Alignment.POSITIVE));
 
         // instant flight basically, expensive.
         FAST_FLIGHT = register(

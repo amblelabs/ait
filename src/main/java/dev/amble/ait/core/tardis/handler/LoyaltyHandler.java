@@ -20,6 +20,7 @@ import dev.amble.ait.core.sounds.landing.LandingNotificationRegistry;
 import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.tardis.animation.v2.TardisAnimation;
 import dev.amble.ait.core.tardis.animation.v2.datapack.TardisAnimationRegistry;
+import dev.amble.ait.core.tardis.handler.permissions.PermissionHandler;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReference;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReferenceRegistry;
 import dev.amble.ait.data.Exclude;
@@ -85,8 +86,31 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
     }
 
     public Loyalty set(ServerPlayerEntity player, Loyalty loyalty) {
-        this.data.put(player.getUuid(), loyalty);
+        Loyalty prevLoyalty = this.data.put(player.getUuid(), loyalty);
         this.unlock(player, loyalty);
+
+        PermissionHandler permissions = tardis.handler(Id.PERMISSIONS);
+        Loyalty.Type p19 = permissions.p19Loyalty().get();
+
+        if (prevLoyalty != null && prevLoyalty.isOf(p19) && !loyalty.isOf(p19)) {
+            Loyalty maxLoyalty = null;
+            UUID found = null;
+
+            for (Map.Entry<UUID, Loyalty> entry : this.data.entrySet()) {
+                Loyalty pLoyalty = entry.getValue();
+
+                if (entry.getKey().equals(player.getUuid()))
+                    pLoyalty = loyalty;
+
+                if (maxLoyalty == null || maxLoyalty.smallerThan(pLoyalty)) {
+                    found = entry.getKey();
+                    maxLoyalty = pLoyalty;
+                }
+            }
+
+            if (found != null && found.equals(player.getUuid()))
+                permissions.p19Loyalty().set(loyalty.type());
+        }
 
         this.sync();
         return loyalty;
@@ -99,7 +123,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
             this.refreshUnlocks();
         }
 
-        if (server.getTicks() % 40 != 0)
+        if (server.getTicks() % 40 != 0 || !tardis.asServer().hasWorld())
             return;
 
         for (ServerPlayerEntity player : tardis.asServer().world().getPlayers()) {
@@ -206,7 +230,7 @@ public class LoyaltyHandler extends TardisComponent implements TardisTickable {
     }
 
     public ServerPlayerEntity getLoyalPlayerInside() {
-        if (!(this.tardis instanceof ServerTardis serverTardis))
+        if (!(this.tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld())
             return null;
 
         ServerPlayerEntity highest = null;

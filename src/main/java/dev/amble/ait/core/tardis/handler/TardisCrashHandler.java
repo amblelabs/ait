@@ -56,7 +56,6 @@ public class TardisCrashHandler extends KeyedTardisComponent implements TardisTi
         if (tardis.isGrowth()) return;
         State state = this.state.get();
         int repairTicks = this.repairTicks.get();
-        TardisServerWorld tardisWorld = this.tardis().asServer().world();
 
         if (repairTicks > 0) {
             repairTicks = tardis.isRefueling() ? repairTicks - 10 : repairTicks - 1;
@@ -102,20 +101,24 @@ public class TardisCrashHandler extends KeyedTardisComponent implements TardisTi
 
         int loyaltySubAmount = AITMod.RANDOM.nextInt(10, 25);
 
-        for (ServerPlayerEntity serverPlayerEntity : tardisWorld.getPlayers()) {
-            ItemStack stack = serverPlayerEntity.getEquippedStack(EquipmentSlot.HEAD);
+        if (this.tardis.asServer().hasWorld()) {
+            TardisServerWorld tardisWorld = this.tardis().asServer().world();
 
-            if (stack.isIn(AITTags.Items.FULL_RESPIRATORS) || stack.isIn(AITTags.Items.HALF_RESPIRATORS))
-                continue;
+            for (ServerPlayerEntity serverPlayerEntity : tardisWorld.getPlayers()) {
+                ItemStack stack = serverPlayerEntity.getEquippedStack(EquipmentSlot.HEAD);
 
-            // serverPlayerEntity.playSound(AITSounds.CLOISTER, 1f, 1f);
-            serverPlayerEntity.damage(exteriorWorld.getDamageSources().magic(), 3f);
-            serverPlayerEntity
-                    .addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 100, 3, true, false, false));
-            serverPlayerEntity
-                    .addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 5, true, false, false));
+                if (stack.isIn(AITTags.Items.FULL_RESPIRATORS) || stack.isIn(AITTags.Items.HALF_RESPIRATORS))
+                    continue;
 
-            tardis.loyalty().get(serverPlayerEntity).subtract(loyaltySubAmount);
+                // serverPlayerEntity.playSound(AITSounds.CLOISTER, 1f, 1f);
+                serverPlayerEntity.damage(exteriorWorld.getDamageSources().magic(), 3f);
+                serverPlayerEntity
+                        .addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 100, 3, true, false, false));
+                serverPlayerEntity
+                        .addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 5, true, false, false));
+
+                tardis.loyalty().get(serverPlayerEntity).subtract(loyaltySubAmount);
+            }
         }
     }
 

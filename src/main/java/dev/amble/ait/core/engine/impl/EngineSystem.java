@@ -169,7 +169,7 @@ public class EngineSystem extends DurableSubSystem {
                         tdis.getExterior().playSound(AITSounds.HOP_DEMAT);
                         sTardis.subsystems().demat().removeDurability(5);
 
-                        sTardis.asServer().world().getPlayers().forEach(player ->
+                        if (tdis.hasWorld()) tdis.world().getPlayers().forEach(player ->
                                 TardisCriterions.ENGINES_PHASE.trigger(player));
                     },
                     (phaser) -> {

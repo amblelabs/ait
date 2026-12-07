@@ -286,14 +286,13 @@ public class TardisUtil {
     }
 
     public static void teleportToInteriorPosition(ServerTardis tardis, Entity entity, BlockPos pos) {
-        if (entity instanceof ServerPlayerEntity player) {
-            if (TardisEvents.ENTER_TARDIS.invoker().onEnter(tardis, entity) == TardisEvents.Interaction.FAIL) return;
+        if (!(entity instanceof ServerPlayerEntity player)) return;
+        if (TardisEvents.ENTER_TARDIS.invoker().onEnter(tardis, entity) == TardisEvents.Interaction.FAIL) return;
 
-            WorldUtil.teleportToWorld(player, tardis.world(),
-                    new Vec3d(pos.getX(), pos.getY(), pos.getZ()), entity.getYaw(), player.getPitch());
+        WorldUtil.teleportToWorld(player, tardis.world(),
+                new Vec3d(pos.getX(), pos.getY(), pos.getZ()), entity.getYaw(), player.getPitch());
 
-            player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
-        }
+        player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
     }
 
     private static void teleportWithDoorOffset(ServerWorld world, Entity entity, DirectedBlockPos directed,
@@ -386,6 +385,7 @@ public class TardisUtil {
     }
 
     public static void giveEffectToInteriorPlayers(ServerTardis tardis, StatusEffectInstance effect) {
+        if (!tardis.hasWorld()) return;
         for (PlayerEntity player : tardis.world().getPlayers()) {
             player.addStatusEffect(effect);
         }
@@ -479,6 +479,7 @@ public class TardisUtil {
     }
 
     public static List<LivingEntity> getLivingEntitiesInInterior(Tardis tardis, int area) {
+        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of();
         DirectedBlockPos directedPos = tardis.getDesktop().getDoorPos();
 
         if (directedPos == null)
@@ -486,11 +487,12 @@ public class TardisUtil {
 
         BlockPos pos = tardis.getDesktop().getDoorPos().getPos();
 
-        return tardis.asServer().world().getEntitiesByClass(LivingEntity.class,
+        return serverTardis.world().getEntitiesByClass(LivingEntity.class,
                 new Box(pos.north(area).east(area).up(area), pos.south(area).west(area).down(area)), (e) -> true);
     }
 
     public static List<Entity> getEntitiesInInterior(Tardis tardis, int area) {
+        if (!(tardis instanceof ServerTardis serverTardis) || !serverTardis.hasWorld()) return List.of();
         DirectedBlockPos directedPos = tardis.getDesktop().getDoorPos();
 
         if (directedPos == null)
@@ -498,7 +500,7 @@ public class TardisUtil {
 
         BlockPos pos = directedPos.getPos();
 
-        return tardis.asServer().world().getEntitiesByClass(Entity.class,
+        return serverTardis.world().getEntitiesByClass(Entity.class,
                 new Box(pos.north(area).east(area).up(area), pos.south(area).west(area).down(area)), e -> true);
     }
 
@@ -507,10 +509,12 @@ public class TardisUtil {
     }
 
     public static boolean isInteriorEmpty(ServerTardis tardis) {
-        return tardis.world().getPlayers().isEmpty();
+        return tardis.hasWorld() ? tardis.world().getPlayers().isEmpty() : true;
     }
 
     public static void sendMessageToInterior(ServerTardis tardis, Text text) {
+        if (!tardis.hasWorld()) return;
+
         for (ServerPlayerEntity player : tardis.world().getPlayers()) {
             player.sendMessage(text, true);
         }

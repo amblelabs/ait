@@ -49,6 +49,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -281,6 +282,8 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
 
         desktop.getConsolePos().remove(this.pos);
         tardis.asServer().markDirty(desktop);
+
+        ItemScatterer.spawn(world, pos, this.inventory);
     }
 
     public void killControls() {

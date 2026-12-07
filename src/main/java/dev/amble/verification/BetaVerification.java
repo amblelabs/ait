@@ -203,7 +203,7 @@ public abstract class BetaVerification {
     public record Backend<T extends ServerData>(Class<? extends T> clazz, Supplier<T> fallback) { }
 
     private record DefaultServerData(String verifier) implements ServerData {
-        public static DefaultServerData FALLBACK = new DefaultServerData("https://amble-verifier.amblelabs.workers.dev");
+        public static DefaultServerData FALLBACK = new DefaultServerData("https://verifier.amblelabs.dev");
     }
 
     public void startAndWaitForToken(BooleanConsumer consumer) {

@@ -13,6 +13,7 @@ public class DependencyChecker {
     private static final boolean HAS_INDIUM = doesModExist("indium");
     private static final boolean HAS_PERMISSION_API = doesModExist("fabric-permissions-api");
     private static final boolean HAS_VOICE_CHAT = doesModExist("voicechat");
+    private static final boolean HAS_LEDGER = doesModExist("ledger");
 
     private static Boolean NVIDIA_CARD;
     private static Boolean MAC_OS;
@@ -43,6 +44,10 @@ public class DependencyChecker {
 
     public static boolean hasPermissionApi() {
         return HAS_PERMISSION_API;
+    }
+
+    public static boolean hasLedger() {
+        return HAS_LEDGER;
     }
 
     @Environment(EnvType.CLIENT)

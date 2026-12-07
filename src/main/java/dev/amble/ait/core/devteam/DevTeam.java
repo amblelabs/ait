@@ -2,6 +2,7 @@ package dev.amble.ait.core.devteam;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import dev.amble.ait.AITMod;
 import dev.amble.verification.BetaVerification;
@@ -49,10 +50,6 @@ public class DevTeam {
         return PLAYERS.contains(uuid);
     }
 
-    public static boolean isDev() {
-        return isDev(MinecraftClient.getInstance().getSession().getProfile().getId());
-    }
-
     public static final Verify VERIFY = new Verify();
 
     public static class Verify extends BetaVerification {
@@ -60,6 +57,8 @@ public class DevTeam {
         public static Text TEXT_PLAY = Text.translatable("text.ait.beta.play");
         public static Text TEXT_TOOLTIP = Text.translatable("text.ait.beta.play.tooltip");
         public static Text TEXT_BROWSER = Text.translatable("text.ait.beta.play.browser");
+
+        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getProfile().getId();
 
         private String branch;
 
@@ -81,7 +80,7 @@ public class DevTeam {
 
         @Override
         public boolean isLocked() {
-            return !DevTeam.isDev() && super.isLocked();
+            return !DevTeam.isDev(SELF_ID.get()) && super.isLocked();
         }
     }
 }

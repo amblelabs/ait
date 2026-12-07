@@ -1,9 +1,11 @@
 package dev.amble.ait.client.renderers.machines;
 
 import dev.amble.ait.AITMod;
+import dev.amble.ait.client.models.machines.UntemperedSchismGateModel;
 import dev.amble.ait.client.models.machines.UntemperedSchismModel;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
 import dev.amble.ait.core.blockentities.UntemperedSchismBlockEntity;
+import dev.amble.ait.core.blocks.UntemperedSchismBlock;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
@@ -20,10 +22,19 @@ public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> imp
 
     public static final Identifier UNTEMPERED_SCHISM_TEXTURE = new Identifier(AITMod.MOD_ID,
             ("textures/blockentities/machines/untempered_schism.png"));
+
+    public static final Identifier UNTEMPERED_SCHISM_GATE_TEXTURE = new Identifier(AITMod.MOD_ID,
+            ("textures/blockentities/machines/stargate.png"));
+
+    public static final Identifier UNTEMPERED_SCHISM_GATE_EMISSION = new Identifier(AITMod.MOD_ID,
+            ("textures/blockentities/machines/stargate_emission.png"));
+
     private final UntemperedSchismModel untemperedSchismModel;
+    private final UntemperedSchismGateModel untemperedSchismGateModel;
 
     public UntemperedSchismRenderer(BlockEntityRendererFactory.Context ctx) {
         this.untemperedSchismModel = new UntemperedSchismModel(UntemperedSchismModel.getTexturedModelData().createModel());
+        this.untemperedSchismGateModel = new UntemperedSchismGateModel(UntemperedSchismGateModel.getTexturedModelData().createModel());
     }
 
     @Override
@@ -41,9 +52,18 @@ public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> imp
 
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
 
-        this.untemperedSchismModel.render(matrices,
-                vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_TEXTURE)), light, overlay, 1.0F,
-                1.0F, 1.0F, 1.0F);
+        if (blockState.get(UntemperedSchismBlock.EASTER_EGG)) {
+            this.untemperedSchismGateModel.render(matrices,
+                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_GATE_TEXTURE)), light, overlay, 1.0F,
+                    1.0F, 1.0F, 1.0F);
+            this.untemperedSchismGateModel.render(matrices,
+                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(UNTEMPERED_SCHISM_GATE_EMISSION)),
+                    0xF000F00, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            this.untemperedSchismModel.render(matrices,
+                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_TEXTURE)), light, overlay, 1.0F,
+                    1.0F, 1.0F, 1.0F);
+        }
 
         matrices.pop();
     }

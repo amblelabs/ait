@@ -20,7 +20,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
 
 public sealed interface CrashableTardisTravel permits TravelHandler {
 
@@ -64,26 +63,33 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
         if (tardis.sequence().hasActiveSequence())
             tardis.sequence().setActiveSequence(null, true);
 
-        ServerWorld world = tardis.asServer().world();
+        if (tardis.asServer().hasWorld()) {
+            ServerWorld world = tardis.asServer().world();
 
-        tardis.getDesktop().getConsolePos().forEach(console -> {
-            startCrashEffects(tardis, console);
-        });
+            tardis.getDesktop().getConsolePos().forEach(console -> {
+                TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
+            });
 
-        Random random = AITMod.RANDOM;
+            Random random = AITMod.RANDOM;
 
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            float xVel = random.nextFloat(-2f, 3f);
-            float yVel = random.nextFloat(-1f, 2f);
-            float zVel = random.nextFloat(-2f, 3f);
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                float xVel = random.nextFloat(-2f, 3f);
+                float yVel = random.nextFloat(-1f, 2f);
+                float zVel = random.nextFloat(-2f, 3f);
 
-            player.setVelocity(xVel * power, yVel * power, zVel * power);
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40 * power, 1, true, false, false));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40 * power, 1, true, false, false));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 40 * power, 2, true, false, false));
+                player.setVelocity(xVel * power, yVel * power, zVel * power);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40 * power, 1, true, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40 * power, 1, true, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 40 * power, 2, true, false, false));
 
-            int damage = (int) Math.round(0.5 * power);
-            player.damage(world.getDamageSources().generic(), damage);
+                int damage = (int) Math.round(0.5 * power);
+                player.damage(world.getDamageSources().generic(), damage);
+            }
+
+            // play new arpalarm music - its stereo so it shouldn't matter where it's played from
+            if (AITMod.RANDOM.nextInt(0, 15) <= 5) {
+                world.playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
+            }
         }
 
         tardis.door().setLocked(true);
@@ -106,16 +112,6 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
             tardis.crash().setState(TardisCrashHandler.State.UNSTABLE);
         }
 
-        // play new arpalarm music - its stereo so it shouldn't matter where it's played from
-        if (random.nextInt(0, 15) == 2){
-            tardis.asServer().world().playSound(null, 0, 0, 0, AITSounds.ARPALARM, SoundCategory.MASTER, 100000f, 1f);
-        }
-
         TardisEvents.CRASH.invoker().onCrash(tardis);
-    }
-
-    default void startCrashEffects(Tardis tardis, BlockPos console) {
-        ServerWorld world = tardis.asServer().world();
-        TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
     }
 }

@@ -45,23 +45,24 @@ public class UntemperedSchismBlock extends HorizontalFluidLinkBlock implements B
 
     public static final IntProperty CHARGE_TICK = IntProperty.of("charge_tick", 0, TOTAL_STEPS);
     public static final BooleanProperty ENABLED = Properties.ENABLED;
+    public static final BooleanProperty EASTER_EGG = BooleanProperty.of("easter_egg");
 
     public static final Vector3f COLOR_FROM = new Vector3f(1.0f, 0.85f, 0.0f); // bright gold
     public static final Vector3f COLOR_TO = new Vector3f(1.0f, 1.0f, 0.6f);    // pale yellow
 
     public UntemperedSchismBlock(Settings settings) {
         super(settings);
-        this.setDefaultState(this.getStateManager().getDefaultState().with(CHARGE_TICK, 0).with(HorizontalFacingBlock.FACING, Direction.NORTH).with(ENABLED, false));
+        this.setDefaultState(this.getStateManager().getDefaultState().with(CHARGE_TICK, 0).with(HorizontalFacingBlock.FACING, Direction.NORTH).with(ENABLED, false).with(EASTER_EGG, false));
     }
 
     @Nullable @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(ENABLED, false);
+        return this.getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(ENABLED, false).with(EASTER_EGG, false);
     }
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(CHARGE_TICK).add(HorizontalFacingBlock.FACING).add(ENABLED);
+        builder.add(CHARGE_TICK).add(HorizontalFacingBlock.FACING).add(ENABLED).add(EASTER_EGG);
     }
 
     @Override
