@@ -120,6 +120,10 @@ public abstract class ExteriorVariantSchema extends BasicSchema implements Unloc
         return this.category().hasPortals();
     }
 
+    public boolean hasBoti() {
+        return true;
+    }
+
     /**
      * @deprecated {@link #getPortalPosition()}
      */

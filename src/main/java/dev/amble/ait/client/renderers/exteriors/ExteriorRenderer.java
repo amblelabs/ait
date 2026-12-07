@@ -159,7 +159,8 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
         }
 
         profiler.visit("ait_exterior_enqueued");
-        if (!IrisCompat.isRenderingShadowPass() && (variant.parent().hasPortals() || !AITModClient.skipBuiltInBOTI())) BOTI.EXTERIOR_RENDER_QUEUE.add(entity);
+        if (!IrisCompat.isRenderingShadowPass() && variant.parent().hasBoti()
+                && (variant.parent().hasPortals() || !AITModClient.skipBuiltInBOTI())) BOTI.EXTERIOR_RENDER_QUEUE.add(entity);
     }
 
     /** The largest axis of a non uniform scale, since the bound is a sphere. */
@@ -373,10 +374,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             return;
         }
 
-        int rotation = travel.position().getRotation();
-        boolean isDiagonal = rotation > 0 && rotation < 4 || rotation > 4 && rotation < 8 || rotation > 8 && rotation < 12
-                || rotation > 12 && rotation < 16;
-        float wrappedDegrees = MathHelper.wrapDegrees(MinecraftClient.getInstance().player.getHeadYaw() + h + (isDiagonal ? 90f : 0));
+        float wrappedDegrees = MathHelper.wrapDegrees(MinecraftClient.getInstance().player.getHeadYaw() - h);
 
         if (isDoom) {
             texture = DoomConstants.getTextureForRotation(wrappedDegrees, tardis);
@@ -390,9 +388,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 RotationAxis.POSITIVE_Y.rotationDegrees(!isDoom
                         ? h + 180f
                         : MinecraftClient.getInstance().player.getHeadYaw()
-                        + ((wrappedDegrees > -135 && wrappedDegrees < 135) ? 180f : 0f)
-                + (travel.position().getRotationDirection() == Direction.EAST ||
-                        travel.position().getRotationDirection() == Direction.WEST ? 180f : 0f)));
+                        + ((wrappedDegrees > -135 && wrappedDegrees < 135) ? 180f : 0f)));
 
         if (model == null) {
             matrices.pop();
@@ -423,10 +419,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             float green = color[1];
             float blue = color[2];
 
-            // TODO the guard above tests `emission`, which DOOM reassigns per rotation, but the layer
-            // below binds `variant.emission()`, the un-adjusted base. For DOOM those disagree. Left
-            // alone here because changing which texture DOOM binds is not part of this change.
-            this.renderEmission(tardis, entity, matrices, vertexConsumers, variant.emission(), red, green, blue, alpha, tickDelta);
+            this.renderEmission(tardis, entity, matrices, vertexConsumers, emission, red, green, blue, alpha, tickDelta);
         }
         if (DependencyChecker.hasIris())
             this.renderBody(tardis, entity, matrices, vertexConsumers, texture, light, overlay, alpha, tickDelta);

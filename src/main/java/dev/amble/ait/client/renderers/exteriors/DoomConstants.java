@@ -47,19 +47,23 @@ public class DoomConstants {
 
     public static Identifier getTextureForRotation(float rotation, Tardis tardis) {
         boolean bl = tardis.door().isVisuallyOpen();
-        if (rotation > 70 && rotation < 110) {
-            return bl ? DOOM_RIGHT_SIDE_OPEN : DOOM_RIGHT_SIDE;
-        } else if (rotation < -90 && rotation > -110) {
-            return bl ? DOOM_LEFT_SIDE_OPEN : DOOM_LEFT_SIDE;
-        } else if (rotation > 25 && rotation < 70) {
-            return bl ? DOOM_RIGHT_DIAGONAL_OPEN : DOOM_RIGHT_DIAGONAL;
-        } else if (rotation < -25 && rotation > -90) {
-            return bl ? DOOM_LEFT_DIAGONAL_OPEN : DOOM_LEFT_DIAGONAL;
-        } else if (rotation > 110 && rotation < 155 || rotation < -110 && rotation > -155) {
-            return DOOM_BLANK_DIAGONAL;
-        } else {
+        float angle = Math.abs(rotation);
+        boolean right = rotation > 0;
+
+        if (angle < 25 || angle >= 155)
             return bl ? DOOM_FRONT_BACK_OPEN : DOOM_FRONT_BACK;
-        }
+
+        if (angle < 70)
+            return right
+                    ? (bl ? DOOM_RIGHT_DIAGONAL_OPEN : DOOM_RIGHT_DIAGONAL)
+                    : (bl ? DOOM_LEFT_DIAGONAL_OPEN : DOOM_LEFT_DIAGONAL);
+
+        if (angle < 110)
+            return right
+                    ? (bl ? DOOM_RIGHT_SIDE_OPEN : DOOM_RIGHT_SIDE)
+                    : (bl ? DOOM_LEFT_SIDE_OPEN : DOOM_LEFT_SIDE);
+
+        return DOOM_BLANK_DIAGONAL;
     }
 
     public static Identifier getEmissionForRotation(Identifier identifier, Tardis tardis) {

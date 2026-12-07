@@ -186,7 +186,8 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             }
         }
 
-        if (!IrisCompat.isRenderingShadowPass() && (tardis.door().isVisuallyOpen() || this.variant.hasTransparentDoors()) && !tardis.isGrowth() && !AITModClient.skipBuiltInBOTI())
+        if (!IrisCompat.isRenderingShadowPass() && tardis.getExterior().getVariant().hasBoti()
+                && (tardis.door().isVisuallyOpen() || this.variant.hasTransparentDoors()) && !tardis.isGrowth() && !AITModClient.skipBuiltInBOTI())
             BOTI.DOOR_RENDER_QUEUE.add(entity);
 
         matrices.pop();
