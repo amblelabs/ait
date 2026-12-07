@@ -2,6 +2,13 @@ package dev.amble.ait.core.devteam;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
+
+import dev.amble.ait.AITMod;
+import dev.amble.verification.BetaVerification;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
 
 /**
  * @author Loqor
@@ -41,5 +48,39 @@ public class DevTeam {
 
     public static boolean isDev(UUID uuid) {
         return PLAYERS.contains(uuid);
+    }
+
+    public static final Verify VERIFY = new Verify();
+
+    public static class Verify extends BetaVerification {
+
+        public static Text TEXT_PLAY = Text.translatable("text.ait.beta.play");
+        public static Text TEXT_TOOLTIP = Text.translatable("text.ait.beta.play.tooltip");
+        public static Text TEXT_BROWSER = Text.translatable("text.ait.beta.play.browser");
+
+        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getProfile().getId();
+
+        private String branch;
+
+        public Verify() {
+            super(AITMod.class, AITMod.MOD_ID);
+        }
+
+        public String getBranch() {
+            return branch;
+        }
+
+        @Override
+        protected BuildType getBuildTypeForBranch(String branch) {
+            // some-branch-name-dev
+            int idx = branch.lastIndexOf('-');
+            this.branch = idx != -1 ? branch.substring(0, idx) : branch;
+            return super.getBuildTypeForBranch(branch);
+        }
+
+        @Override
+        public boolean isLocked() {
+            return !DevTeam.isDev(SELF_ID.get()) && super.isLocked();
+        }
     }
 }
