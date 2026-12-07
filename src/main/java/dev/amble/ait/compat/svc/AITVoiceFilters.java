@@ -21,8 +21,7 @@ public final class AITVoiceFilters {
     public static void onStaticSound(ClientReceiveSoundEvent.StaticSound event) {
         AITVoiceChannels.Kind kind = AITVoiceChannels.kindOf(event.getId());
 
-        if (kind == null || kind == AITVoiceChannels.Kind.MUFFLED || kind == AITVoiceChannels.Kind.MUFFLED_OUTSIDE
-                || kind == AITVoiceChannels.Kind.EARPIECE
+        if ((kind != AITVoiceChannels.Kind.COMMS && kind != AITVoiceChannels.Kind.BROADCAST)
                 || !AITModClient.CONFIG.voiceFilters)
             return;
 
@@ -40,7 +39,7 @@ public final class AITVoiceFilters {
     private static void apply(ClientReceiveSoundEvent event, AITVoiceChannels.Kind kind) {
         short[] audio = event.getRawAudio();
 
-        if (audio == null || audio.length == 0)
+        if (audio == null || audio.length == 0 || kind == AITVoiceChannels.Kind.RELAY)
             return;
 
         long now = System.currentTimeMillis();
@@ -50,6 +49,7 @@ public final class AITVoiceFilters {
             case MUFFLED -> new MuffleFilter();
             case MUFFLED_OUTSIDE -> new HeavyMuffleFilter();
             case EARPIECE -> new EarpieceFilter(AITModClient.CONFIG.voiceFilters);
+            case RELAY -> throw new IllegalArgumentException("Relayed audio is not filtered");
         });
 
         filter.lastUsed = now;

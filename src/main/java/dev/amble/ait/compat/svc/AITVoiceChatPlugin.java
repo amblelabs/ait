@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import javax.imageio.ImageIO;
 
+import de.maxhenkel.voicechat.api.Group;
 import de.maxhenkel.voicechat.api.Position;
 import de.maxhenkel.voicechat.api.ServerPlayer;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
@@ -259,6 +260,7 @@ public class AITVoiceChatPlugin implements VoicechatPlugin {
         Vec3d mouth = player.getEyePos();
         RegistryKey<World> dimension = player.getWorld().getRegistryKey();
         Set<UUID> reached = new HashSet<>();
+        Group group = sender.isInGroup() ? sender.getGroup() : null;
 
         for (VoiceLink link : links) {
             if (!link.fromDim().equals(dimension))
@@ -280,20 +282,21 @@ public class AITVoiceChatPlugin implements VoicechatPlugin {
                 LocationalSoundPacket packet = event.getPacket().locationalSoundPacketBuilder()
                         .position(position)
                         .distance((float) range)
+                        .channelId(AITVoiceChannels.tag(AITVoiceChannels.Kind.RELAY, senderId))
                         .build();
 
                 for (ServerPlayer listener : api.getPlayersInRange(api.fromServerLevel(target), position, range))
-                    this.sendLocational(api, listener.getUuid(), senderId, reached, packet);
+                    this.sendLocational(api, listener.getUuid(), senderId, group, reached, packet);
 
                 continue;
             }
 
-            this.relayThroughDoor(event, api, link, target, senderId, toDoor, range, reached);
+            this.relayThroughDoor(event, api, link, target, senderId, group, toDoor, range, reached);
         }
     }
 
     private void relayThroughDoor(MicrophonePacketEvent event, VoicechatServerApi api, VoiceLink link, ServerWorld target,
-                                  UUID senderId, double toDoor, double range, Set<UUID> reached) {
+                                  UUID senderId, @Nullable Group group, double toDoor, double range, Set<UUID> reached) {
         Vec3d exit = link.exit();
         double factor = link.muffle() == VoiceLink.Muffle.NONE ? 1.0 : CLOSED_DOOR_DISTANCE;
         double listenerReach = range / factor - toDoor;
@@ -303,7 +306,7 @@ public class AITVoiceChatPlugin implements VoicechatPlugin {
 
         Position door = api.createPosition(exit.x, exit.y, exit.z);
         AITVoiceChannels.Kind kind = switch (link.muffle()) {
-            case NONE -> null;
+            case NONE -> AITVoiceChannels.Kind.RELAY;
             case INSIDE -> AITVoiceChannels.Kind.MUFFLED;
             case OUTSIDE -> AITVoiceChannels.Kind.MUFFLED_OUTSIDE;
         };
@@ -321,25 +324,37 @@ public class AITVoiceChatPlugin implements VoicechatPlugin {
             Vec3d direction = fromDoor < 1.0E-3 ? Vec3d.ZERO : toward.multiply(1 / fromDoor);
             Vec3d source = exit.add(direction.multiply(total - fromDoor));
 
-            LocationalSoundPacket.Builder<?> builder = event.getPacket().locationalSoundPacketBuilder()
+            LocationalSoundPacket packet = event.getPacket().locationalSoundPacketBuilder()
                     .position(api.createPosition(source.x, source.y, source.z))
-                    .distance((float) range);
+                    .distance((float) range)
+                    .channelId(AITVoiceChannels.tag(kind, senderId))
+                    .build();
 
-            if (kind != null)
-                builder.channelId(AITVoiceChannels.tag(kind, senderId));
-
-            this.sendLocational(api, listener.getUuid(), senderId, reached, builder.build());
+            this.sendLocational(api, listener.getUuid(), senderId, group, reached, packet);
         }
     }
 
-    private void sendLocational(VoicechatServerApi api, UUID listenerId, UUID senderId, Set<UUID> reached, LocationalSoundPacket packet) {
+    private void sendLocational(VoicechatServerApi api, UUID listenerId, UUID senderId, @Nullable Group group,
+                                Set<UUID> reached, LocationalSoundPacket packet) {
         if (listenerId.equals(senderId) || !reached.add(listenerId))
             return;
 
         VoicechatConnection connection = api.getConnectionOf(listenerId);
 
-        if (connection != null && connection.isConnected() && !connection.isDisabled())
+        if (connection != null && connection.isConnected() && !connection.isDisabled() && canOverhear(group, connection))
             api.sendLocationalSoundPacketTo(connection, packet);
+    }
+
+    private static boolean canOverhear(@Nullable Group senderGroup, VoicechatConnection listener) {
+        Group listenerGroup = listener.isInGroup() ? listener.getGroup() : null;
+
+        if (senderGroup != null && listenerGroup != null && senderGroup.getId().equals(listenerGroup.getId()))
+            return false;
+
+        if (listenerGroup != null && listenerGroup.getType() == Group.Type.ISOLATED)
+            return false;
+
+        return senderGroup == null || senderGroup.getType() == Group.Type.OPEN;
     }
 
     public void onServerStarted(VoicechatServerStartedEvent event) {
