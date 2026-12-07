@@ -6,6 +6,7 @@ import dev.amble.ait.client.models.consoles.ControlModel;
 import dev.amble.ait.client.renderers.SonicRendering;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
 import dev.amble.ait.core.entities.ConsoleControlEntity;
+import dev.amble.ait.core.item.RepairToolItem;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.control.Control;
 import net.fabricmc.api.EnvType;
@@ -91,7 +92,12 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
             OrderedText nameOrdered = label.asOrderedText();
 
             if (isPlayerLookingWithSonic) {
-                textRenderer.drawWithOutline(nameOrdered, h, 0f, 0xF0F0F0, 0x000000,
+                textRenderer.drawWithOutline(nameOrdered, h, -10f, 0xF0F0F0, 0x000000,
+                        matrix4f, vertexConsumers, 0xFF);
+
+                Text health = healthText(entity.getDurability());
+                float hx = (float) -textRenderer.getWidth(health) / 2;
+                textRenderer.drawWithOutline(health.asOrderedText(), hx, 0f, 0xFFFFFF, 0x000000,
                         matrix4f, vertexConsumers, 0xFF);
             }
         }
@@ -152,12 +158,34 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
         if (hitEntity == null)
             return false;
 
-        ItemStack sonic = SonicRendering.getSonicStack(player);
-
-        if (sonic == null)
+        if (!hitEntity.equals(entity))
             return false;
 
-        return hitEntity.equals(entity) && SonicRendering.isScanningSonic(sonic);
+        if (player.getMainHandStack().getItem() instanceof RepairToolItem
+                || player.getOffHandStack().getItem() instanceof RepairToolItem)
+            return true;
+
+        ItemStack sonic = SonicRendering.getSonicStack(player);
+
+        return sonic != null && SonicRendering.isScanningSonic(sonic);
+    }
+
+    private static Text healthText(float durability) {
+        float normalized = ConsoleControlEntity.DurabilityStates.normalize(durability);
+        int percent = Math.round(normalized * 100);
+        int color;
+
+        if (normalized >= 0.75f)
+            color = 0x55FF55;
+        else if (normalized >= 0.5f)
+            color = 0xFFFF55;
+        else if (normalized >= 0.25f)
+            color = 0xFFA500;
+        else
+            color = 0xFF5555;
+
+        Text value = Text.literal(percent + "%").styled(style -> style.withColor(color));
+        return Text.translatable("text.ait.control.health", value).styled(style -> style.withColor(0xFFFFFF));
     }
 
     private static boolean isScanningSonicInConsole(ConsoleControlEntity entity) {

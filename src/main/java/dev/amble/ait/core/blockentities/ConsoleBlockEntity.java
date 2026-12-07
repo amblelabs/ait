@@ -119,12 +119,12 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
             } else {
                 this.controlStateMap.remove(control);
             }
-            this.markDirty();
+            this.sync();
             return;
         }
 
         this.getOrCreateState(control).setDamage(durability);
-        this.markDirty();
+        this.sync();
     }
 
     public void updateStickiness(Control control, boolean sticky) {
@@ -176,6 +176,8 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
         if (!nbt.contains("ControlStates", NbtCompound.COMPOUND_TYPE)) return;
 
         NbtCompound controlStatesNbt = nbt.getCompound("ControlStates");
+
+        this.controlStateMap.keySet().removeIf(control -> !controlStatesNbt.contains(control.id().toString(), NbtCompound.COMPOUND_TYPE));
 
         for (String key : controlStatesNbt.getKeys()) {
             Identifier id = Identifier.tryParse(key);
