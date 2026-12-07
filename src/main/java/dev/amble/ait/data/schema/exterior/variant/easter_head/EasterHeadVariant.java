@@ -31,6 +31,11 @@ public abstract class EasterHeadVariant extends ExteriorVariantSchema {
     }
 
     @Override
+    public boolean hasBoti() {
+        return false;
+    }
+
+    @Override
     public Vec3d seatTranslations() {
         return new Vec3d(0.5, 1, 0.5);
     }
