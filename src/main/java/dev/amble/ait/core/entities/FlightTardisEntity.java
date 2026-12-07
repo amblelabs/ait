@@ -656,26 +656,51 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
         });
     }
 
-    private boolean intersectsPhaseProof(Box box) {
-        return BlockPos.stream(box.contract(0.001)).anyMatch(this::isPhaseProof);
-    }
-
     private boolean isPhaseProof(BlockPos pos) {
         BlockState state = this.getWorld().getBlockState(pos);
 
         return state.getHardness(this.getWorld(), pos) < 0 || state.isIn(AITTags.Blocks.PHASE_PROOF);
     }
 
+    private double sweepPhaseProof(Box box, Direction.Axis axis, double distance) {
+        if (distance == 0)
+            return 0;
+
+        Box current = box.contract(0.001);
+        Box swept = current.stretch(
+                axis == Direction.Axis.X ? distance : 0,
+                axis == Direction.Axis.Y ? distance : 0,
+                axis == Direction.Axis.Z ? distance : 0);
+
+        double allowed = distance;
+
+        for (BlockPos pos : BlockPos.iterate(
+                MathHelper.floor(swept.minX), MathHelper.floor(swept.minY), MathHelper.floor(swept.minZ),
+                MathHelper.floor(swept.maxX), MathHelper.floor(swept.maxY), MathHelper.floor(swept.maxZ))) {
+            if (current.intersects(new Box(pos)) || !this.isPhaseProof(pos))
+                continue;
+
+            int coord = pos.getComponentAlongAxis(axis);
+
+            if (distance < 0)
+                allowed = Math.max(allowed, coord + 1 - box.getMin(axis));
+            else
+                allowed = Math.min(allowed, coord - box.getMax(axis));
+        }
+
+        return distance < 0 ? Math.min(allowed, 0) : Math.max(allowed, 0);
+    }
+
     private Vec3d clampPhaseProofMovement(Vec3d movement) {
         Box box = this.getBoundingBox();
-        double x = movement.x, y = movement.y, z = movement.z;
 
-        if (x != 0 && this.intersectsPhaseProof(box.offset(x, 0, 0)))
-            x = 0;
-        if (y != 0 && this.intersectsPhaseProof(box.offset(0, y, 0)))
-            y = 0;
-        if (z != 0 && this.intersectsPhaseProof(box.offset(0, 0, z)))
-            z = 0;
+        double y = this.sweepPhaseProof(box, Direction.Axis.Y, movement.y);
+        box = box.offset(0, y, 0);
+
+        double x = this.sweepPhaseProof(box, Direction.Axis.X, movement.x);
+        box = box.offset(x, 0, 0);
+
+        double z = this.sweepPhaseProof(box, Direction.Axis.Z, movement.z);
 
         return new Vec3d(x, y, z);
     }
