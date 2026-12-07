@@ -22,3 +22,5 @@
 - fix: doors now reset their rotation when entering rwf | by [@Loqor](https://github.com/Loqor) ([#2346](https://github.com/amblelabs/ait/issues/2346))
 - fix: infinite phone dupe from caching the console | by [@Loqor](https://github.com/Loqor) ([#2350](https://github.com/amblelabs/ait/issues/2350))
 - fix: interior detectors now power redstone through the block they are placed on | by [@Loqor](https://github.com/Loqor) ([#2351](https://github.com/amblelabs/ait/issues/2351))
+- fix: DOOM exterior has correct rotations | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
+- fix: exteriors that should not have BOTI portals no longer do | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
