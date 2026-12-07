@@ -1,0 +1,2 @@
+- fix: DOOM exterior has correct rotations | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
+- fix: exteriors that should not have BOTI portals no longer do | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
