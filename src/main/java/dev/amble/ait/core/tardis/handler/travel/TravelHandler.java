@@ -153,7 +153,7 @@ public final class TravelHandler extends AnimatedTravelHandler implements Crasha
 
             TardisAnimation animation = TardisAnimationRegistry.getInstance().get(id);
 
-            if (animation == null || !tardis.isUnlocked(animation))
+            if (animation == null || animation.getExpectedState() != state || !tardis.isUnlocked(animation))
                 return;
 
             server.execute(() -> tardis.travel().setAnimationFor(state, id));
