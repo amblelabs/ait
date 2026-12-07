@@ -12,6 +12,8 @@ import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.data.Loyalty;
 import dev.amble.ait.data.properties.bool.BoolProperty;
 import dev.amble.ait.data.properties.bool.BoolValue;
+import dev.amble.ait.module.planet.core.space.planet.Planet;
+import dev.amble.ait.module.planet.core.space.planet.PlanetRegistry;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -118,6 +120,8 @@ public class ShieldHandler extends KeyedTardisComponent implements TardisTickabl
                 tardis.getExterior().playSound(AITSounds.SHIELD_AMBIANCE, SoundCategory.BLOCKS, 2f, 0.7f);
             }
         }
+        boolean airless = needsOxygen(world);
+
         world.getOtherEntities(null, new Box(exteriorPos).expand(8f)).stream()
                 .filter(entity -> entity.isPushable() || entity instanceof ProjectileEntity)
                 .forEach(entity -> {
@@ -127,7 +131,7 @@ public class ShieldHandler extends KeyedTardisComponent implements TardisTickabl
                                 player.addStatusEffect(
                                         new StatusEffectInstance(StatusEffects.WATER_BREATHING, 15, 3, true, false, false));
                             }
-                            if (entity.getWorld().getRegistryKey().equals(AITDimensions.SPACE)) {
+                            if (airless) {
                                 player.addStatusEffect(
                                         new StatusEffectInstance(AITStatusEffects.OXYGENATED, 20, 1, true, false));
                             }
@@ -166,6 +170,14 @@ public class ShieldHandler extends KeyedTardisComponent implements TardisTickabl
                         }
                     }
                 });
+    }
+
+    private static boolean needsOxygen(World world) {
+        if (world.getRegistryKey().equals(AITDimensions.SPACE))
+            return true;
+
+        Planet planet = PlanetRegistry.getInstance().get(world);
+        return planet != null && !planet.hasOxygen();
     }
 
     /**
