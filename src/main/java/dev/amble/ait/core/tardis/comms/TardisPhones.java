@@ -130,8 +130,7 @@ public final class TardisPhones {
     }
 
     public static void lift(ServerPlayerEntity player, ServerTardis tardis, ServerWorld world, BlockPos console, @Nullable Entity control) {
-        UUID anchorId = control != null ? control.getUuid()
-                : UUID.nameUUIDFromBytes(("control:" + world.getRegistryKey().getValue() + ":" + console.asLong()).getBytes(StandardCharsets.UTF_8));
+        UUID anchorId = UUID.nameUUIDFromBytes(("console:" + tardis.getUuid()).getBytes(StandardCharsets.UTF_8));
         Vec3d anchor = control != null ? control.getPos().add(0, control.getHeight() / 2, 0) : Vec3d.ofCenter(console);
         BlockPos soundPos = control != null ? control.getBlockPos() : console;
 

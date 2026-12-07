@@ -317,6 +317,16 @@ public class DoorHandler extends KeyedTardisComponent implements TardisTickable 
         return MathHelper.clamp(Math.max(sky, block), 0, 15);
     }
 
+    public void resetAnimation() {
+        boolean wasClosed = this.isClosed();
+
+        this.leftTicks.set(0);
+        this.rightTicks.set(0);
+
+        if (!wasClosed && this.isClosed())
+            TardisEvents.REAL_DOOR_CLOSE.invoker().onClose(tardis);
+    }
+
     public void closeDoors() {
         this.setDoorState(DoorState.CLOSED);
     }

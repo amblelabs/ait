@@ -42,6 +42,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
@@ -312,7 +313,7 @@ public class TardisUtil {
                 : TardisUtil.offsetDoorPosition(directed).add(0, 0.125, 0);
 
         world.getServer().execute(() -> {
-            if (entity.getVehicle() instanceof FlightTardisEntity)
+            if (entity.isRemoved() || entity.getVehicle() instanceof FlightTardisEntity)
                 return;
 
             if (entity instanceof ExtraPushableEntity pushable)
@@ -363,6 +364,10 @@ public class TardisUtil {
                 if (entity.getWorld().getRegistryKey() == world.getRegistryKey()) {
                     entity.refreshPositionAndAngles(to.x, to.y, to.z, yaw, entity.getPitch());
                 } else {
+                    if (entity instanceof MobEntity mob && mob.isLeashed()
+                            && (mob.getHoldingEntity() == null || mob.getHoldingEntity().getWorld() != world))
+                        mob.detachLeash(true, true);
+
                     entity.teleport(world, to.x, to.y, to.z, Set.of(), yaw, entity.getPitch());
                 }
 

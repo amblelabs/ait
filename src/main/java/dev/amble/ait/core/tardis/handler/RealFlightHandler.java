@@ -19,6 +19,7 @@ import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.properties.bool.BoolProperty;
 import dev.amble.ait.data.properties.bool.BoolValue;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
@@ -35,6 +36,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
     private static final ChunkTicketType<ChunkPos> FALLING_TICKET = ChunkTicketType.create("ait_falling", Comparator.comparingLong(ChunkPos::toLong));
     private static final int FALLING_TICKET_RADIUS = 2;
     private static final int ORPHAN_TIMEOUT = 100;
+    private static final String PILOT_TAG = "ait_rwf_pilot";
 
     private static final BoolProperty IS_FALLING = new BoolProperty("falling", false);
     private static final BoolProperty FLYING = new BoolProperty("flying", false);
@@ -191,6 +193,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
     public void enterFlight(ServerPlayerEntity player) {
         if (!AITMod.CONFIG.rwfEnabled || this.flying.get()) return;
         this.tardis.door().closeDoors();
+        this.tardis.door().resetAnimation();
         this.tardis().travel().autopilot(false);
         this.tardis.travel().handbrake(true);
         this.tardis().setRefueling(false);
@@ -226,9 +229,34 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
         tardis.travel().finishRemat();
     }
 
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(RealFlightHandler::sweepPilots);
+    }
+
+    public static void markPilot(ServerPlayerEntity player) {
+        player.addCommandTag(PILOT_TAG);
+
+        if (!player.isInvisible())
+            player.setInvisible(true);
+
+        if (!player.isInvulnerable())
+            player.setInvulnerable(true);
+    }
+
     public static void restorePilot(ServerPlayerEntity player) {
+        player.removeScoreboardTag(PILOT_TAG);
         player.setInvisible(false);
         player.setInvulnerable(false);
+    }
+
+    private static void sweepPilots(MinecraftServer server) {
+        if (server.getTicks() % 10 != 0)
+            return;
+
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (player.getCommandTags().contains(PILOT_TAG) && !(player.getVehicle() instanceof FlightTardisEntity))
+                restorePilot(player);
+        }
     }
 
     public BoolValue falling() {

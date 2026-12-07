@@ -103,6 +103,11 @@ public class DetectorBlock extends WallMountedBlock implements BlockEntityProvid
     }
 
     @Override
+    public int getStrongRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction direction) {
+        return getDirection(state) == direction ? state.get(POWER) : 0;
+    }
+
+    @Override
     public boolean emitsRedstonePower(BlockState state) {
         return true;
     }
@@ -140,7 +145,15 @@ public class DetectorBlock extends WallMountedBlock implements BlockEntityProvid
     private static void updateState(BlockState state, World world, BlockPos pos, Tardis tardis) {
         int power = state.get(TYPE).getPower(tardis);
 
-        world.setBlockState(pos, state.with(POWER, power).with(POWERED, power != 0), NOTIFY_ALL);
+        if (state.get(POWER) == power)
+            return;
+
+        BlockState updated = state.with(POWER, power).with(POWERED, power != 0);
+
+        world.setBlockState(pos, updated, NOTIFY_ALL);
+
+        if (updated.getBlock() instanceof DetectorBlock detector)
+            detector.updateNeighbors(updated, world, pos);
     }
 
     private static void tick(World world, BlockPos pos, BlockState state, DetectorBlockEntity detector) {

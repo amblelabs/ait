@@ -249,11 +249,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
             return;
         }
 
-        if (!player.isInvisible())
-            player.setInvisible(true);
-
-        if (!player.isInvulnerable())
-            player.setInvulnerable(true);
+        RealFlightHandler.markPilot((ServerPlayerEntity) player);
 
         tardis.flight().tickFlight((ServerPlayerEntity) player, this.getBlockPos(), this.isOnGround());
 
@@ -724,8 +720,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     private void applyPhasePunishment(ServerPlayerEntity player, Tardis tardis) {
-        player.setInvisible(false);
-        player.setInvulnerable(false);
+        RealFlightHandler.restorePilot(player);
         tardis.flight().flying().set(false);
 
         tardis.subsystems().<DurableSubSystem>get(SubSystem.Id.ENGINE).setDurability(0);

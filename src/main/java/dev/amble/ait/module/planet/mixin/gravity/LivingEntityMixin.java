@@ -95,6 +95,9 @@ public abstract class LivingEntityMixin extends Entity {
         if (oxygenated)
             return;
 
+        if (entity instanceof FlightTardisEntity || entity.getVehicle() instanceof FlightTardisEntity)
+            return;
+
         if (entity instanceof ISpaceImmune)
             return;
 
