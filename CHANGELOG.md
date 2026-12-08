@@ -1,2 +1,3 @@
 - fix: DOOM exterior has correct rotations | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
 - fix: exteriors that should not have BOTI portals no longer do | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
+- fix: ledger crash because ait was built against version 1.2.8, whereas server has 1.3.18 | by [@Loqor](https://github.com/loqor)
