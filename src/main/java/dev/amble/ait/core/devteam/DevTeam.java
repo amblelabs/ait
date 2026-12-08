@@ -10,6 +10,9 @@ import dev.amble.verification.BetaVerification;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+
 /**
  * @author Loqor
  * Don't worry, we're not pulling a Dalek Mod and forcing creative for ourselves. Lol. - Loqor
@@ -80,7 +83,7 @@ public class DevTeam {
 
         @Override
         public boolean isLocked() {
-            return !DevTeam.isDev(SELF_ID.get()) && super.isLocked();
+            return (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && !DevTeam.isDev(SELF_ID.get())) && super.isLocked();
         }
     }
 }
