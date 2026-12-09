@@ -34,7 +34,7 @@ class Versioning {
     static Optional<String> getBuild() {
         return CI.branch()
                 .filter { it != BRANCH_RELEASE }
-                .flatMap { CI.buildNum().get() } as Optional<String>
+                .map { CI.buildNum().get() }
     }
 
     static String getQualifier() {
