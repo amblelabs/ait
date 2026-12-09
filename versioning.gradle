@@ -16,9 +16,9 @@ class CI {
                 .map { it.replaceAll("/", "-") }
     }
 
-    static String calVer() {
-        return LocalDateTime.now(ZoneOffset.UTC)
-            .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss"))
+    static Optional<String> calVer() {
+        return Optional.ofNullable(LocalDateTime.now(ZoneOffset.UTC)
+            .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")))
     }
 }
 
