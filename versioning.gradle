@@ -1,4 +1,4 @@
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Optional
@@ -17,8 +17,8 @@ class CI {
     }
 
     static String calVer() {
-        return LocalDate.now(ZoneOffset.UTC)
-            .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.k.m.s"))
+        return LocalDateTime.now(ZoneOffset.UTC)
+            .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss"))
     }
 }
 
