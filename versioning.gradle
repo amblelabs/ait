@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Optional
 
 class CI {
@@ -13,9 +16,9 @@ class CI {
                 .map { it.replaceAll("/", "-") }
     }
 
-    static Optional<String> buildNum() {
-        return Optional.ofNullable(System.getenv("GITHUB_RUN_NUMBER"))
-                .or { Optional.ofNullable(System.getenv("GIT_COMMIT")).map { it.substring(0, 7+1) } }
+    static String calVer() {
+        return LocalDate.now(ZoneOffset.UTC)
+            .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.k.m.s"))
     }
 }
 
@@ -36,7 +39,7 @@ class Versioning {
     static Optional<String> getBuild() {
         return CI.branch()
                 .filter { it != BRANCH_RELEASE }
-                .flatMap { CI.buildNum() }
+                .flatMap { CI.calVer() }
     }
 
     static String getQualifier() {
