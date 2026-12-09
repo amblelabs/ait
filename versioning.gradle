@@ -6,16 +6,14 @@ class CI {
 
     static Optional<String> branch() {
         // groovy is very bad at globals, apparently.
-        return Optional.ofNullable(System.getenv("GITHUB_REF"))
+        return (Optional.ofNullable(System.getenv("GITHUB_REF"))
                 .filter { it.startsWith(REFS_PREFIX) }
-                .map { it.substring(REFS_PREFIX.length()) }
-                .or { Optional.ofNullable(System.getenv("GIT_BRANCH")) }
+                .map { it.substring(REFS_PREFIX.length()) } | { Optional.ofNullable(System.getenv("GIT_BRANCH")) })
                 .map { it.replaceAll("/", "-") }
     }
 
     static Optional<String> buildNum() {
-        return Optional.ofNullable(System.getenv("GITHUB_RUN_NUMBER"))
-                .or { Optional.ofNullable(System.getenv("GIT_COMMIT")).map { it.substring(0, 7+1) } }
+        return Optional.ofNullable(System.getenv("GITHUB_RUN_NUMBER")) | { Optional.ofNullable(System.getenv("GIT_COMMIT")).map { it.substring(0, 7 + 1) } }
     }
 }
 
@@ -36,7 +34,7 @@ class Versioning {
     static Optional<String> getBuild() {
         return CI.branch()
                 .filter { it != BRANCH_RELEASE }
-                .flatMap { CI.buildNum() }
+                .flatMap { CI.buildNum().get() } as Optional<String>
     }
 
     static String getQualifier() {
