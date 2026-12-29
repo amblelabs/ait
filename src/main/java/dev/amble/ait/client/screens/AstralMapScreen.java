@@ -71,6 +71,10 @@ public class AstralMapScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    }
+
+    @Override
     protected void init() {
         this.top = (this.height - this.bgHeight) / 2; // this means everything's centered and scaling, same for below
         this.left = (this.width - this.bgWidth) / 2;
@@ -88,7 +92,7 @@ public class AstralMapScreen extends Screen {
         this.showBiomesCheckbox = CheckboxWidget.builder(SHOW_BIOMES_MESSAGE, this.client.textRenderer)
                 .pos(this.left + this.client.textRenderer.getWidth(SHOW_STRUCTURES_MESSAGE) + 38, this.top + 33).checked(true)
                 .callback((checkbox, checked) -> this.onShowBiomesChecked(checkbox)).build();
-        this.entryList = new AstralMapListWidget(width, height, top + 63, 13);
+        this.entryList = new AstralMapListWidget(width, this.bgHeight - 63 - 9, top + 63, 13);
 
         this.addSelectableChild(searchBox);
         this.addDrawableChild(showStructuresCheckbox);
@@ -173,6 +177,14 @@ public class AstralMapScreen extends Screen {
             this.replaceEntries(this.entries);
             this.setFocused(this.getFirst());
 
+        }
+
+        @Override
+        protected void drawHeaderAndFooterSeparators(DrawContext context) {
+        }
+
+        @Override
+        protected void drawMenuListBackground(DrawContext context) {
         }
 
         public String getModName(String modId) {

@@ -64,6 +64,16 @@ repositories {
         }
     }
 
+    // Gravity
+    maven {
+        url "https://cursemaven.com"
+    }
+
+    maven {
+        name = 'Ladysnake Mods'
+        url = 'https://maven.ladysnake.org/releases'
+    }
+
     // Dependency for GravityAPI
     maven { url "https://maven.ladysnake.org/releases" }
 }
@@ -148,9 +158,14 @@ dependencies {
     // Using Modrinth maven because JEI's official maven crashed with Yarn mappings
     modRuntimeOnly("maven.modrinth:jei:${project.jei_version}")
 
-    modCompileOnly("com.github.qouteall:GravityChanger:${project.gravity_version}") {
+    // https://www.curseforge.com/minecraft/mc-mods/gravity-changer-unofficial-port/files/6657687
+    modCompileOnly("curse.maven:gravity-changer-unofficial-port-1287640:6657687") {
         exclude(group: "net.fabricmc.fabric-api")
     }
+
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.1"
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.1"
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-world:6.1.1"
 
     modCompileOnly "me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"
 

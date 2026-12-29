@@ -165,5 +165,4 @@ public abstract class FluidLinkBlockEntity extends InteriorLinkableBlockEntity i
         FluidNetwork.rebuildFrom((ServerWorld) world, pos);
     }
 
-    public abstract void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup);
 }

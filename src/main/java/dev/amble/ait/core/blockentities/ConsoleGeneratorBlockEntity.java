@@ -39,7 +39,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity implements Linkable {
+public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity {
     private Identifier type;
     private Identifier variant;
 
@@ -92,6 +92,8 @@ public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity implements
 
     @Override
     public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
+
         if (this.type != null)
             nbt.putString("console", this.type.toString());
 

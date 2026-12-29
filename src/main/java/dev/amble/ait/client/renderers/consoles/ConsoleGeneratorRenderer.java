@@ -50,6 +50,7 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
     public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         if (entity.getWorld() == null) return;
 
+
         Profiler profiler = entity.getWorld().getProfiler();
         profiler.push("console_generator");
         profiler.swap("frame_model");
@@ -171,6 +172,7 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
             matrices.pop();
         }
 
+        matrices.pop();
         profiler.pop();
     }
 }

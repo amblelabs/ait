@@ -34,7 +34,6 @@ import net.minecraft.util.math.Direction;
 
 public class GravityHandler extends KeyedTardisComponent implements TardisTickable {
 
-    private static final Identifier SYNC = AITMod.id("sync_gravity");
     private static final Property<Direction> DIRECTION = new Property<>(Property.DIRECTION, "direction",
             Direction.DOWN);
 
