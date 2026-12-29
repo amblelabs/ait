@@ -17,6 +17,7 @@ import dev.amble.ait.core.blockentities.RotaryPhoneBlockEntity;
 import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.manager.ServerTardisManager;
+import dev.amble.ait.networking.payloads.*;
 import dev.amble.lib.util.ServerLifecycleHooks;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -33,13 +34,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 public final class TardisComms {
-
-    public static final Identifier REQUEST = AITMod.id("comms_request");
-    public static final Identifier STATE = AITMod.id("comms_state");
-    public static final Identifier ACTION = AITMod.id("comms_action");
-    public static final Identifier DIAL = AITMod.id("comms_dial");
-    public static final Identifier CLOSE = AITMod.id("comms_close");
-
     public static final int RING_TICKS = 600;
     public static final int FRAMES_PER_SECOND = 50;
     public static final int MAX_MESSAGE_FRAMES = 30 * FRAMES_PER_SECOND;
@@ -116,37 +110,25 @@ public final class TardisComms {
                 endFor(server, tardis.getUuid());
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(REQUEST, ServerTardisManager.receiveTardis(
-                SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) ->
-                        server.execute(() -> {
-                            VIEWERS.put(player.getUuid(), tardis.getUuid());
-                            sendState(server, player, tardis);
-                        }))));
-
-        ServerPlayNetworking.registerGlobalReceiver(CLOSE, (server, player, handler, buf, responseSender) ->
-                server.execute(() -> VIEWERS.remove(player.getUuid())));
-
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWERS.remove(handler.getPlayer().getUuid()));
-
-        ServerPlayNetworking.registerGlobalReceiver(ACTION, ServerTardisManager.receiveTardis(
-                SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    Action action = buf.readEnumConstant(Action.class);
-                    UUID argument = buf.readBoolean() ? buf.readUuid() : null;
-
-                    server.execute(() -> {
-                        handle(server, player, tardis, action, argument);
-                        markDirty(tardis.getUuid());
-                    });
+        ServerPlayNetworking.registerGlobalReceiver(CommsRequestPayload.ID, ServerTardisManager.receiveTardis(
+                SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    VIEWERS.put(player.getUuid(), tardis.getUuid());
+                    sendState(player.getServer(), player, tardis);
                 })));
 
-        ServerPlayNetworking.registerGlobalReceiver(DIAL, ServerTardisManager.receiveTardis(
-                SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    String number = buf.readString(32);
+        ServerPlayNetworking.registerGlobalReceiver(CommsClosePayload.ID,
+                (payload, context) -> VIEWERS.remove(context.player().getUuid()));
 
-                    server.execute(() -> {
-                        dialNumber(server, player, tardis, number);
-                        markDirty(tardis.getUuid());
-                    });
+        ServerPlayNetworking.registerGlobalReceiver(CommsActionPayload.ID, ServerTardisManager.receiveTardis(
+                SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    handle(player.getServer(), player, tardis, payload.action(), payload.argument().orElse(null));
+                    markDirty(tardis.getUuid());
+                })));
+
+        ServerPlayNetworking.registerGlobalReceiver(CommsDialPayload.ID, ServerTardisManager.receiveTardis(
+                SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    dialNumber(player.getServer(), player, tardis, payload.number());
+                    markDirty(tardis.getUuid());
                 })));
     }
 
@@ -457,7 +439,7 @@ public final class TardisComms {
         RECORDINGS.put(call.callerPlayer, new Recording(call.caller, call.target, name(callerLine)));
         markDirty(call.caller);
         CommsMessages.actionBar(caller, Text.translatable("tardis.message.comms.leave_message").formatted(Formatting.GOLD));
-        caller.playSound(AITSounds.DING, SoundCategory.PLAYERS, 1f, 1f);
+        caller.playSound(AITSounds.DING, 1f, 1f);
     }
 
     private static void finishRecording(MinecraftServer server, UUID player, Recording recording) {
@@ -588,53 +570,24 @@ public final class TardisComms {
     }
 
     private static void sendState(MinecraftServer server, ServerPlayerEntity player, ServerTardis tardis) {
-        PacketByteBuf buf = PacketByteBufs.create();
         UUID id = tardis.getUuid();
         UUID other = other(id);
         PhoneDirectory directory = PhoneDirectory.get(server);
 
-        buf.writeEnumConstant(status(id));
-        buf.writeString(other == null ? "" : name(CommsLine.resolve(server, other)));
-        buf.writeBoolean(CommsHandler.of(tardis).handset().get());
-        buf.writeString(PhoneDirectory.format(directory.tardisNumber(id, server.getOverworld().getRandom())));
+        List<CommsStatePayload.Contact> contacts = new ArrayList<>();
 
-        List<CommsLine> callable = new ArrayList<>();
         ServerTardisManager.getInstance().forEach(candidate -> {
             if (!candidate.getUuid().equals(id) && candidate.stats().receiveCalls().get())
-                callable.add(new CommsLine.Tardis(server, candidate));
+                contacts.add(new CommsStatePayload.Contact(candidate.getUuid(), new CommsLine.Tardis(server, candidate).name()));
         });
 
         for (PhoneDirectory.Entry entry : directory.callbacks(id)) {
             CommsLine line = CommsLine.resolve(server, entry.id());
-
-            if (line != null)
-                callable.add(line);
+            if (line != null) contacts.add(new CommsStatePayload.Contact(line.id(), line.name()));
         }
 
-        buf.writeVarInt(callable.size());
-
-        for (CommsLine candidate : callable) {
-            buf.writeUuid(candidate.id());
-            buf.writeString(candidate.name());
-        }
-
-        List<VoiceMessage> messages = MESSAGES.getOrDefault(id, List.of());
-        List<VoiceMessage> snapshot;
-
-        synchronized (messages) {
-            snapshot = List.copyOf(messages);
-        }
-
-        buf.writeVarInt(snapshot.size());
-
-        for (VoiceMessage message : snapshot) {
-            buf.writeUuid(message.id());
-            buf.writeString(message.from());
-            buf.writeLong(message.time());
-            buf.writeVarInt(message.frames().size() / FRAMES_PER_SECOND);
-        }
-
-        ServerPlayNetworking.send(player, STATE, buf);
+        List<CommsStatePayload.Message> messages = MESSAGES.getOrDefault(id, List.of()).stream().map(message -> new CommsStatePayload.Message(message.id(), message.from(), message.time(), message.frames().size() / FRAMES_PER_SECOND)).toList();
+        ServerPlayNetworking.send(player, new CommsStatePayload(status(id), other == null ? "" : name(CommsLine.resolve(server, other)), CommsHandler.of(tardis).handset().get(), PhoneDirectory.format(directory.tardisNumber(id, server.getOverworld().getRandom())), contacts, messages));
     }
 
     public static String name(@Nullable CommsLine line) {

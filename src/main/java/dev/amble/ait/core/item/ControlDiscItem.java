@@ -9,9 +9,10 @@ import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.Waypoint;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.amble.lib.data.DirectedGlobalPos;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -62,22 +63,21 @@ public class ControlDiscItem extends AbstractCoordinateModifierItem {
     }
 
     public static boolean canContainPlayers(ItemStack stack) {
-        NbtCompound main = stack.getOrCreateNbt();
+        NbtCompound main = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (!main.contains(CAN_CONTAIN_PLAYERS))
             return false;
         return main.getBoolean(CAN_CONTAIN_PLAYERS);
     }
 
     public static void setCanContainPlayers(ItemStack stack, boolean canContainPlayers) {
-        NbtCompound main = stack.getOrCreateNbt();
-        main.putBoolean(CAN_CONTAIN_PLAYERS, canContainPlayers);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putBoolean(CAN_CONTAIN_PLAYERS, canContainPlayers));
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
-        NbtCompound main = stack.getOrCreateNbt();
+        NbtCompound main = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (!main.contains(CAN_CONTAIN_PLAYERS))
             return;
         boolean canContainPlayers = main.getBoolean(CAN_CONTAIN_PLAYERS);
@@ -92,7 +92,7 @@ public class ControlDiscItem extends AbstractCoordinateModifierItem {
         setPos(stack, pos.getPos());
 
         if (pos.hasName())
-            stack.setCustomName(Text.literal(pos.name()));
+            stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(pos.name()));
 
         return stack;
     }

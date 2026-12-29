@@ -63,7 +63,7 @@ public class MachineRecipeSchema implements Identifiable {
         @Override
         public MachineRecipeSchema deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
                 throws JsonParseException {
-            return MachineRecipeRegistry.getInstance().get(new Identifier(json.getAsJsonPrimitive().getAsString()));
+            return MachineRecipeRegistry.getInstance().get(Identifier.of(json.getAsJsonPrimitive().getAsString()));
         }
 
         @Override

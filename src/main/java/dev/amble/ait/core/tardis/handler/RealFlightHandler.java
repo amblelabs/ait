@@ -244,7 +244,7 @@ public class RealFlightHandler extends KeyedTardisComponent implements TardisTic
     }
 
     public static void restorePilot(ServerPlayerEntity player) {
-        player.removeScoreboardTag(PILOT_TAG);
+        player.removeCommandTag(PILOT_TAG);
         player.setInvisible(false);
         player.setInvulnerable(false);
     }

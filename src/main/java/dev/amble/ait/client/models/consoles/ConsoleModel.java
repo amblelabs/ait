@@ -25,9 +25,7 @@ public interface ConsoleModel extends AnimatedModel<ConsoleBlockEntity> {
      * <p>The default keeps the old behaviour for implementors that have no state to skip.
      */
     default void renderGeometryOnly(ClientTardis tardis, ConsoleBlockEntity console, ModelPart root,
-            MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green,
-            float blue, float alpha, float tickDelta) {
-        this.renderWithAnimations(tardis, console, root, matrices, vertices, light, overlay, red, green, blue,
-                alpha, tickDelta);
+            MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
+        this.renderWithAnimations(tardis, console, root, matrices, vertices, light, overlay, color, tickDelta);
     }
 }

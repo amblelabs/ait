@@ -32,16 +32,16 @@ public abstract class DoorModel extends SinglePartEntityModel implements Animate
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, DoorBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
-        renderWithAnimations(tardis, ((AbstractLinkableBlockEntity) linkableBlockEntity) , root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
+        renderWithAnimations(tardis, ((AbstractLinkableBlockEntity) linkableBlockEntity), root, matrices, vertices, light, overlay, color, tickDelta);
     }
 
     // Overloaded method for compatibility with older code
     public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         assert linkableBlockEntity instanceof DoorBlockEntity : "Expected DoorBlockEntity, got " + linkableBlockEntity.getClass().getSimpleName();
 
-        root.render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        root.render(matrices, vertices, light, overlay, color);
     }
 
     public static float leftRot(DoorHandler door, float tickDelta) {

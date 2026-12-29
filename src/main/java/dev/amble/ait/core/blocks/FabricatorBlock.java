@@ -7,11 +7,12 @@ import java.util.List;
 import dev.amble.ait.core.AITSounds;
 import dev.amble.ait.core.blockentities.FabricatorBlockEntity;
 import dev.amble.ait.core.blocks.types.HorizontalDirectionalBlock;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -57,13 +58,13 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Block
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof FabricatorBlockEntity be) {
             be.useOn(state, world, player.isSneaking(), player);
             return ActionResult.SUCCESS;
         }
 
-        return super.onUse(state, world, pos, player, hand, hit);
+        return super.onUse(state, world, pos, player, hit);
     }
 
     @Override
@@ -123,9 +124,8 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Block
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-        super.appendTooltip(stack, world, tooltip, options);
-
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
+        super.appendTooltip(stack, context, tooltip, options);
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             tooltip.add(Text.translatable("block.ait.fabricator.tooltip.use").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
         });

@@ -16,6 +16,8 @@ import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.core.tardis.util.NetworkUtil;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.Loyalty;
+import dev.amble.ait.networking.payloads.AnimationProgressPayload;
+import dev.amble.ait.networking.payloads.AnimationUpdatePayload;
 import dev.amble.lib.util.ServerLifecycleHooks;
 import dev.drtheo.queue.api.ActionQueue;
 import net.fabricmc.api.EnvType;
@@ -34,8 +36,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public class AnimationHolder implements TardisTickable, Disposable, Linkable {
-    public static final Identifier UPDATE_PACKET = AITMod.id("sync/ext_anim");
-    public static final Identifier PROGRESS_PACKET = AITMod.id("sync/ext_anim_progress");
 
     private static final int PROGRESS_INTERVAL = 10;
     private static final int PROGRESS_TOLERANCE = 2;
@@ -297,7 +297,8 @@ public class AnimationHolder implements TardisTickable, Disposable, Linkable {
         buf.writeIdentifier(this.current.id());
         buf.writeVarInt(this.current.getElapsed());
 
-        NetworkUtil.getSubscribedPlayers(tardis).forEach(player -> NetworkUtil.send(player, PROGRESS_PACKET, buf));
+        AnimationProgressPayload payload = new AnimationProgressPayload(tardis.getUuid(), state, this.current.id(), this.current.getElapsed());
+        NetworkUtil.getSubscribedPlayers(tardis).forEach(player -> NetworkUtil.send(player, payload));
     }
 
     @Environment(EnvType.CLIENT)
@@ -338,8 +339,7 @@ public class AnimationHolder implements TardisTickable, Disposable, Linkable {
         buf.writeIdentifier(this.current.id());
         buf.writeUuid(tardis.getUuid());
 
-        NetworkUtil.getSubscribedPlayers(tardis).forEach(player -> {;
-            NetworkUtil.send(player, UPDATE_PACKET, buf);
-        });
+        AnimationUpdatePayload payload = new AnimationUpdatePayload(state, this.current.id(), tardis.getUuid());
+        NetworkUtil.getSubscribedPlayers(tardis).forEach(player -> NetworkUtil.send(player, payload));
     }
 }

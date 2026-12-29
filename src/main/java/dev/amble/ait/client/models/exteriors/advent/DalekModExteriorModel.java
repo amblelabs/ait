@@ -64,16 +64,16 @@ public class DalekModExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(1f, 1f, 1f);
         matrices.translate(0, -0.1, 0);
-        dalekmod.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        dalekmod.render(matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         DoorHandler door = tardis.door();
 
         this.dalekmod.getChild("Doors").getChild("left_door").yaw = (float) Math.toRadians(80f*leftRot(door));
@@ -83,14 +83,14 @@ public class DalekModExteriorModel extends SimpleExteriorModel {
             matrices.push();
             matrices.scale(0.945F, 0.945F, 0.945F);
             matrices.translate(-0.002, -0.0012f, -0.004);
-            this.dalekmod.getChild("Doors").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+            this.dalekmod.getChild("Doors").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         if (falling.tardis().isEmpty())
             return;
 
@@ -104,7 +104,7 @@ public class DalekModExteriorModel extends SimpleExteriorModel {
         this.dalekmod.getChild("Doors").getChild("left_door").yaw = (float) Math.toRadians(maxRot*leftRot(door));
         this.dalekmod.getChild("Doors").getChild("right_door").yaw = (float) -Math.toRadians(maxRot*rightRot(door));
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
@@ -115,14 +115,14 @@ public class DalekModExteriorModel extends SimpleExteriorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(0.945F, 0.945F, 0.945F);
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 }

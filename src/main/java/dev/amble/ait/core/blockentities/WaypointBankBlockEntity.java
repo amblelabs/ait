@@ -12,13 +12,16 @@ import dev.amble.ait.core.item.WaypointItem;
 import dev.amble.ait.core.util.StackUtil;
 import dev.amble.ait.data.Waypoint;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.DyeableItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -138,8 +141,8 @@ public class WaypointBankBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.readNbt(nbt, registryLookup);
 
         NbtList waypoints = nbt.getList("waypoints", NbtElement.COMPOUND_TYPE);
 
@@ -151,8 +154,8 @@ public class WaypointBankBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
 
         NbtList waypoints = new NbtList();
 
@@ -194,23 +197,21 @@ public class WaypointBankBlockEntity extends InteriorLinkableBlockEntity {
         }
 
         public static WaypointData fromStack(ItemStack stack) {
-            if (!stack.getOrCreateNbt().contains(WaypointItem.POS_KEY))
+            if (!stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).contains(WaypointItem.POS_KEY))
                 return null;
 
-            int color = ((DyeableItem) AITItems.WAYPOINT_CARTRIDGE).getColor(stack);
-            Waypoint waypoint = Waypoint.fromStack(stack);
-
-            return new WaypointData(color, waypoint);
+            int color = DyedColorComponent.getColor(stack, WaypointItem.DEFAULT_COLOR);
+            return new WaypointData(color, Waypoint.fromStack(stack));
         }
 
         public ItemStack toStack() {
             ItemStack result = new ItemStack(AITItems.WAYPOINT_CARTRIDGE);
 
             WaypointItem.setPos(result, this.pos);
-            result.setCustomName(Text.literal(this.name));
+            result.set(DataComponentTypes.CUSTOM_NAME, Text.literal(this.name));
 
             if (this.color != WaypointItem.DEFAULT_COLOR)
-                ((DyeableItem) AITItems.WAYPOINT_CARTRIDGE).setColor(result, this.color);
+                result.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(this.color, true));
 
             return result;
         }

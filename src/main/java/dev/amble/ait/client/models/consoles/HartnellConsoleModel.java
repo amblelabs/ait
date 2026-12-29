@@ -22,9 +22,9 @@ import net.minecraft.util.math.BlockPos;
 // Paste this class into your mod and generate all required imports
 public class HartnellConsoleModel extends SimpleConsoleModel {
 
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/consoles/hartnell_console.png");
-    public static final Identifier EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/consoles/hartnell_console_emission.png");
 
     private final ModelPart bone;
@@ -1374,14 +1374,13 @@ public class HartnellConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        bone.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        bone.render(matrices, vertices, light, overlay, color);
     }
 
     @Override
     public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         float delta = this.controlDelta();
         matrices.push();
         this.applyRootTransform(matrices);
@@ -1598,7 +1597,7 @@ public class HartnellConsoleModel extends SimpleConsoleModel {
         float autopilotAngle = getAngle(console, "autopilot", autopilotTarget, delta);
         autoPilot.yaw = autopilotAngle - 0.5f;
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

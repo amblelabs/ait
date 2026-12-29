@@ -125,7 +125,7 @@ public abstract class ConsoleVariantSchema extends BasicSchema implements Unlock
             Identifier id;
 
             try {
-                id = new Identifier(json.getAsJsonPrimitive().getAsString());
+                id = Identifier.of(json.getAsJsonPrimitive().getAsString());
             } catch (InvalidIdentifierException e) {
                 id = AITMod.id("console/borealis");
             }

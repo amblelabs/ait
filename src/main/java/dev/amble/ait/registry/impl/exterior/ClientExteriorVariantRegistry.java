@@ -91,17 +91,17 @@ public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteri
     @Override
     public void syncToClient(ServerPlayerEntity player) { }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
+    public static void syncDatapacks() {
         for (ExteriorVariantSchema schema : ExteriorVariantRegistry.getInstance().toList()) {
             if (!(schema instanceof DatapackExterior variant)) continue;
-
             ClientExteriorVariantSchema clientSchema = convertDatapack(variant);
-
             if (clientSchema == null) continue;
-
-            this.register(clientSchema);
+            INSTANCE.register(clientSchema);
         }
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
     }
 
     public static ClientExteriorVariantSchema convertDatapack(DatapackExterior variant) {

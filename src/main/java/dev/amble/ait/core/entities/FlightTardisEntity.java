@@ -30,7 +30,6 @@ import dev.amble.ait.module.planet.core.space.planet.PlanetRegistry;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.block.AbstractGlassBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -341,7 +340,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    public boolean canUsePortals() {
+    public boolean canUsePortals(boolean allowVehicles) {
         return false;
     }
 
@@ -362,10 +361,10 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(GROUND_COLLISION, false);
-        this.dataTracker.startTracking(PHASING, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(GROUND_COLLISION, false);
+        builder.add(PHASING, false);
     }
 
     private void applyGravCircuitDamageEffects(Tardis tardis) {
@@ -615,7 +614,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
 
     private static boolean isGlass(BlockState state) {
         Block block = state.getBlock();
-        return block instanceof AbstractGlassBlock || block instanceof StainedGlassPaneBlock
+        return block == Blocks.GLASS || block instanceof StainedGlassPaneBlock
                 || block == Blocks.GLASS_PANE;
     }
 
@@ -868,8 +867,8 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    public double getMountedHeightOffset() {
-        return 0.5f;
+    protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
+        return new Vec3d(0, 0.5, 0);
     }
 
     private static float restingYaw(Tardis tardis) {

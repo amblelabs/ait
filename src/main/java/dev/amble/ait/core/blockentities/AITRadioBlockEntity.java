@@ -169,16 +169,6 @@ public class AITRadioBlockEntity extends BlockEntity {
     public void toggleRadio(boolean bool) {
     }
 
-    @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-    }
-
-    @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
-    }
-
     record Handle(Function<Direction, VoxelShape> shape) {
 
         public boolean check(BlockHitResult hit, BlockState state) {

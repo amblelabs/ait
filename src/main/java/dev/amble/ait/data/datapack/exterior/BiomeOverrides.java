@@ -63,13 +63,10 @@ public record BiomeOverrides(EnumMap.Compliant<BiomeHandler.BiomeType, Identifie
         return new Builder(overrides);
     }
 
-    public static final MapCodec<BiomeOverrides> CODEC = RecordCodecBuilder.mapCodec(instance ->
-            instance.group(
-                    Codec.simpleMap(
-                            BiomeHandler.BiomeType.CODEC, Identifier.CODEC,
-                            StringIdentifiable.toKeyable(BiomeHandler.BiomeType.VALUES)
-                    ).forGetter(overrides -> overrides.lookup)
-            ).apply(instance, BiomeOverrides::new));
+    private static final MapCodec<Map<BiomeHandler.BiomeType, Identifier>> LOOKUP_CODEC = Codec.simpleMap(
+            BiomeHandler.BiomeType.CODEC, Identifier.CODEC, StringIdentifiable.toKeyable(BiomeHandler.BiomeType.VALUES));
+
+    public static final MapCodec<BiomeOverrides> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(LOOKUP_CODEC.forGetter((BiomeOverrides overrides) -> overrides.lookup)).apply(instance, BiomeOverrides::new));
 
     public static class Builder {
 

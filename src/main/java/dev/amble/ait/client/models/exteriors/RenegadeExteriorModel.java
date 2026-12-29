@@ -76,30 +76,29 @@ public class RenegadeExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        renegade.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        renegade.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.translate(0, -1.5f, 0);
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
 
         matrices.pop();
     }
@@ -110,13 +109,13 @@ public class RenegadeExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         renegade.getChild("door").yaw = (float) Math.toRadians(90f * leftRot(tardis.door()));
 
         if (isBOTI) {
             matrices.push();
             matrices.translate(0, -1.5f, 0);
-            renegade.getChild("door").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+            renegade.getChild("door").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
     }

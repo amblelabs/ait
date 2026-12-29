@@ -29,8 +29,8 @@ public class SnowGlobeModel extends SinglePartEntityModel {
         return TexturedModelData.of(modelData, 128, 128);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        group.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        group.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override

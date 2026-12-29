@@ -29,10 +29,10 @@ public class GlobalPosSerializer implements JsonDeserializer<GlobalPos>, JsonSer
     public JsonElement serialize(GlobalPos src, Type typeOfSrc, JsonSerializationContext context) {
         JsonObject result = new JsonObject();
 
-        result.add("dimension", context.serialize(src.getDimension().getValue()));
-        result.addProperty("x", src.getPos().getX());
-        result.addProperty("y", src.getPos().getY());
-        result.addProperty("z", src.getPos().getZ());
+        result.add("dimension", context.serialize(src.dimension().getValue()));
+        result.addProperty("x", src.pos().getX());
+        result.addProperty("y", src.pos().getY());
+        result.addProperty("z", src.pos().getZ());
 
         return result;
     }

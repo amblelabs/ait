@@ -21,6 +21,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.ColorHelper;
 
 public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
     private static final ClientDoorRegistry INSTANCE = new ClientDoorRegistry();
@@ -106,17 +107,17 @@ public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
         // do not call
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
+    public static void syncDatapacks() {
         for (DoorSchema schema : DoorRegistry.getInstance().toList()) {
             if (!(schema instanceof DatapackDoor variant)) continue;
-
             ClientDoorSchema clientSchema = convertDatapack(variant);
-
             if (clientSchema == null) continue;
-
-            this.register(clientSchema);
+            INSTANCE.register(clientSchema);
         }
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
     }
 
     public static ClientDoorSchema convertDatapack(DatapackDoor variant) {
@@ -131,7 +132,7 @@ public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
 
                 return new AnimatedModel<>() {
                     @Override
-                    public void renderWithAnimations(ClientTardis tardis, DoorBlockEntity be, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                    public void renderWithAnimations(ClientTardis tardis, DoorBlockEntity be, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
                         matrices.push();
 
                         DoorSchema schema = tardis.getExterior().getVariant().door();
@@ -140,7 +141,8 @@ public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
                             this.getPart().traverse().forEach(ModelPart::resetTransform);
                             animDoor.runAnimations(root, matrices, DoorModel.leftRot(tardis.door(), tickDelta), DoorModel.rightRot(tardis.door(), tickDelta));
                         }
-                        root.render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+
+                        root.render(matrices, vertices, light, overlay, color);
 
                         matrices.pop();
                     }

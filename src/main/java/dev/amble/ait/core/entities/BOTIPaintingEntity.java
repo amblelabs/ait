@@ -7,13 +7,16 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -25,7 +28,6 @@ public abstract class BOTIPaintingEntity extends AbstractDecorationEntity implem
     public BOTIPaintingEntity(EntityType<? extends BOTIPaintingEntity> entityType, World world) {
         super(entityType, world);
     }
-
 
     public static Optional<BOTIPaintingEntity> placePainting(EntityType<? extends BOTIPaintingEntity> entityType, World world, BlockPos pos, Direction facing) {
         BOTIPaintingEntity paintingEntity = entityType.create(world);
@@ -42,6 +44,10 @@ public abstract class BOTIPaintingEntity extends AbstractDecorationEntity implem
     }
 
     @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+    }
+
+    @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putByte("facing", (byte) this.facing.getHorizontal());
         super.writeCustomDataToNbt(nbt);
@@ -55,13 +61,17 @@ public abstract class BOTIPaintingEntity extends AbstractDecorationEntity implem
     }
 
     @Override
-    public int getWidthPixels() {
-        return WIDTH;
+    protected Box calculateBoundingBox(BlockPos pos, Direction side) {
+        Vec3d center = Vec3d.ofCenter(pos).offset(side, -0.46875).offset(side.rotateYCounterclockwise(), getOffset(WIDTH)).offset(Direction.UP, getOffset(HEIGHT));
+
+        double width = WIDTH / 16.0;
+        double height = HEIGHT / 16.0;
+
+        return Box.of(center, side.getAxis() == Direction.Axis.X ? 0.0625 : width, height, side.getAxis() == Direction.Axis.Z ? 0.0625 : width);
     }
 
-    @Override
-    public int getHeightPixels() {
-        return HEIGHT;
+    private static double getOffset(int pixels) {
+        return pixels % 32 == 0 ? 0.5 : 0.0;
     }
 
     @Override
@@ -75,18 +85,18 @@ public abstract class BOTIPaintingEntity extends AbstractDecorationEntity implem
     }
 
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
         this.setPosition(x, y, z);
     }
 
     @Override
     public Vec3d getSyncedPos() {
-        return Vec3d.of(this.attachmentPos);
+        return Vec3d.of(this.attachedBlockPos);
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this, this.facing.getId(), this.getDecorationBlockPos());
+    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
+        return new EntitySpawnS2CPacket(this, this.facing.getId(), this.getAttachedBlockPos());
     }
 
     @Override

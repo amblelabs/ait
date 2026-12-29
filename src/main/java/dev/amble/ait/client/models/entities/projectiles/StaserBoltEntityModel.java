@@ -21,8 +21,8 @@ public class StaserBoltEntityModel extends SinglePartEntityModel<StaserBoltEntit
         return TexturedModelData.of(modelData, 32, 32);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        bone.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        bone.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override

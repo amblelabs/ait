@@ -4,6 +4,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionTypes;
@@ -36,6 +37,11 @@ public class PlanetRegistry extends SimpleDatapackRegistry<Planet> {
     @Override
     public Planet fallback() {
         return OVERWORLD;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     /**

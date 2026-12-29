@@ -15,6 +15,7 @@ import dev.amble.ait.api.tardis.TardisClientEvents;
 import dev.amble.ait.client.models.exteriors.BedrockExteriorModel;
 import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.client.screens.ConsoleScreen;
 import dev.amble.ait.client.screens.SaveLoadInteriorScreen;
 import dev.amble.ait.client.screens.SonicSettingsScreen;
@@ -40,6 +41,8 @@ import dev.amble.ait.data.schema.exterior.ClientExteriorVariantSchema;
 import dev.amble.ait.data.schema.exterior.ExteriorCategorySchema;
 import dev.amble.ait.data.schema.exterior.category.ClassicCategory;
 import dev.amble.ait.data.schema.exterior.category.PoliceBoxCategory;
+import dev.amble.ait.networking.payloads.CacheConsolePayload;
+import dev.amble.ait.networking.payloads.ChangeDesktopPayload;
 import dev.amble.ait.registry.impl.CategoryRegistry;
 import dev.amble.ait.registry.impl.DesktopRegistry;
 import dev.amble.lib.register.unlockable.Unlockable;
@@ -48,6 +51,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
 import net.minecraft.client.MinecraftClient;
@@ -76,13 +80,13 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class InteriorSettingsScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier ANIM_BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier ANIM_BACKGROUND = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/interior_settings_anim.png");
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier MISSING_PREVIEW = new Identifier(AITMod.MOD_ID,
+    private static final Identifier MISSING_PREVIEW = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/presets/missing_preview.png");
     private static final int PREVIEW_X_OFFSET = 151;
     private static final int PREVIEW_Y_OFFSET = 10;
@@ -176,11 +180,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
         if (this.console == null)
             return;
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(this.tardis().getUuid());
-        buf.writeBlockPos(this.console);
-
-        ClientPlayNetworking.send(TardisDesktop.CACHE_CONSOLE, buf);
+        ClientPlayNetworking.send(new CacheConsolePayload(this.tardis().getUuid(), this.console));
         this.close();
     }
 
@@ -535,47 +535,58 @@ public class InteriorSettingsScreen extends ConsoleScreen {
         int boxX = this.left + PREVIEW_X_OFFSET;
         int boxY = this.top + PREVIEW_Y_OFFSET;
 
-        context.draw();
-
         Window window = client.getWindow();
+
         double scale = window.getScaleFactor();
+
         int fbX = (int) (boxX * scale);
         int fbY = (int) (window.getFramebufferHeight() - (boxY + PREVIEW_SIZE) * scale);
         int fbSize = (int) (PREVIEW_SIZE * scale);
 
-        Matrix4f prevProjection = RenderSystem.getProjectionMatrix();
-        VertexSorter prevSorter = RenderSystem.getVertexSorting();
+        Matrix4f prevProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
 
         context.enableScissor(boxX, boxY, boxX + PREVIEW_SIZE, boxY + PREVIEW_SIZE);
-        RenderSystem.viewport(fbX, fbY, fbSize, fbSize);
-        RenderSystem.setProjectionMatrix(
-                new Matrix4f().perspective((float) Math.toRadians(70.0), 1f, 0.05f, 4000f), VertexSorter.BY_DISTANCE);
 
-        MatrixStack modelView = RenderSystem.getModelViewStack();
-        modelView.push();
-        modelView.loadIdentity();
+        RenderSystem.viewport(fbX, fbY, fbSize, fbSize);
+
+        RenderSystem.setProjectionMatrix(new Matrix4f().perspective((float) Math.toRadians(70.0), 1f, 0.05f, 4000f), VertexSorter.BY_DISTANCE);
+
+        MatrixStack vortexStack = new MatrixStack();
+
+        float spin = (client.player.age + client.getRenderTickCounter().getTickDelta(false)) / 100f * 360f;
+
+        vortexStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));
+
+        vortexStack.translate(0, 0, 500);
+
+        Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
+        modelView.identity();
         RenderSystem.applyModelViewMatrix();
 
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
 
-        float spin = (client.player.age + client.getTickDelta()) / 100f * 360f;
+        float fogStart = RenderSystem.getShaderFogStart();
+        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+        RenderSystem.disableCull();
 
-        MatrixStack vortexStack = new MatrixStack();
-        vortexStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));
-        vortexStack.translate(0, 0, 500);
         ref.toRender().render(vortexStack);
 
-        modelView.pop();
-        RenderSystem.applyModelViewMatrix();
+        RenderSystem.enableCull();
+        RenderSystem.setShaderFogStart(fogStart);
 
-        RenderSystem.setProjectionMatrix(prevProjection, prevSorter);
+        modelView.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.setProjectionMatrix(prevProjection, VertexSorter.BY_Z);
         RenderSystem.viewport(0, 0, window.getFramebufferWidth(), window.getFramebufferHeight());
+
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+
         context.disableScissor();
     }
 
@@ -594,7 +605,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
             return;
 
         MinecraftClient client = MinecraftClient.getInstance();
-        float delta = client.getTickDelta();
+        float delta = client.getRenderTickCounter().getTickDelta(false);
 
         float alpha = 1f;
         Vector3f animPosition = new Vector3f();
@@ -634,7 +645,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
 
         model.render(stack,
                 context.getVertexConsumers().getBuffer(AITRenderLayers.getEntityTranslucentCull(variant.texture())),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1f, 1f, 1f, alpha);
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, alpha));
 
         stack.pop();
     }
@@ -835,15 +846,8 @@ public class InteriorSettingsScreen extends ConsoleScreen {
     }
 
     private void applyDesktop() {
-        if (this.selectedDesktop == null || !isCurrentUnlocked())
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(tardis().getUuid());
-        buf.writeIdentifier(this.selectedDesktop.id());
-
-        ClientPlayNetworking.send(CHANGE_DESKTOP, buf);
-
+        if (this.selectedDesktop == null || !isCurrentUnlocked()) return;
+        ClientPlayNetworking.send(new ChangeDesktopPayload(tardis().getUuid(), this.selectedDesktop.id()));
         MinecraftClient.getInstance().setScreen(null);
     }
 

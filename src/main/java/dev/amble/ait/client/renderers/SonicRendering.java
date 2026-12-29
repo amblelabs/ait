@@ -17,6 +17,8 @@ import dev.amble.ait.core.world.TardisServerWorld;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
+import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.block.BlockState;
@@ -63,14 +65,11 @@ public class SonicRendering {
         Camera camera = client.gameRenderer.getCamera();
         MatrixStack matrices = new MatrixStack();
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
         Matrix4f positionMatrix = matrices.peek().getPositionMatrix();
 
         profiler.swap("transform");
         Vec3d transform = target.subtract(camera.getPos());
 
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180f));
         matrices.translate(transform.x - 0.5f, transform.y + 0.05f, transform.z - 0.5f);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90f));
 
@@ -81,24 +80,30 @@ public class SonicRendering {
 
         profiler.swap("vertexes");
 
-        if (!buffer.isBuilding()) buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE);
+        if (!texture.equals(previous)) {
+            BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+            buffer.vertex(positionMatrix, 0, 0, 0).texture(0f, 0f).color(1f, 1f, 1f, 1f);
+            buffer.vertex(positionMatrix, 0, -1, 0).texture(0f, 1f).color(1f, 1f, 1f, 1f);
+            buffer.vertex(positionMatrix, 1, -1, 0).texture(1f, 1f).color(1f, 1f, 1f, 1f);
+            buffer.vertex(positionMatrix, 1, 0, 0).texture(1f, 0f).color(1f, 1f, 1f, 1f);
 
-        buffer.vertex(positionMatrix, 0, 0, 0).color(1f, 1f, 1f, 1f).texture(0f, 0f).next();
-        buffer.vertex(positionMatrix, 0, -1, 0).color(1f, 1f, 1f, 1f).texture(0f, 1f).next();
-        buffer.vertex(positionMatrix, 1, -1, 0).color(1f, 1f, 1f, 1f).texture(1f, 1f).next();
-        buffer.vertex(positionMatrix, 1, 0, 0).color(1f, 1f, 1f, 1f).texture(1f, 0f).next();
-
-        boolean shouldRender = !texture.equals(previous);
-
-        if (shouldRender) {
             profiler.swap("draw");
-            RenderSystem.setShader(GameRenderer::getPositionColorTexProgram);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
             RenderSystem.setShaderTexture(0, texture);
             RenderSystem.disableCull();
             RenderSystem.depthFunc(GL11.GL_ALWAYS);
 
-            Tessellator.getInstance().draw();
+            Matrix4fStack modelView = RenderSystem.getModelViewStack();
+            modelView.pushMatrix();
+            modelView.identity();
+            modelView.rotate(camera.getRotation().conjugate(new Quaternionf()));
+            RenderSystem.applyModelViewMatrix();
+
+            BufferRenderer.drawWithGlobalProgram(buffer.end());
+
+            modelView.popMatrix();
+            RenderSystem.applyModelViewMatrix();
 
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.enableCull();
@@ -165,7 +170,7 @@ public class SonicRendering {
         worldProfiler.pop();
     }
 
-    public void renderGui(DrawContext context, float delta) {
+    public void renderGui(DrawContext context, RenderTickCounter delta) {
         if (client.world == null) return;
         if (!isPlayerHoldingScanningSonic()) return;
 

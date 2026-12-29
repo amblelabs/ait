@@ -74,7 +74,7 @@ public class CableEmissionRenderer<T extends CableBlockEntity> implements BlockE
                 continue;
 
             for (BakedQuad quad : quads.get(i))
-                buffer.quad(entry, quad, 1f, 1f, 1f, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);
+                buffer.quad(entry, quad, 1f, 1f, 1f, 1f, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);
         }
     }
 

@@ -1,5 +1,7 @@
 package dev.amble.ait.api;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
@@ -7,38 +9,25 @@ public interface ArtronHolderItem {
     String FUEL_KEY = "fuel";
 
     default double getCurrentFuel(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-
-        if (!nbt.contains(this.getFuelKey())) {
-            this.setCurrentFuel(0, stack);
-            return 0;
-        }
-
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         return nbt.getDouble(this.getFuelKey());
     }
 
     default void setCurrentFuel(double var, ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-
-        nbt.putDouble(this.getFuelKey(), var <= 0 ? 0 : var);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack,
+                nbt -> nbt.putDouble(this.getFuelKey(), Math.max(0, var)));
     }
 
     default double addFuel(double val, ItemStack stack) {
-        double current = this.getCurrentFuel(stack);
+        double total = this.getCurrentFuel(stack) + val;
         double max = this.getMaxFuel(stack);
 
-        this.setCurrentFuel(Math.min(current + val, max), stack);
-        return 0;
+        this.setCurrentFuel(Math.min(total, max), stack);
+        return Math.max(0, total - max);
     }
 
     default void removeFuel(double var, ItemStack stack) {
-        double current = this.getCurrentFuel(stack);
-
-        if (current - var < 0) {
-            this.setCurrentFuel(0, stack);
-            return;
-        }
-        this.setCurrentFuel(current - var, stack);
+        this.setCurrentFuel(this.getCurrentFuel(stack) - var, stack);
     }
 
     double getMaxFuel(ItemStack stack);

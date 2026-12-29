@@ -1,6 +1,8 @@
 package dev.amble.ait.mixin.client.rendering;
 
 import dev.amble.ait.core.item.RenderableArmorItem;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,8 +25,9 @@ public abstract class ArmorFeatureRendererMixin<T extends LivingEntity, M extend
         super(context);
     }
 
-    @Inject(at = @At("HEAD"), method = "renderArmorParts", cancellable = true)
-    private void ait$renderArmor(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ArmorItem item, A model, boolean secondTextureLayer, float red, float green, float blue, @Nullable String overlay, CallbackInfo ci) {
-        if (item instanceof RenderableArmorItem armor && armor.hasCustomRendering()) ci.cancel();
+    @Inject(method = "renderArmor", at = @At("HEAD"), cancellable = true)
+    private void ait$renderArmor(MatrixStack matrices, VertexConsumerProvider vertexConsumers, T entity, EquipmentSlot armorSlot, int light, A model, CallbackInfo ci) {
+        if (entity.getEquippedStack(armorSlot).getItem() instanceof RenderableArmorItem armor && armor.hasCustomRendering())
+            ci.cancel();
     }
 }

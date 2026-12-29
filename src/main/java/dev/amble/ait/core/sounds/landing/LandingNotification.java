@@ -69,10 +69,9 @@ public record LandingNotification(Identifier id, Identifier soundId, String name
     public static LandingNotification fromJson(JsonObject json) {
         AtomicReference<LandingNotification> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack landing notification: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(var -> created.set(var.getFirst()))
+                .ifError(err -> {created.set(null);AITMod.LOGGER.error("Error decoding datapack landing notification: {}", err);});
 
         return created.get();
     }

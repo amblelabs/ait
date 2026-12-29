@@ -7,6 +7,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class DrinkRegistry extends SimpleDatapackRegistry<Drink> {
@@ -32,6 +33,11 @@ public class DrinkRegistry extends SimpleDatapackRegistry<Drink> {
     @Override
     public Drink fallback() {
         return EMPTY_MUG;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     public static DrinkRegistry getInstance() {

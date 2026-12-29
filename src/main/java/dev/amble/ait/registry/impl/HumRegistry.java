@@ -50,8 +50,6 @@ public class HumRegistry extends UnlockableRegistry<Hum> {
 
     @Override
     public void readFromServer(PacketByteBuf buf) {
-        super.readFromServer(buf);
-
         ClientSoundManager.getHum().onSynced();
     }
 }

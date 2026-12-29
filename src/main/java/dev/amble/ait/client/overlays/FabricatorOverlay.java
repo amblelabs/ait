@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.BlockHitResult;
@@ -19,7 +20,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class FabricatorOverlay implements HudRenderCallback {
     @Override
-    public void onHudRender(DrawContext drawContext, float v) {
+    public void onHudRender(DrawContext drawContext, RenderTickCounter v) {
         MinecraftClient mc = MinecraftClient.getInstance();
         MatrixStack stack = drawContext.getMatrices();
 

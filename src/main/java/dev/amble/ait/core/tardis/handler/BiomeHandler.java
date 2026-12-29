@@ -1,5 +1,6 @@
 package dev.amble.ait.core.tardis.handler;
 
+import com.mojang.serialization.Codec;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.KeyedTardisComponent;
 import dev.amble.ait.api.tardis.TardisEvents;

@@ -5,6 +5,7 @@ import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
 import net.minecraft.loot.function.LootFunctionType;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 
@@ -31,6 +32,11 @@ public class BlueprintRegistry extends SimpleDatapackRegistry<BlueprintSchema> {
     @Override
     public BlueprintSchema fallback() {
         return null;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     public static BlueprintRegistry getInstance() {

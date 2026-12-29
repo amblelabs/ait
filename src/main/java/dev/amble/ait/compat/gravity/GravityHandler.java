@@ -13,11 +13,13 @@ import dev.amble.ait.core.tardis.manager.ServerTardisManager;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.properties.Property;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.compat.SyncGravityPayload;
 import dev.amble.ait.registry.impl.TardisComponentRegistry;
 import gravity_changer.EntityTags;
 import gravity_changer.api.GravityChangerAPI;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.entity.Entity;
@@ -65,11 +67,7 @@ public class GravityHandler extends KeyedTardisComponent implements TardisTickab
     }
 
     private static void syncToServer(Tardis tardis, Direction direction) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(tardis.getUuid());
-        buf.writeEnumConstant(direction);
-
-        ClientPlayNetworking.send(SYNC, buf);
+        ClientPlayNetworking.send(new SyncGravityPayload(tardis.getUuid(), direction));
     }
 
     private static Direction nextDirection(Direction direction) {
@@ -85,15 +83,12 @@ public class GravityHandler extends KeyedTardisComponent implements TardisTickab
     }
 
     public static void init() {
-        ServerPlayNetworking.registerGlobalReceiver(SYNC,
-                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    if (tardis == null)
-                        return;
+        ServerPlayNetworking.registerGlobalReceiver(SyncGravityPayload.ID,
+                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    if (tardis == null) return;
 
                     GravityHandler gravity = tardis.handler(ID);
-                    Direction direction = buf.readEnumConstant(Direction.class);
-
-                    server.execute(() -> gravity.direction.set(direction));
+                    gravity.direction.set(payload.direction());
                 })));
 
         TardisComponentRegistry.getInstance().register(ID);

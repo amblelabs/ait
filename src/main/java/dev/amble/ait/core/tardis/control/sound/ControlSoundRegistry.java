@@ -9,6 +9,7 @@ import dev.amble.lib.register.AmbleRegistries;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.SimpleRegistry;
@@ -35,6 +36,11 @@ public class ControlSoundRegistry extends SimpleDatapackRegistry<ControlSound> {
     @Override
     public ControlSound fallback() {
         return EMPTY;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     @Override

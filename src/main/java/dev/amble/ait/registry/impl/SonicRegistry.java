@@ -13,6 +13,7 @@ import dev.amble.ait.data.schema.sonic.BuiltinSonic;
 import dev.amble.ait.data.schema.sonic.SonicSchema;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 public class SonicRegistry extends UnlockableRegistry<SonicSchema> {
@@ -26,6 +27,11 @@ public class SonicRegistry extends UnlockableRegistry<SonicSchema> {
     @Override
     public SonicSchema fallback() {
         return SonicRegistry.DEFAULT;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     @Override

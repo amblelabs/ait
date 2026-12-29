@@ -62,15 +62,15 @@ public class VortexRender {
 
     public void replaceWith(Identifier texture) {
         this.texture = texture;
-        secondLayer = new Identifier(texture.getNamespace(), texture.getPath().substring(0, texture.getPath().length() - 4) +
+        secondLayer = Identifier.of(texture.getNamespace(), texture.getPath().substring(0, texture.getPath().length() - 4) +
                 "_second" + ".png");
-        thirdLayer = new Identifier(texture.getNamespace(), texture.getPath().substring(0, texture.getPath().length() - 4) +
+        thirdLayer = Identifier.of(texture.getNamespace(), texture.getPath().substring(0, texture.getPath().length() - 4) +
                 "_third" + ".png");
     }
 
     public void render(MatrixStack matrixStack) {
 
-        time = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        time = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + MinecraftClient.getInstance().player.age;
 
         this.renderLayer(matrixStack, 1.0F, texture);
         this.renderLayer(matrixStack, 1.5f);
@@ -96,16 +96,14 @@ public class VortexRender {
 
         MinecraftClient.getInstance().getTextureManager().bindTexture(layer);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-
-        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+        BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
 
         for (int i = 0; i < 32; ++i) {
-            this.renderSection(buffer, i,(MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age) / (120 / this.speed), (float) Math.sin(i * Math.PI / 32),
+            this.renderSection(buffer, i,(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + MinecraftClient.getInstance().player.age) / (120 / this.speed), (float) Math.sin(i * Math.PI / 32),
                     (float) Math.sin((i + 1) * Math.PI / 32), matrixStack.peek().getNormalMatrix(), matrixStack.peek().getPositionMatrix());
         }
 
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
         matrixStack.pop();
 
         RenderSystem.disableBlend();
@@ -216,7 +214,7 @@ public class VortexRender {
     }
 
     private void addVertex(VertexConsumer builder, Matrix3f normalMatrix, Matrix4f matrix, float x, float y, float z, float u, float v) {
-        builder.vertex(matrix, x, y, z).color(1, 1, 1, 1f).texture(u, v).light(0xF000F0).normal(normalMatrix,0, 0.0f, 0).next();
+        builder.vertex(matrix, x, y, z).color(1, 1, 1, 1f).texture(u, v).light(0xF000F0).normal(0, 0.0f, 0);
     }
 
     private float computeDistortionFactor(float time, int t) {

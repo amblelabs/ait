@@ -35,7 +35,7 @@ public record CraterField(DensityFunction.Noise seed, int salt, int cellSize, do
     public static final CodecHolder<CraterField> CODEC_HOLDER = CodecHolder.of(MAP_CODEC);
 
     public static void register() {
-        Registry.register(Registries.DENSITY_FUNCTION_TYPE, AITMod.id("craters"), MAP_CODEC.codec());
+        Registry.register(Registries.DENSITY_FUNCTION_TYPE, AITMod.id("craters"), MAP_CODEC);
     }
 
     @Override

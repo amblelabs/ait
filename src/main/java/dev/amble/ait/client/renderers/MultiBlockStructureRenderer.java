@@ -75,7 +75,7 @@ public class MultiBlockStructureRenderer {
     }
 
     private void renderBlockEntities(BlockEntity entity,  MatrixStack matrices, VertexConsumerProvider provider) {
-        client.getBlockEntityRenderDispatcher().render(entity, MinecraftClient.getInstance().getTickDelta(), matrices, provider);
+        client.getBlockEntityRenderDispatcher().render(entity, MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false), matrices, provider);
     }
 
     public void renderOffset(MultiBlockStructure.BlockOffset offset, BlockPos centre, BlockRenderView view, MatrixStack matrices, VertexConsumerProvider provider, boolean holographic) {

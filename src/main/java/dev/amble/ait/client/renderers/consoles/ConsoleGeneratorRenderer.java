@@ -28,12 +28,14 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.profiler.Profiler;
 
+import java.util.logging.Logger;
+
 public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> implements BlockEntityRenderer<T> {
 
     private final ConsoleGeneratorModel generator;
     private final EntityRenderDispatcher dispatcher;
 
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/consoles/console_generator/console_generator.png");
 
     private static final int VARIANT_TEXT_COLOR_TURQUOISE = ColorHelper.Argb.getArgb(1, 0, 175, 235);
@@ -45,15 +47,23 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
     }
 
     @Override
-    public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
-            int light, int overlay) {
-        if (entity.getWorld() == null || !entity.isLinked())
-            return;
+    public void render(T entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+        if (entity.getWorld() == null) return;
 
         Profiler profiler = entity.getWorld().getProfiler();
         profiler.push("console_generator");
-        profiler.visit("ait_generator_drawn");
+        profiler.swap("frame_model");
 
+        matrices.push();
+
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
+        matrices.translate(0.5f, -1.5f, -0.5f);
+        this.generator.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)), light, overlay);
+        matrices.pop();
+
+        if (!entity.isLinked()) return;
+
+        profiler.visit("ait_generator_drawn");
         this.render0(entity, profiler, matrices, vertexConsumers, light, overlay);
 
         profiler.pop();
@@ -81,18 +91,6 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
         Identifier consoleTexture = clientVariant.texture();
         Identifier consoleEmission = clientVariant.emission();
 
-        profiler.swap("frame_model");
-
-        matrices.push();
-
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
-        matrices.translate(0.5f, -1.5f, -0.5f);
-
-        this.generator.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)), light,
-                overlay, 1, 1, 1, 1);
-
-        matrices.pop();
-
         profiler.swap("hologram");
 
         matrices.push();
@@ -100,7 +98,7 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
 
         matrices.translate(0.5f, -1.5f + entity.getWorld().random.nextFloat() * 0.02, -0.5f);
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(previewYaw()));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getTickDelta() % 180));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) % 180));
 
         if (console instanceof BedrockConsoleModel bedrockConsoleModel) {
             bedrockConsoleModel.applyOffsets(matrices, entity.getConsoleVariant());
@@ -108,20 +106,21 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
         }
 
         //if (powered) {
+            int alpha = entity.getWorld().random.nextInt(32) != 6 ? 102 : 12;
+
             if (tardis.isUnlocked(entity.getConsoleVariant())) {
+                int hologram = ColorHelper.Argb.getArgb(alpha, 92, 241, 255);
+
                 console.render(matrices,
-                        vertexConsumers.getBuffer(clientVariant.hologramLayer(consoleTexture)), 0xf000f0, overlay, 0.3607843137f,
-                        0.9450980392f, 1, entity.getWorld().random.nextInt(32) != 6 ? 0.4f : 0.05f);
+                        vertexConsumers.getBuffer(clientVariant.hologramLayer(consoleTexture)), 0xf000f0, overlay, hologram);
                 if (consoleEmission != null && !consoleEmission.equals(DatapackConsole.EMPTY)) {
                     console.render(matrices,
-                            vertexConsumers.getBuffer(clientVariant.hologramLayer(consoleEmission)), 0xf000f0, overlay, 0.3607843137f,
-                            0.9450980392f, 1, entity.getWorld().random.nextInt(32) != 6 ? 0.4f : 0.05f);
+                            vertexConsumers.getBuffer(clientVariant.hologramLayer(consoleEmission)), 0xf000f0, overlay, hologram);
                 }
             } else {
                 console.render(matrices,
                         vertexConsumers.getBuffer(clientVariant.hologramLayer(consoleTexture)), light,
-                        OverlayTexture.DEFAULT_UV, 0.2f, 0.2f, 0.2f,
-                        entity.getWorld().random.nextInt(32) != 6 ? 0.4f : 0.05f);
+                        OverlayTexture.DEFAULT_UV, ColorHelper.Argb.getArgb(alpha, 51, 51, 51));
             }
         //}
         matrices.pop();
@@ -164,6 +163,7 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
             matrices.pop();
             matrices.pop();
         } else {
+            matrices.push();
             matrices.scale(0.2f, 0.2f, 0.2f);
             Matrix4f matrixcf = matrices.peek().getPositionMatrix();
             textRenderer.draw(type, l - 0.35f, 42.5F, VARIANT_TEXT_COLOR_YELLOW, false, matrixcf, vertexConsumers,

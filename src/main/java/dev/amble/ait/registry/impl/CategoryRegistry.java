@@ -9,6 +9,7 @@ import dev.amble.ait.data.schema.exterior.category.*;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class CategoryRegistry extends SimpleDatapackRegistry<ExteriorCategorySchema> {
@@ -36,6 +37,11 @@ public class CategoryRegistry extends SimpleDatapackRegistry<ExteriorCategorySch
         ExteriorCategorySchema schema = super.getRandom(random);
 
         return schema == CategoryRegistry.CORAL_GROWTH ? CategoryRegistry.TARDIM : schema;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     public static CategoryRegistry getInstance() {

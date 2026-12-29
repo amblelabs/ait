@@ -13,6 +13,10 @@ import dev.amble.ait.core.tardis.manager.ServerTardisManager;
 import dev.amble.ait.data.Loyalty;
 import dev.amble.ait.data.properties.Property;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.P19LoyaltyPayload;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -39,22 +43,16 @@ public class PermissionHandler extends KeyedTardisComponent {
     }
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(P19_LOYALTY_SYNC,
-                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    if (tardis == null)
+        ServerPlayNetworking.registerGlobalReceiver(P19LoyaltyPayload.ID,
+                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    if (tardis == null) return;
+
+                    if (!tardis.loyalty().get(player).isOf(payload.type())) {
+                        player.playSound(SoundEvents.BLOCK_CHAIN_BREAK, 1.0F, 1.0F);
                         return;
-
-                    Loyalty.Type type = buf.readEnumConstant(Loyalty.Type.class);
-
-                    server.execute(() -> {
-                        if (!tardis.loyalty().get(player).isOf(type)) {
-                            player.playSound(SoundEvents.BLOCK_CHAIN_BREAK, 1.0F, 1.0F);
-                            return;
-                        }
-
-                        tardis.<PermissionHandler>handler(Id.PERMISSIONS).p19Loyalty.set(type);
-                    });
-                })));
+                    }
+                    tardis.<PermissionHandler>handler(Id.PERMISSIONS).p19Loyalty.set(payload.type());
+        })));
     }
 
     @Override
@@ -62,8 +60,9 @@ public class PermissionHandler extends KeyedTardisComponent {
         p19Loyalty.of(this, P19_LOYALTY);
     }
 
+    @Environment(EnvType.CLIENT)
     public static void p19Loyalty(ClientTardis tardis, Loyalty.Type type) {
-        SwitcherManager.sync(tardis, buf -> buf.writeEnumConstant(type), P19_LOYALTY_SYNC);
+        ClientPlayNetworking.send(new P19LoyaltyPayload(tardis.getUuid(), type));
     }
 
     public Value<Loyalty.Type> p19Loyalty() {

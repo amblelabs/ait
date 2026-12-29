@@ -8,10 +8,12 @@ import java.util.function.BiFunction;
 import dev.amble.ait.client.tardis.manager.ClientTardisManager;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.TardisManager;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -38,9 +40,9 @@ public abstract class LinkableItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         this.handleTooltip(stack, tooltip);
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, type);
     }
 
     private void handleTooltip(ItemStack stack, List<Text> tooltip) {
@@ -72,16 +74,17 @@ public abstract class LinkableItem extends Item {
         this.link(stack, tardis.getUuid());
     }
 
+
     public void link(ItemStack stack, UUID uuid) {
-        stack.getOrCreateNbt().putUuid(this.path, uuid);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putUuid(this.path, uuid));
     }
 
     public void unlink(ItemStack stack) {
-        stack.getOrCreateNbt().remove(this.path);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.remove(this.path));
     }
 
     public boolean isLinked(ItemStack stack) {
-        return stack.getOrCreateNbt().contains(this.path);
+        return getData(stack).contains(this.path);
     }
 
     public boolean isOf(ItemStack stack, Tardis tardis) {
@@ -92,8 +95,7 @@ public abstract class LinkableItem extends Item {
     }
 
     public UUID getTardisId(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        NbtElement element = nbt.get(path);
+        NbtElement element = getData(stack).get(this.path);
 
         if (element == null)
             return null;
@@ -103,7 +105,7 @@ public abstract class LinkableItem extends Item {
             if (element.getType() == NbtElement.STRING_TYPE) {
                 UUID converted = UUID.fromString(element.asString());
 
-                nbt.putUuid(path, converted);
+                this.link(stack, converted);
                 return converted;
             }
 
@@ -111,6 +113,10 @@ public abstract class LinkableItem extends Item {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    private static NbtCompound getData(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
     }
 
     public Tardis getTardis(World world, ItemStack stack) {

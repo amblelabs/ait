@@ -28,27 +28,19 @@ public abstract class StructureTemplateMixin {
     private List<StructureTemplate.StructureEntityInfo> entities;
 
     @Redirect(method = "saveFromWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/structure/StructureTemplate;addEntitiesFromWorld(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/BlockPos;)V", ordinal = 0))
-    private void ait$saveFromWorld(StructureTemplate instance, World world, BlockPos firstCorner,
-            BlockPos secondCorner) {
-        List<Entity> list = world.getEntitiesByClass(Entity.class, new Box(firstCorner, secondCorner),
-                (entity) -> !(entity instanceof PlayerEntity) && !(entity instanceof ConsoleControlEntity));
+    private void ait$saveFromWorld(StructureTemplate instance, World world, BlockPos firstCorner, BlockPos secondCorner) {
+        List<Entity> list = world.getEntitiesByClass(Entity.class, Box.enclosing(firstCorner, secondCorner), entity -> !(entity instanceof PlayerEntity) && !(entity instanceof ConsoleControlEntity));
         this.entities.clear();
 
-        Vec3d vec3d;
-        NbtCompound nbtCompound;
-        BlockPos blockPos;
-        for (Iterator<Entity> var5 = list.iterator(); var5.hasNext(); this.entities
-                .add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtCompound.copy()))) {
-            Entity entity = var5.next();
-            vec3d = new Vec3d(entity.getX() - (double) firstCorner.getX(), entity.getY() - (double) firstCorner.getY(),
-                    entity.getZ() - (double) firstCorner.getZ());
-            nbtCompound = new NbtCompound();
-            entity.saveNbt(nbtCompound);
-            if (entity instanceof PaintingEntity) {
-                blockPos = ((PaintingEntity) entity).getDecorationBlockPos().subtract(firstCorner);
-            } else {
-                blockPos = BlockPos.ofFloored(vec3d);
-            }
+        for (Entity entity : list) {
+            Vec3d pos = new Vec3d(entity.getX() - firstCorner.getX(), entity.getY() - firstCorner.getY(), entity.getZ() - firstCorner.getZ());
+
+            NbtCompound nbt = new NbtCompound();
+            entity.saveNbt(nbt);
+
+            BlockPos blockPos = entity instanceof PaintingEntity painting ? painting.getAttachedBlockPos().subtract(firstCorner) : BlockPos.ofFloored(pos);
+
+            this.entities.add(new StructureTemplate.StructureEntityInfo(pos, blockPos, nbt.copy()));
         }
     }
 }

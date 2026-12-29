@@ -64,8 +64,8 @@ public interface AbstractLinkableEntity extends Linkable {
         return result;
     }
 
-    default void initDataTracker() {
-        this.getDataTracker().startTracking(this.getTracked(), Optional.empty());
+    default void initDataTracker(DataTracker.Builder builder) {
+        builder.add(this.getTracked(), Optional.empty());
     }
 
     default void onTrackedDataSet(TrackedData<?> data) {

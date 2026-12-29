@@ -41,10 +41,12 @@ public record LockedDimension(Identifier dimension, ItemStack stack) implements 
     public static LockedDimension fromJson(JsonObject json) {
         AtomicReference<LockedDimension> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(planet -> created.set(planet.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack locked dim: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(planet -> created.set(planet.getFirst()))
+                .ifError(err -> {
+                    created.set(null);
+                    AITMod.LOGGER.error("Error decoding datapack locked dim: {}", err.message());
+                });
 
         return created.get();
     }

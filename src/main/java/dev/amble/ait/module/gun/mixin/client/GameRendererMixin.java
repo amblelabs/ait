@@ -40,12 +40,12 @@ public abstract class GameRendererMixin {
         double realTargetFOV = Math.max((player.getMainHandStack().getItem() == GunItems.CULT_STASER_RIFLE ? 10 : 30), currentFOV - (player.getMainHandStack().getItem() == GunItems.CULT_STASER_RIFLE ? 70 : targetFOV));
         if (isADS(player)) {
             float speed = player.getMainHandStack().getItem() == GunItems.CULT_STASER_RIFLE ? 0.2f : 0.4f;
-            currentFOV = MathHelper.lerp(Math.min(speed * MinecraftClient.getInstance().getTickDelta(), speed), currentFOV, realTargetFOV);
+            currentFOV = MathHelper.lerp(Math.min(speed * MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false), speed), currentFOV, realTargetFOV);
             goBackFOV = true;
             return currentFOV;
         }
         else if (goBackFOV && Math.abs(currentFOV - fov) > 0.00001) {
-            currentFOV = MathHelper.lerp(Math.min(0.95f * MinecraftClient.getInstance().getTickDelta(), 0.95f), currentFOV, fov);
+            currentFOV = MathHelper.lerp(Math.min(0.95f * MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false), 0.95f), currentFOV, fov);
             return currentFOV;
         } else {
             currentFOV = fov;

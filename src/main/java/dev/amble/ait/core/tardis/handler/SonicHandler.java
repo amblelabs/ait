@@ -14,6 +14,7 @@ import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.manager.ServerTardisManager;
 import dev.amble.ait.data.properties.Property;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.ChangeSonicPayload;
 import dev.amble.ait.registry.impl.SonicRegistry;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -34,26 +35,20 @@ public class SonicHandler extends KeyedTardisComponent implements ArtronHolderIt
     private final Value<ItemStack> exteriorSonic = EXTERIOR_SONIC.create(this); // The current sonic in the exterior's
                                                                                 // keyhole
     static {
-        ServerPlayNetworking.registerGlobalReceiver(CHANGE_SONIC,
-                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    Identifier id = buf.readIdentifier();
-                    BlockPos pos = buf.readBlockPos();
-                    server.execute(() -> {
-                        if (!tardis.isUnlocked(SonicRegistry.getInstance().get(id))) return;
+        ServerPlayNetworking.registerGlobalReceiver(ChangeSonicPayload.ID,
+                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    if (tardis == null || !tardis.isUnlocked(SonicRegistry.getInstance().get(payload.id()))) return;
+                    if (!tardis.hasWorld() || !tardis.world().isChunkLoaded(payload.pos())) return;
+                    if (!(tardis.world().getBlockEntity(payload.pos()) instanceof ConsoleBlockEntity console)) return;
 
-                        if (!tardis.hasWorld() || !tardis.world().isChunkLoaded(pos)) return;
+                    ItemStack sonic = console.getSonicScrewdriver();
 
-                        if (!(tardis.world().getBlockEntity(pos) instanceof ConsoleBlockEntity consoleBlockEntity)) return;
+                    if (!sonic.isEmpty())
+                        SonicItem.setSchema(sonic, payload.id());
+                }))
+        );
 
-                        ItemStack sonic = consoleBlockEntity.getSonicScrewdriver();
-
-                        if (sonic.isEmpty()) return;
-
-                        SonicItem.setSchema(sonic, id);
-                    });
-                })));
-        TardisEvents.DEMAT.register(tardis ->
-                tardis.sonic().getExteriorSonic() != null ? TardisEvents.Interaction.FAIL : TardisEvents.Interaction.PASS);
+        TardisEvents.DEMAT.register(tardis -> tardis.sonic().getExteriorSonic() != null ? TardisEvents.Interaction.FAIL : TardisEvents.Interaction.PASS);
     }
 
     public SonicHandler() {

@@ -31,6 +31,7 @@ import dev.amble.ait.data.schema.exterior.ClientExteriorVariantSchema;
 import dev.amble.ait.registry.impl.exterior.ClientExteriorVariantRegistry;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.client.util.BufferAllocator;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -188,7 +189,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             t = rgb[1];
             s = rgb[2];
         } else if (tardis.sonic().getExteriorSonic() != null) {
-            float time = MinecraftClient.getInstance().player.age + MinecraftClient.getInstance().getTickDelta();
+            float time = MinecraftClient.getInstance().player.age + MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
             float progress = (float)((Math.sin(time * 0.03) + 1) / 2.0f);
 
             final float FROM_R = 1.0f, FROM_G = 1.0f, FROM_B = 1.0f;
@@ -216,7 +217,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
         return new float[]{red, green, blue};
     }
 
-    private static final VertexConsumerProvider.Immediate FADE_BUFFERS = VertexConsumerProvider.immediate(new BufferBuilder(1024));
+    private static final VertexConsumerProvider.Immediate FADE_BUFFERS = VertexConsumerProvider.immediate(new BufferAllocator(1024));
     private static final List<Consumer<VertexConsumerProvider.Immediate>> DEFERRED_BODIES = new ArrayList<>();
     private static final List<Consumer<VertexConsumerProvider.Immediate>> DEFERRED_EMISSION = new ArrayList<>();
     private static boolean inWorldPass;
@@ -272,11 +273,11 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 RenderLayer layer = AITRenderLayers.getEntityTranslucentCull(texture);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), stack, buffers.getBuffer(depth),
-                        light, overlay, 1, 1, 1, 1, tickDelta);
+                        light, overlay, packColor(1, 1, 1, alpha), tickDelta);
                 buffers.draw(depth);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), stack, buffers.getBuffer(layer),
-                        light, overlay, 1, 1, 1, alpha, tickDelta);
+                        light, overlay, packColor(1, 1, 1, alpha), tickDelta);
                 buffers.draw(layer);
             });
             return;
@@ -284,7 +285,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
 
         model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
                 vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)),
-                light, overlay, 1, 1, 1, alpha, tickDelta);
+                light, overlay, packColor(1, 1, 1, alpha), tickDelta);
     }
 
     private void renderEmission(ClientTardis tardis, T entity, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
@@ -299,7 +300,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 RenderLayer layer = AITRenderLayers.tardisEmissiveCullZOffset(emission);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), replay(position, normal),
-                        buffers.getBuffer(layer), 0xF000F0, OverlayTexture.DEFAULT_UV, red, green, blue, alpha, tickDelta);
+                        buffers.getBuffer(layer), 0xF000F0, OverlayTexture.DEFAULT_UV, packColor(red, green, blue, alpha), tickDelta);
                 buffers.draw(layer);
             });
             return;
@@ -307,7 +308,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
 
         model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
                 vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(emission)),
-                0xF000F0, OverlayTexture.DEFAULT_UV, red, green, blue, alpha, tickDelta);
+                0xF000F0, OverlayTexture.DEFAULT_UV, packColor(red, green, blue, alpha), tickDelta);
     }
 
     private void renderExterior(Profiler profiler, ClientTardis tardis, T entity, float tickDelta, MatrixStack matrices,
@@ -330,7 +331,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             matrices.translate(0.5f, 0.5f, 0.5f);
             SIEGE_MODEL.renderWithAnimations(tardis, entity, SIEGE_MODEL.getPart(),
                     matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(siege.texture().get())), light, overlay, 1, 1, 1, 1, tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(siege.texture().get())), light, overlay, packColor(1, 1, 1, 1), tickDelta);
 
             matrices.pop();
             profiler.pop();
@@ -437,7 +438,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 if (alpha > 0.105f && (biomeTexture != null && !texture.equals(biomeTexture))) {
                     model.renderWithAnimations(tardis, entity, this.model.getPart(),
                             matrices,
-                            vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)), light, overlay, 1, 1, 1, alpha, tickDelta);
+                            vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)), light, overlay, packColor(1, 1, 1, alpha), tickDelta);
                 }
 
             }
@@ -456,8 +457,8 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             matrices.push();
             matrices.translate(0.5F, 0.0F, 0.5F);
 
-            SHIELDS_MODEL.render(matrices, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 0f,
-                    0.25f, 0.5f, alpha);
+            SHIELDS_MODEL.render(matrices, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                    ColorHelper.Argb.getArgb((int) (alpha * 255), 0, 63, 127));
 
             matrices.pop();
             profiler.pop();
@@ -524,5 +525,14 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
     @Override
     public boolean isInRenderDistance(ExteriorBlockEntity exteriorBlockEntity, Vec3d vec3d) {
         return Vec3d.ofCenter(exteriorBlockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
+    }
+
+    // move ts to a util when you feel bothered </3
+    public static int packColor(float red, float green, float blue, float alpha) {
+        return ColorHelper.Argb.getArgb(
+                (int) (MathHelper.clamp(alpha, 0f, 1f) * 255),
+                (int) (MathHelper.clamp(red, 0f, 1f) * 255),
+                (int) (MathHelper.clamp(green, 0f, 1f) * 255),
+                (int) (MathHelper.clamp(blue, 0f, 1f) * 255));
     }
 }

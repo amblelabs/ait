@@ -1,8 +1,6 @@
 package dev.amble.ait.core.tardis.manager;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisComponent;
@@ -14,15 +12,16 @@ import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.manager.old.DeprecatedServerTardisManager;
 import dev.amble.ait.core.tardis.util.NetworkUtil;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.SendBulkTardisPayload;
+import dev.amble.ait.networking.payloads.SendComponentPayload;
+import dev.amble.ait.networking.payloads.SendTardisPayload;
 import dev.amble.ait.registry.impl.TardisComponentRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -82,22 +81,19 @@ public class ServerTardisManager extends DeprecatedServerTardisManager {
         }
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (this.fileManager.isLocked())
-                return;
+            if (this.fileManager.isLocked()) return;
 
             for (ServerTardis tardis : this.delta) {
-                if (isInvalid(tardis))
+                if (isInvalid(tardis) || !tardis.hasDelta())
                     continue;
 
-                if (!tardis.hasDelta())
-                    continue;
+                List<SendComponentPayload.Entry> components = new ArrayList<>();
+                tardis.consumeDelta(component -> components.add(new SendComponentPayload.Entry(
+                        TardisComponentRegistry.getInstance().get(component),
+                        this.networkGson.toJson(component))));
 
-                PacketByteBuf buf = this.prepareSendDelta(tardis);
-                tardis.consumeDelta(component -> this.writeComponent(component, buf));
-
-                NetworkUtil.getSubscribedPlayers(tardis).forEach(
-                        watching -> ServerPlayNetworking.send(watching, SEND_COMPONENT, buf)
-                );
+                SendComponentPayload payload = new SendComponentPayload(tardis.getUuid(), components);
+                NetworkUtil.getSubscribedPlayers(tardis).forEach(watching -> ServerPlayNetworking.send(watching, payload));
             }
 
             this.delta.clear();
@@ -115,50 +111,13 @@ public class ServerTardisManager extends DeprecatedServerTardisManager {
         return result;
     }
 
-    private void sendTardis(ServerPlayerEntity player, PacketByteBuf data) {
-        ServerPlayNetworking.send(player, SEND, data);
-    }
-
-    private void writeSend(ServerTardis tardis, PacketByteBuf buf) {
-        buf.writeUuid(tardis.getUuid());
-        buf.writeString(this.networkGson.toJson(tardis, ServerTardis.class));
-    }
-
-    private void writeComponent(TardisComponent component, PacketByteBuf buf) {
-        String rawId = TardisComponentRegistry.getInstance().get(component);
-
-        buf.writeString(rawId);
-        buf.writeString(this.networkGson.toJson(component));
-    }
-
-    private PacketByteBuf prepareSend(ServerTardis tardis) {
-        PacketByteBuf data = PacketByteBufs.create();
-        this.writeSend(tardis, data);
-
-        return data;
-    }
-
-    private PacketByteBuf prepareSendDelta(ServerTardis tardis) {
-        PacketByteBuf data = PacketByteBufs.create();
-
-        data.writeUuid(tardis.getUuid());
-        data.writeShort(tardis.getDeltaSize());
-
-        return data;
+    private SendTardisPayload prepareSend(ServerTardis tardis) {
+        return new SendTardisPayload(tardis.getUuid(), this.networkGson.toJson(tardis, ServerTardis.class));
     }
 
     protected void sendTardisBulk(ServerPlayerEntity player, Set<ServerTardis> set) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeInt(set.size());
-
-        for (ServerTardis tardis : set) {
-            if (isInvalid(tardis))
-                continue;
-
-            this.writeSend(tardis, data);
-        }
-
-        ServerPlayNetworking.send(player, SEND_BULK, data);
+        List<SendTardisPayload> payloads = set.stream().filter(tardis -> !isInvalid(tardis)).map(this::prepareSend).toList();
+        ServerPlayNetworking.send(player, new SendBulkTardisPayload(payloads));
     }
 
     protected void sendTardisAll(ServerPlayerEntity player, Set<ServerTardis> set) {
@@ -167,7 +126,7 @@ public class ServerTardisManager extends DeprecatedServerTardisManager {
                 continue;
 
             TardisEvents.SEND_TARDIS.invoker().send(tardis, player);
-            this.sendTardis(player, this.prepareSend(tardis));
+            ServerPlayNetworking.send(player, this.prepareSend(tardis));
         }
     }
 
@@ -176,14 +135,12 @@ public class ServerTardisManager extends DeprecatedServerTardisManager {
             if (isInvalid(tardis))
                 continue;
 
-            PacketByteBuf buf = this.prepareSend(tardis);
+            SendTardisPayload payload = this.prepareSend(tardis);
 
-            NetworkUtil.getSubscribedPlayers(tardis).forEach(
-                    watching -> {
-                        TardisEvents.SEND_TARDIS.invoker().send(tardis, watching);
-                        this.sendTardis(watching, buf);
-                    }
-            );
+            NetworkUtil.getSubscribedPlayers(tardis).forEach(watching -> {
+                TardisEvents.SEND_TARDIS.invoker().send(tardis, watching);
+                ServerPlayNetworking.send(watching, payload);
+            });
         }
     }
 

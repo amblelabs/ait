@@ -8,6 +8,8 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.core.blockentities.EnvironmentProjectorBlockEntity;
 import dev.amble.ait.core.blocks.types.HorizontalDirectionalBlock;
 import dev.amble.ait.core.tardis.Tardis;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
@@ -15,7 +17,6 @@ import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -75,15 +76,11 @@ public class EnvironmentProjectorBlock extends HorizontalDirectionalBlock implem
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient())
             return ActionResult.PASS;
 
-        if (hand != Hand.MAIN_HAND)
-            return ActionResult.PASS;
-
-        if(player.isSneaking()) {
+        if (player.isSneaking()) {
             if (world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity proj){
                 proj.onUse(state, world, pos, player);
             }
@@ -129,9 +126,8 @@ public class EnvironmentProjectorBlock extends HorizontalDirectionalBlock implem
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-        super.appendTooltip(stack, world, tooltip, options);
-
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
+        super.appendTooltip(stack, context, tooltip, options);
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             tooltip.add(Text.translatable("tooltip.ait.use_in_tardis").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
         });

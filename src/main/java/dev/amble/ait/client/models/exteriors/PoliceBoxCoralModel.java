@@ -121,9 +121,8 @@ public class PoliceBoxCoralModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        TARDIS.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        TARDIS.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -133,20 +132,20 @@ public class PoliceBoxCoralModel extends SimpleExteriorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(0.63F, 0.63F, 0.63F);
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         if (falling.tardis().isEmpty())
             return;
 
@@ -160,12 +159,12 @@ public class PoliceBoxCoralModel extends SimpleExteriorModel {
         this.TARDIS.getChild("Doors").getChild("left_door").yaw = (float) Math.toRadians(maxRot * leftRot(door));
         this.TARDIS.getChild("Doors").getChild("right_door").yaw = -(float) Math.toRadians(maxRot * rightRot(door));
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         DoorHandler door = tardis.door();
 
         float maxRot = 90f;
@@ -176,7 +175,7 @@ public class PoliceBoxCoralModel extends SimpleExteriorModel {
             matrices.push();
             matrices.scale(0.63F, 0.63F, 0.63F);
             matrices.translate(0, 0.125f, -0.01);
-            this.TARDIS.getChild("Doors").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+            this.TARDIS.getChild("Doors").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
     }

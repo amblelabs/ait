@@ -20,13 +20,13 @@ import net.minecraft.util.math.Vec3d;
 
 public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier UNTEMPERED_SCHISM_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_TEXTURE = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/machines/untempered_schism.png"));
 
-    public static final Identifier UNTEMPERED_SCHISM_GATE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_GATE_TEXTURE = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/machines/stargate.png"));
 
-    public static final Identifier UNTEMPERED_SCHISM_GATE_EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_GATE_EMISSION = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/machines/stargate_emission.png"));
 
     private final UntemperedSchismModel untemperedSchismModel;
@@ -54,15 +54,13 @@ public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> imp
 
         if (blockState.get(UntemperedSchismBlock.EASTER_EGG)) {
             this.untemperedSchismGateModel.render(matrices,
-                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_GATE_TEXTURE)), light, overlay, 1.0F,
-                    1.0F, 1.0F, 1.0F);
+                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_GATE_TEXTURE)), light, overlay);
             this.untemperedSchismGateModel.render(matrices,
                     vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(UNTEMPERED_SCHISM_GATE_EMISSION)),
-                    0xF000F00, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    0xF000F00, overlay);
         } else {
             this.untemperedSchismModel.render(matrices,
-                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_TEXTURE)), light, overlay, 1.0F,
-                    1.0F, 1.0F, 1.0F);
+                    vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(UNTEMPERED_SCHISM_TEXTURE)), light, overlay);
         }
 
         matrices.pop();

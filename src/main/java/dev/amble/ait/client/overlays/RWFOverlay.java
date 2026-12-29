@@ -8,18 +8,13 @@ import dev.amble.ait.core.engine.SubSystem;
 import dev.amble.ait.core.entities.FlightTardisEntity;
 import dev.amble.ait.core.tardis.Tardis;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.render.*;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
@@ -91,7 +86,7 @@ public class RWFOverlay implements HudRenderCallback {
     private static int screenHeight;
 
     @Override
-    public void onHudRender(DrawContext context, float tickDelta) {
+    public void onHudRender(DrawContext context, RenderTickCounter tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
 
         if (client.player == null || client.world == null)
@@ -107,7 +102,7 @@ public class RWFOverlay implements HudRenderCallback {
 
         velocity = MathHelper.lerp(0.15f, velocity, (float) instantVelocity(player));
 
-        float ease = 1f - (float) Math.pow(1f - NEEDLE_EASE, client.getLastFrameDuration());
+        float ease = 1f - (float) Math.pow(1f - NEEDLE_EASE, client.getRenderTickCounter().getLastFrameDuration());
         int maxSpeed = Math.max(1, tardis.travel().maxSpeed().get());
 
         shownThrottle = MathHelper.lerp(ease, shownThrottle, MathHelper.clamp(tardis.travel().speed() / (float) maxSpeed, 0, 1));
@@ -242,7 +237,7 @@ public class RWFOverlay implements HudRenderCallback {
         context.drawText(font, exact, centre - font.getWidth(exact) / 2, y + 23, TEXT, true);
     }
 
-    private static void altitude(DrawContext context, TextRenderer font, AbstractClientPlayerEntity player, float tickDelta) {
+    private static void altitude(DrawContext context, TextRenderer font, AbstractClientPlayerEntity player, RenderTickCounter tickDelta) {
         int x = screenWidth - INSET - 2 - TAPE_W;
         int y = (screenHeight - TAPE_H) / 2;
 
@@ -250,7 +245,7 @@ public class RWFOverlay implements HudRenderCallback {
 
         int bottom = player.getWorld().getBottomY();
         int top = player.getWorld().getTopY();
-        double height = MathHelper.lerp(tickDelta, player.prevY, player.getY());
+        double height = MathHelper.lerp(tickDelta.getTickDelta(false), player.prevY, player.getY());
 
         float fraction = (float) MathHelper.clamp((height - bottom) / (top - bottom), 0, 1);
         float cursorY = y + TAPE_BOTTOM - fraction * (TAPE_BOTTOM - TAPE_TOP) - CURSOR_H / 2f;
@@ -278,8 +273,7 @@ public class RWFOverlay implements HudRenderCallback {
         matrices.pop();
     }
 
-    private static void dial(DrawContext context, TextRenderer font, AbstractClientPlayerEntity player, Tardis tardis,
-            float tickDelta) {
+    private static void dial(DrawContext context, TextRenderer font, AbstractClientPlayerEntity player, Tardis tardis, RenderTickCounter tickDelta) {
         int x = (screenWidth - DIAL_W) / 2;
         int y = screenHeight - INSET - DIAL_H;
         float cx = x + DIAL_CX;
@@ -373,8 +367,7 @@ public class RWFOverlay implements HudRenderCallback {
 
         RenderSystem.setShaderTexture(0, NAVBALL);
 
-        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
-        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
         for (Direction direction : Direction.values()) {
             Vec3d normal = Vec3d.of(direction.getVector());
@@ -409,7 +402,7 @@ public class RWFOverlay implements HudRenderCallback {
                 float sx = cx + (float) point.dotProduct(right) * CUBE_SIZE;
                 float sy = cy - (float) point.dotProduct(up) * CUBE_SIZE;
 
-                buffer.vertex(matrix, sx, sy, 0).texture((frame + u) / NAVBALL_FRAMES, v).color(shade, shade, shade, 255).next();
+                buffer.vertex(matrix, sx, sy, 0).texture((frame + u) / NAVBALL_FRAMES, v).color(shade, shade, shade, 255);
             }
         }
 

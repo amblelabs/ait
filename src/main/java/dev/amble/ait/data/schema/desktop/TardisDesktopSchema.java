@@ -64,7 +64,7 @@ public abstract class TardisDesktopSchema extends BasicSchema implements Unlocka
     private Identifier getStructureLocation() {
         Identifier id = this.id();
 
-        return new Identifier(id.getNamespace(), "interiors/" + id.getPath());
+        return Identifier.of(id.getNamespace(), "interiors/" + id.getPath());
     }
 
     @Override
@@ -90,7 +90,7 @@ public abstract class TardisDesktopSchema extends BasicSchema implements Unlocka
         @Override
         public TardisDesktopSchema deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
                 throws JsonParseException {
-            return DesktopRegistry.getInstance().get(new Identifier(json.getAsJsonPrimitive().getAsString()));
+            return DesktopRegistry.getInstance().get(Identifier.of(json.getAsJsonPrimitive().getAsString()));
         }
 
         @Override

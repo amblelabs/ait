@@ -6,9 +6,9 @@ import java.util.List;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.AITItems;
-import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -30,16 +30,15 @@ public class BlueprintItem extends Item {
         BlueprintSchema blueprint = BlueprintRegistry.getInstance().getRandom();
 
         if (blueprint != null) {
-            NbtCompound nbt = stack.getOrCreateNbt();
-            nbt.putString("Blueprint", blueprint.id().toString());
+            setSchema(stack, blueprint);
         }
 
         return stack;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             BlueprintSchema blueprint = getSchema(stack);
@@ -56,14 +55,14 @@ public class BlueprintItem extends Item {
     }
 
     public static BlueprintSchema getSchema(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         NbtElement element = nbt.get("Blueprint");
 
         if (element == null) {
             AITMod.LOGGER.warn("Blueprint item has no blueprint data!");
 
             BlueprintSchema schema = BlueprintRegistry.getInstance().getRandom();
-            nbt.putString("Blueprint", schema.id().toString());
+            setSchema(stack, schema);
             return schema;
         }
 
@@ -91,9 +90,9 @@ public class BlueprintItem extends Item {
 
         return stack;
     }
+
     public static ItemStack setSchema(ItemStack stack, BlueprintSchema schema) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putString("Blueprint", schema.id().toString());
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putString("Blueprint", schema.id().toString()));
         return stack;
     }
 }

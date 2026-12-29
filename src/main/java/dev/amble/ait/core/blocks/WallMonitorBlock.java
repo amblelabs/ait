@@ -43,8 +43,7 @@ public class WallMonitorBlock extends HorizontalDirectionalBlock implements Bloc
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof WallMonitorBlockEntity wallMonitorBlockEntity)
             wallMonitorBlockEntity.useOn(world, player.isSneaking(), player);

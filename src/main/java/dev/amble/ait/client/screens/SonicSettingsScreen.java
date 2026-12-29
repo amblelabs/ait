@@ -24,6 +24,8 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableTextWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
@@ -32,7 +34,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class SonicSettingsScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/sonic_selection.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     int bgHeight = 130;
@@ -131,11 +133,6 @@ public class SonicSettingsScreen extends ConsoleScreen {
         choicesCount++;
     }
 
-    @Override
-    public void renderBackground(DrawContext context) {
-        super.renderBackground(context);
-    }
-
     protected void drawSonicScrewdriver(DrawContext context, int x, int y, float scale) {
         if (this.tardis() == null)
             return;
@@ -147,7 +144,7 @@ public class SonicSettingsScreen extends ConsoleScreen {
 
         ItemStack sonic = consoleBlockEntity.getSonicScrewdriver(); //this.tardis().sonic().getConsoleSonic();
         if (sonic.isEmpty()) return;
-        NbtCompound nbt = sonic.getOrCreateNbt();
+        NbtCompound nbt = sonic.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
         if (this.tardis() != null) {
             MatrixStack stack = context.getMatrices();

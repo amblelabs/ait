@@ -33,7 +33,7 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     public void init(CallbackInfo ci) {
-        boolean customMenu = this.client.getResourcePackManager().getEnabledNames().contains("ait:menu");
+        boolean customMenu = this.client.getResourcePackManager().getEnabledIds().contains("ait:menu");
 
         if (customMenu && !(this.logoDrawer instanceof AITLogoDrawer))
             this.logoDrawer = new AITLogoDrawer(this.logoDrawer);

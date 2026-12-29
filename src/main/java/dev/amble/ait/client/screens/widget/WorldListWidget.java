@@ -18,11 +18,17 @@ public class WorldListWidget extends EntryListWidget<WorldListWidget.WorldEntry>
     private WorldEntry entry;
 
     public WorldListWidget(MinecraftClient client, int width, int height, int top, int bottom, int itemHeight, int left, SelectionHandler onSelect) {
-        super(client, width, height, top, bottom, itemHeight);
+        super(client, width, bottom - top, top, itemHeight);
         this.select = onSelect;
-        this.setRenderBackground(false);
-        this.setRenderHorizontalShadows(false);
-        this.setLeftPos(left);
+        this.setX(left);
+    }
+
+    @Override
+    protected void drawMenuListBackground(DrawContext context) {
+    }
+
+    @Override
+    protected void drawHeaderAndFooterSeparators(DrawContext context) {
     }
 
     public void addWorld(RegistryKey<World> key, Text label) {
@@ -39,14 +45,13 @@ public class WorldListWidget extends EntryListWidget<WorldListWidget.WorldEntry>
     }
 
     @Override
-    protected int getScrollbarPositionX() {
-        return this.left + this.width - 6;
+    protected int getScrollbarX() {
+        return this.getX() + this.width - 6;
     }
 
     @Override
-    public void appendNarrations(NarrationMessageBuilder builder) {
-        WorldEntry selected = this.getSelected();
-        if (selected != null) {
+    public void appendClickableNarrations(NarrationMessageBuilder builder) {
+        if (this.getSelected() != null) {
             builder.put(NarrationPart.TITLE, Text.translatable("message.ait.projector.world"));
         } else {
             builder.put(NarrationPart.TITLE, Text.translatable("message.ait.projector.dimension_skys"));
@@ -78,10 +83,6 @@ public class WorldListWidget extends EntryListWidget<WorldListWidget.WorldEntry>
                 return true;
             }
             return false;
-        }
-
-        public void appendNarrations(NarrationMessageBuilder builder) {
-            builder.put(NarrationPart.TITLE, this.label);
         }
     }
 }

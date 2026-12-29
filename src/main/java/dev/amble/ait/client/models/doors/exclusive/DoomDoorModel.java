@@ -13,9 +13,9 @@ import net.minecraft.util.Identifier;
 public class DoomDoorModel extends DoorModel {
     private final ModelPart doom;
 
-    public static final Identifier DOOM_DOOR = new Identifier(AITMod.MOD_ID,
+    public static final Identifier DOOM_DOOR = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/exteriors/exclusive/doom/doom_door.png");
-    public static final Identifier DOOM_DOOR_OPEN = new Identifier(AITMod.MOD_ID,
+    public static final Identifier DOOM_DOOR_OPEN = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/exteriors/exclusive/doom/doom_door_open.png");
 
     public DoomDoorModel(ModelPart root) {
@@ -31,18 +31,17 @@ public class DoomDoorModel extends DoorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        doom.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        doom.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
         matrices.translate(0, -0.75f, 0);
         matrices.scale(0.5f, 0.5f, 0.5f);
-        super.renderWithAnimations(tardis, linkableBlockEntity, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+        super.renderWithAnimations(tardis, linkableBlockEntity, root, matrices, vertices, light, overlay, color, tickDelta);
         matrices.pop();
     }
 

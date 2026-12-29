@@ -17,12 +17,12 @@ public class AITJeiPlugin implements IModPlugin {
 
     @Override
     public @NotNull Identifier getPluginUid() {
-        return new Identifier(AITMod.MOD_ID, "jei_plugin");
+        return Identifier.of(AITMod.MOD_ID, "jei_plugin");
     }
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
-        registration.useNbtForSubtypes(AITItems.BLUEPRINT);
+       // registration.registerSubtypeInterpreter(AITItems.BLUEPRINT); TODO: Re-add JEI Compat
     }
 
     @Override

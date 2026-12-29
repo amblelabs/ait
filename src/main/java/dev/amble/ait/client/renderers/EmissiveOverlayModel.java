@@ -58,10 +58,10 @@ public final class EmissiveOverlayModel extends ForwardingBakedModel {
 
     public static void init() {
         ModelLoadingPlugin.register(plugin -> plugin.modifyModelAfterBake().register((model, context) -> {
-            if (model == null || !(context.id() instanceof ModelIdentifier id) || !INVENTORY.equals(id.getVariant()))
+            if (model == null || !(context.topLevelId() instanceof ModelIdentifier id) || !INVENTORY.equals(id.getVariant()))
                 return model;
 
-            Overlay overlay = OVERLAYS.get(new Identifier(id.getNamespace(), id.getPath()));
+            Overlay overlay = OVERLAYS.get(Identifier.of(id.id().getNamespace(), id.id().getPath()));
             Renderer renderer = RendererAccess.INSTANCE.getRenderer();
 
             if (overlay == null || renderer == null)

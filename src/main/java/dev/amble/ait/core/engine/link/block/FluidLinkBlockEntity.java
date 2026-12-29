@@ -6,6 +6,8 @@ import dev.amble.ait.core.engine.link.IFluidLink;
 import dev.amble.ait.core.engine.link.IFluidSource;
 import dev.amble.ait.core.engine.link.tracker.FluidNetwork;
 import dev.amble.ait.core.util.SoundData;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
@@ -162,4 +164,6 @@ public abstract class FluidLinkBlockEntity extends InteriorLinkableBlockEntity i
 
         FluidNetwork.rebuildFrom((ServerWorld) world, pos);
     }
+
+    public abstract void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup);
 }

@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class ItemOpinionRegistry extends SimpleDatapackRegistry<ItemOpinion> {
@@ -36,6 +37,11 @@ public class ItemOpinionRegistry extends SimpleDatapackRegistry<ItemOpinion> {
     @Override
     public ItemOpinion fallback() {
         return LIKES_ENDER_EYE;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     public Optional<ItemOpinion> get(ItemStack stack) {

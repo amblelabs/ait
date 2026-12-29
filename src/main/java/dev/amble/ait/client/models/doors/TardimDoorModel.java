@@ -40,9 +40,8 @@ public class TardimDoorModel extends DoorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        tardis.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        tardis.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -52,7 +51,7 @@ public class TardimDoorModel extends DoorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
         matrices.translate(0, -1.5f, 0);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
@@ -63,7 +62,7 @@ public class TardimDoorModel extends DoorModel {
         this.tardis.getChild("left_door").yaw = (float) -Math.toRadians(maxRot*leftRot(handler, tickDelta));
         this.tardis.getChild("right_door").yaw = (float) Math.toRadians(maxRot*rightRot(handler, tickDelta));
 
-        super.renderWithAnimations(tardis, linkableBlockEntity, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+        super.renderWithAnimations(tardis, linkableBlockEntity, root, matrices, vertices, light, overlay, color, tickDelta);
         matrices.pop();
     }
 }

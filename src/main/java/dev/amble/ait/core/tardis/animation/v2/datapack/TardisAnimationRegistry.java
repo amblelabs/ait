@@ -4,6 +4,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.core.tardis.animation.v2.TardisAnimation;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 public class TardisAnimationRegistry extends UnlockableRegistry<TardisAnimation> {
@@ -41,5 +42,10 @@ public class TardisAnimationRegistry extends UnlockableRegistry<TardisAnimation>
         }
 
         return fallback;
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 }

@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientClassicBoxDefinitiveVariant extends ClientClassicBoxVariant {
-    protected static final Identifier BIOME_IDENTIFIER = new Identifier(AITMod.MOD_ID, CATEGORY_PATH + "/biome" + "/classic_definitive.png");
+    protected static final Identifier BIOME_IDENTIFIER = Identifier.of(AITMod.MOD_ID, CATEGORY_PATH + "/biome" + "/classic_definitive.png");
     private final BiomeOverrides OVERRIDES = BiomeOverrides.builder(ClientClassicBoxVariant.OVERRIDES)
             .with(type -> type.getTexture(BIOME_IDENTIFIER), BiomeHandler.BiomeType.CHERRY, BiomeHandler.BiomeType.CHORUS,
                     BiomeHandler.BiomeType.SNOWY, BiomeHandler.BiomeType.SCULK)

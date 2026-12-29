@@ -87,22 +87,21 @@ public class CoralGrowthDoorModel extends DoorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
-        coral.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        coral.render(matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity door, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
         matrices.translate(0, -1.5f, 0f);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
 
-        super.renderWithAnimations(tardis, door, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+        super.renderWithAnimations(tardis, door, root, matrices, vertices, light, overlay, color, tickDelta);
 
         matrices.pop();
     }

@@ -113,7 +113,9 @@ public class FakeStructureWorldAccess implements StructureWorldAccess {
     public void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) { }
 
     @Override
-    public void emitGameEvent(GameEvent event, Vec3d emitterPos, GameEvent.Emitter emitter) { }
+    public void emitGameEvent(RegistryEntry<GameEvent> event, Vec3d emitterPos, GameEvent.Emitter emitter) {
+
+    }
 
     @Override
     public float getBrightness(Direction direction, boolean shaded) {

@@ -41,6 +41,6 @@ public class DesktopPreviewTexture {
     }
 
     public static Identifier pathFromDesktopId(Identifier desktopId) {
-        return new Identifier(desktopId.getNamespace(), "textures/desktop/" + desktopId.getPath() + ".png");
+        return Identifier.of(desktopId.getNamespace(), "textures/desktop/" + desktopId.getPath() + ".png");
     }
 }

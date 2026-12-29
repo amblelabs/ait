@@ -72,10 +72,12 @@ public record ItemOpinion(Identifier id, ItemStack stack, int cost, int loyalty)
     public static ItemOpinion fromJson(JsonObject json) {
         AtomicReference<ItemOpinion> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack item opinion: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(var -> created.set(var.getFirst()))
+                .ifError(err -> {
+                    created.set(null);
+                    AITMod.LOGGER.error("Error decoding datapack item opinion: {}", err.message());
+                });
 
         return created.get();
     }

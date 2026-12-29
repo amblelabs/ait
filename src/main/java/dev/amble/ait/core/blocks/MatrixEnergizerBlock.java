@@ -11,6 +11,10 @@ import dev.amble.ait.core.AITBlocks;
 import dev.amble.ait.core.advancement.TardisCriterions;
 import dev.amble.ait.core.blockentities.MatrixEnergizerBlockEntity;
 import dev.amble.ait.core.item.TardisMatrixItem;
+import net.minecraft.block.enums.SculkSensorPhase;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.*;
@@ -18,8 +22,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.SculkShriekerBlockEntity;
-import net.minecraft.block.enums.SculkSensorPhase;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -88,8 +90,8 @@ public class MatrixEnergizerBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack stack = player.getStackInHand(hand);
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        ItemStack stack = player.getMainHandStack();
         if (world.isClient()) return ActionResult.SUCCESS;
 
         if (hasPower(state)) return ActionResult.FAIL;
@@ -239,7 +241,7 @@ public class MatrixEnergizerBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         return AITBlocks.MATRIX_ENERGIZER.asItem().getDefaultStack();
     }
 
@@ -249,9 +251,8 @@ public class MatrixEnergizerBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-        super.appendTooltip(stack, world, tooltip, options);
-
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
+        super.appendTooltip(stack, context, tooltip, options);
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             addMultilineTooltip(tooltips, Text.translatable("tooltip.ait.matrix_energizer")
                     .formatted(Formatting.DARK_GRAY, Formatting.ITALIC));

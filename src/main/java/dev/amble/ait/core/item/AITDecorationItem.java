@@ -6,9 +6,9 @@ import java.util.Optional;
 import dev.amble.ait.core.AITEntityTypes;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.entities.BOTIPaintingEntity;
-import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -31,8 +31,6 @@ public class AITDecorationItem extends Item {
         super(settings);
         this.entityType = type;
     }
-
-
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
@@ -61,8 +59,8 @@ public class AITDecorationItem extends Item {
 
             BOTIPaintingEntity paintingEntity = optional.get();
 
-            NbtCompound nbtData = itemStack.getNbt();
-            if (nbtData != null) {
+            NbtComponent nbtData = itemStack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
+            if (!nbtData.isEmpty()) {
                 EntityType.loadFromEntityNbt(world, player, paintingEntity, nbtData);
             }
 
@@ -85,10 +83,8 @@ public class AITDecorationItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
-
-
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
         if (stack.getItem() == AITItems.GALLIFREY_FALLS_PAINTING) {
             tooltip.add(Text.translatable("painting.ait.gallifrey_falls.title").formatted(Formatting.YELLOW));
             tooltip.add(Text.translatable("painting.ait.gallifrey_falls.author").formatted(Formatting.GRAY));

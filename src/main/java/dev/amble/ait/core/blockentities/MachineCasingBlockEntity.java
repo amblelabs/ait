@@ -8,6 +8,7 @@ import dev.amble.ait.core.AITBlocks;
 import dev.amble.ait.core.item.SonicItem;
 import dev.amble.ait.core.util.StackUtil;
 import dev.amble.ait.registry.impl.MachineRecipeRegistry;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.BlockState;
@@ -59,13 +60,21 @@ public class MachineCasingBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        StackUtil.writeUnordered(nbt, this.parts);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
+        this.parts.clear();
+        StackUtil.readUnordered(nbt, this.parts, registries);
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        StackUtil.readUnordered(nbt, this.parts);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
+        StackUtil.writeUnordered(nbt, this.parts, registries);
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return createNbt(registries);
     }
 
     @Nullable @Override
@@ -73,8 +82,4 @@ public class MachineCasingBlockEntity extends BlockEntity {
         return BlockEntityUpdateS2CPacket.create(this);
     }
 
-    @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
-    }
 }

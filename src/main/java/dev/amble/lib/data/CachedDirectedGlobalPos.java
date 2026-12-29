@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class CachedDirectedGlobalPos extends DirectedGlobalPos {
@@ -71,6 +72,11 @@ public class CachedDirectedGlobalPos extends DirectedGlobalPos {
     }
 
     @Override
+    public CachedDirectedGlobalPos offset(Direction dir) {
+        return pos(this.getPos().offset(dir));
+    }
+
+    @Override
     public CachedDirectedGlobalPos world(RegistryKey<World> dimension) {
         return CachedDirectedGlobalPos.createNew(this.world, dimension, this.getPos(), this.getRotation());
     }
@@ -95,9 +101,8 @@ public class CachedDirectedGlobalPos extends DirectedGlobalPos {
     }
 
     public static CachedDirectedGlobalPos fromNbt(NbtCompound compound) {
-        BlockPos pos = NbtHelper.toBlockPos(compound);
-        RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD,
-                new Identifier(compound.getString("dimension")));
+        BlockPos pos = new BlockPos(compound.getInt("X"), compound.getInt("Y"), compound.getInt("Z"));
+        RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(compound.getString("dimension")));
 
         byte rotation = compound.getByte("rotation");
         return createNew(null, dimension, pos, rotation);

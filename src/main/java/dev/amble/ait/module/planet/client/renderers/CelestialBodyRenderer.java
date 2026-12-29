@@ -18,7 +18,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class CelestialBodyRenderer {
 
-    public static void renderFarAwayBody(Vec3d targetPosition, Vector3f scale, Identifier texture, boolean hasClouds, boolean hasAtmosphere, Vector3f atmosphereColor) {
+    public static void renderFarAwayBody(Vec3d targetPosition, Vector3f scale, Identifier texture, boolean hasClouds, boolean hasAtmosphere, int atmosphereColor) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Camera camera = mc.gameRenderer.getCamera();
         VertexConsumerProvider.Immediate provider = mc.getBufferBuilders().getEntityVertexConsumers();
@@ -43,7 +43,7 @@ public class CelestialBodyRenderer {
 
         CelestialBodyModel.getTexturedModelData().createModel().render(matrixStack,
                 provider.getBuffer(AITRenderLayers.getBeaconBeam(texture, false)),
-                0xf000f0, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+                0xf000f0, OverlayTexture.DEFAULT_UV, -1);
         provider.draw();
 
         if (hasAtmosphere) {
@@ -55,7 +55,7 @@ public class CelestialBodyRenderer {
         //RenderSystem.depthFunc(GL11.GL_EQUAL);
     }
 
-    public static void renderStarBody(boolean isTardisSkybox, Vec3d targetPosition, Vector3f scale, Vector3f rotation, Identifier texture, boolean hasAtmosphere, Vector3f atmosphereColor) {
+    public static void renderStarBody(boolean isTardisSkybox, Vec3d targetPosition, Vector3f scale, Vector3f rotation, Identifier texture, boolean hasAtmosphere, int atmosphereColor) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Camera camera = mc.gameRenderer.getCamera();
         VertexConsumerProvider.Immediate provider = mc.getBufferBuilders().getEntityVertexConsumers();
@@ -68,15 +68,14 @@ public class CelestialBodyRenderer {
 
         MatrixStack matrixStack = new MatrixStack();
 
-        if (mc.world == null)
-            return;
+        if (mc.world == null) return;
 
         matrixStack.push();
 
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
         if (isTardisSkybox) {
-            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mc.world.getSkyAngle(mc.getTickDelta()) * 360.0f));
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mc.world.getSkyAngle(mc.getRenderTickCounter().getTickDelta(false)) * 360.0f));
             matrixStack.translate(0, -4000, 0);
             matrixStack.scale(0.25f, 0.25f, 0.25f);
         }
@@ -97,7 +96,7 @@ public class CelestialBodyRenderer {
         //RenderSystem.setShaderColor(atmosphereColor.x + 0.25f, atmosphereColor.y + 0.25f, atmosphereColor.z + 0.25f, 1f);
         model.render(matrixStack,
                 provider.getBuffer(AITRenderLayers.getBeaconBeam(texture, false)),
-                0xf000f00, OverlayTexture.DEFAULT_UV, 1 - atmosphereColor.x, 1 - atmosphereColor.y, 1 - atmosphereColor.z, 1f);
+                0xf000f00, OverlayTexture.DEFAULT_UV, atmosphereColor);
         provider.draw();
         //RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
@@ -150,11 +149,11 @@ public class CelestialBodyRenderer {
         CelestialBodyModel celestialBodyModel = new CelestialBodyModel(CelestialBodyModel.getTexturedModelData().createModel());
         celestialBodyModel.render(matrixStack,
                 provider.getBuffer(AITRenderLayers.getEntityNoOutline(texture)),
-                0xf000f0, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+                0xf000f0, OverlayTexture.DEFAULT_UV, -1);
         if (hasRings) {
             celestialBodyModel.ring.render(matrixStack,
                     provider.getBuffer(AITRenderLayers.getEntityNoOutline(texture)),
-                    0xf000f0, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+                    0xf000f0, OverlayTexture.DEFAULT_UV, -1);
         }
         provider.draw();
 
@@ -171,6 +170,10 @@ public class CelestialBodyRenderer {
         matrixStack.pop();
     }
 
+    private static void atmosphereRenderer(MatrixStack matrices, int rgb, VertexConsumerProvider.Immediate provider, boolean isStar, boolean hasClouds) {
+        atmosphereRenderer(matrices, new Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f), provider, isStar, hasClouds);
+    }
+
     public static void atmosphereRenderer(MatrixStack matrixStack, Vector3f color, VertexConsumerProvider.Immediate provider, boolean isStar, boolean hasClouds) {
         CelestialBodyModel model = new CelestialBodyModel(CelestialBodyModel.getTexturedModelData().createModel());
         for (int i = 0; i < 6; i++) {
@@ -178,23 +181,32 @@ public class CelestialBodyRenderer {
             matrixStack.push();
             float gg = 1.0f + ((i != 0 ? i : i + 1) * 0.025f);
             matrixStack.scale(gg, gg, gg);
-            RenderLayer renderLayer = AITRenderLayers.getItemEntityTranslucentCull(new Identifier("textures/environment/clouds.png"));//RenderLayer.getEnergySwirl(new Identifier("textures/environment/clouds.png"), delta % 1.0F, (delta * 0.1F) % 1.0F);
+            RenderLayer renderLayer = AITRenderLayers.getItemEntityTranslucentCull(Identifier.of("textures/environment/clouds.png"));//RenderLayer.getEnergySwirl(Identifier.of("textures/environment/clouds.png"), delta % 1.0F, (delta * 0.1F) % 1.0F);
             Identifier texture = AITMod.id("textures/environment/atmosphere.png");
             if (i != 1) {
                 model.render(matrixStack,
                         provider.getBuffer(isStar && (i == 2 || i == 3 || i == 4) ?
                                 AITRenderLayers.getEyes(texture) : AITRenderLayers.getItemEntityTranslucentCull(texture)),
-                        15728864, OverlayTexture.DEFAULT_UV,  1 + Math.min(color.x + (0.015f * i), 5.0f), 1 + Math.min(color.y + (0.015f * i), 5.0f), 1 + Math.min(color.z + (0.015f * i), 5.0f), -1 + alpha);
+                        15728864, OverlayTexture.DEFAULT_UV,
+                        color(1 + Math.min(color.x + (0.015f * i), 5.0f), 1 + Math.min(color.y + (0.015f * i), 5.0f), 1 + Math.min(color.z + (0.015f * i), 5.0f), -1 + alpha));
             } else if (hasClouds) {
                 model.render(matrixStack,
                         provider.getBuffer(renderLayer),
-                        15728864, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1F);
+                        15728864, OverlayTexture.DEFAULT_UV,
+                        color(1 + Math.min(color.x + (0.015f * i), 5.0f), 1 + Math.min(color.y + (0.015f * i), 5.0f), 1 + Math.min(color.z + (0.015f * i), 5.0f), -1 + alpha));
                 matrixStack.scale(1.01f, 1.01f, 1.01f);
                 model.render(matrixStack,
                         provider.getBuffer(renderLayer),
-                        15728864, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1F);
+                        15728864, OverlayTexture.DEFAULT_UV,
+                        color(1 + Math.min(color.x + (0.015f * i), 5.0f), 1 + Math.min(color.y + (0.015f * i), 5.0f), 1 + Math.min(color.z + (0.015f * i), 5.0f), -1 + alpha));
             }
             matrixStack.pop();
         }
+    }
+
+    //bandaid stackoverflow code
+    private static int color(float r, float g, float b, float a) {
+        return ((int) (a * 255) & 0xFF) << 24 | ((int) (r * 255) & 0xFF) << 16
+                | ((int) (g * 255) & 0xFF) << 8 | ((int) (b * 255) & 0xFF);
     }
 }

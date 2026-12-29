@@ -3,6 +3,7 @@ package dev.amble.ait.core.blocks;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.blockentities.PottedSonicScrewdriverBlockEntity;
 import dev.amble.ait.core.item.SonicItem;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +37,11 @@ public class PottedSonicScrewdriverBlock extends BlockWithEntity {
         super(settings);
     }
 
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(PottedSonicScrewdriverBlock::new);
+    }
+
     @Nullable @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return new PottedSonicScrewdriverBlockEntity(pos, state);
@@ -52,8 +58,8 @@ public class PottedSonicScrewdriverBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.getStackInHand(hand).getItem() instanceof SonicItem)
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (player.getMainHandStack().getItem() instanceof SonicItem)
             return ActionResult.PASS;
 
         if (!world.isClient && world.getBlockEntity(pos) instanceof PottedSonicScrewdriverBlockEntity pot) {

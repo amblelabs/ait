@@ -87,8 +87,8 @@ public class RiftScannerModel extends Model {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        root.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        root.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     public void setAngles(MatrixStack matrices, ModelTransformationMode renderMode, boolean left) {
@@ -100,8 +100,8 @@ public class RiftScannerModel extends Model {
 
     public void render(@Nullable ClientWorld world, @Nullable LivingEntity entity, ItemStack stack, MatrixStack matrices, VertexConsumerProvider provider, int light, int overlay, int seed) {
         this.root.getChild("arrow").roll = this.unclampedCall(stack, world, entity, seed) * MULTIPLIER;
-        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(TEXTURE)), light, overlay, 1, 1, 1, 1);
-        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(EMISSION)), 0xf000f0, overlay, 1, 1, 1, 1);
+        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(TEXTURE)), light, overlay);
+        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(EMISSION)), 0xf000f0, overlay);
     }
 
     public float unclampedCall(ItemStack stack, @Nullable ClientWorld clientWorld, @Nullable LivingEntity livingEntity, int i) {

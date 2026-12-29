@@ -12,6 +12,7 @@ import dev.amble.lib.register.datapack.DatapackRegistry;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class DesktopRegistry extends UnlockableRegistry<TardisDesktopSchema> {
@@ -46,6 +47,11 @@ public class DesktopRegistry extends UnlockableRegistry<TardisDesktopSchema> {
     public TardisDesktopSchema fallback() {
         return DatapackRegistry.getRandom(this.toList().stream()
                 .filter(t -> t != DEFAULT_CAVE && t != DEV).toList(), AITMod.RANDOM, () -> DEV);
+    }
+
+    @Override
+    public void readFromServer(PacketByteBuf buf) {
+
     }
 
     public static DesktopRegistry getInstance() {

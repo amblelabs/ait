@@ -67,9 +67,9 @@ public class LinkableDummyEntity extends DummyEntity implements AbstractLinkable
     }
 
     @Override
-    public void initDataTracker() {
-        super.initDataTracker();
-        AbstractLinkableEntity.super.initDataTracker();
+    public void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        AbstractLinkableEntity.super.initDataTracker(builder);
     }
 
     @Override

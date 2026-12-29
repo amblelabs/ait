@@ -20,6 +20,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
@@ -40,7 +41,7 @@ public class CobbledSnowballEntity extends ThrownItemEntity {
     }
 
     private ParticleEffect getParticleParameters() {
-        ItemStack itemStack = this.getItem();
+        ItemStack itemStack = this.getStack();
         BlockState blockState = Blocks.COBBLESTONE.getDefaultState();
         return itemStack.isEmpty() ? new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState) : new ItemStackParticleEffect(ParticleTypes.ITEM, itemStack);
     }
@@ -78,8 +79,7 @@ public class CobbledSnowballEntity extends ThrownItemEntity {
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this);
+    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
+        return new EntitySpawnS2CPacket(this, entityTrackerEntry);
     }
-
 }

@@ -38,6 +38,7 @@ public class DevTeam {
     public static final UUID MAX = UUID.fromString("6f30a849-061a-4ac5-8e47-9fcd2a9cda2a");
     public static final UUID RAT = UUID.fromString("188057b6-fdbc-42ee-8875-59ce0f5afe36");
     public static final UUID HAILRAKE = UUID.fromString("fc0d08ac-4f91-4cca-8d94-4d762a3daa38");
+    public static final String MAKETENDO = "kys";
 
     public static final UUID CROW = UUID.fromString("d6ec02fa-f335-47cb-8081-80270bd5f5ab"); // crow
     public static final UUID K_KING = UUID.fromString("73df41fb-7ffb-417e-beab-f9589aaffe74"); // K_king
@@ -61,7 +62,7 @@ public class DevTeam {
         public static Text TEXT_TOOLTIP = Text.translatable("text.ait.beta.play.tooltip");
         public static Text TEXT_BROWSER = Text.translatable("text.ait.beta.play.browser");
 
-        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getProfile().getId();
+        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getUuidOrNull();
 
         private String branch;
 

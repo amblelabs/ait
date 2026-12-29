@@ -62,7 +62,7 @@ public class AddonExterior extends ExteriorVariantSchema {
     private Vec3d seatTranslations;
 
     public AddonExterior(Identifier category, String modid, String name) {
-        super(category, new Identifier(modid, "exterior/" + name), Loyalty.fromLevel(Loyalty.Type.OWNER.level));
+        super(category, Identifier.of(modid, "exterior/" + name), Loyalty.fromLevel(Loyalty.Type.OWNER.level));
 
         this.modid = modid;
         this.name = name;
@@ -260,12 +260,12 @@ public class AddonExterior extends ExteriorVariantSchema {
         }
         @Override
         public Identifier texture() {
-            return new Identifier(server.modid, "textures/blockentities/exteriors/" + server.name + "/" + server.name + ".png");
+            return Identifier.of(server.modid, "textures/blockentities/exteriors/" + server.name + "/" + server.name + ".png");
         }
 
         @Override
         public Identifier emission() {
-            Identifier id = new Identifier(server.modid, "textures/blockentities/exteriors/" + server.name + "/" + server.name + "_emission.png");
+            Identifier id = Identifier.of(server.modid, "textures/blockentities/exteriors/" + server.name + "/" + server.name + "_emission.png");
 
             if (!checkedEmission && MinecraftClient.getInstance().getResourceManager() != null) {
                 this.hasEmission = InteriorSettingsScreen.doesTextureExist(id);

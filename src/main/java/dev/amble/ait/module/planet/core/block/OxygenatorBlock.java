@@ -1,5 +1,6 @@
 package dev.amble.ait.module.planet.core.block;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.module.planet.core.blockentities.OxygenatorBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,6 +17,11 @@ import net.minecraft.world.World;
 public class OxygenatorBlock extends BlockWithEntity {
     public OxygenatorBlock(Settings settings) {
         super(settings);
+    }
+
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(OxygenatorBlock::new);
     }
 
     @Override

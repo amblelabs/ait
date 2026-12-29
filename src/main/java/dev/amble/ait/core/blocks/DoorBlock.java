@@ -27,7 +27,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -139,8 +138,7 @@ public class DoorBlock extends HorizontalDirectionalBlock implements BlockEntity
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient())
             return ActionResult.SUCCESS;
 
@@ -192,16 +190,17 @@ public class DoorBlock extends HorizontalDirectionalBlock implements BlockEntity
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         super.onBreak(world, pos, state, player);
 
         if (world.isClient())
-            return;
+            return state;
 
         if (!(world.getBlockEntity(pos) instanceof DoorBlockEntity door))
-            return;
+            return state;
 
         door.onBreak();
+        return state;
     }
 
     @Nullable @Override

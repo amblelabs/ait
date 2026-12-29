@@ -81,10 +81,9 @@ public record FlightSound(Identifier id, Identifier soundId, int length, String 
     public static FlightSound fromJson(JsonObject json) {
         AtomicReference<FlightSound> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack flight sfx: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(var -> created.set(var.getFirst()))
+                .ifError(err -> {created.set(null);AITMod.LOGGER.error("Error decoding datapack flight sfx: {}", err.message());});
 
         return created.get();
     }

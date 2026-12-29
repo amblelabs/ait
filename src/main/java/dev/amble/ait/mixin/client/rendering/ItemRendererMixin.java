@@ -27,7 +27,7 @@ import net.minecraft.world.World;
 @Mixin(ItemRenderer.class)
 public class ItemRendererMixin {
 
-    @Unique private static final Identifier HAND_MODEL = new Identifier(AITMod.MOD_ID, "tardis_item");
+    @Unique private static final Identifier HAND_MODEL = Identifier.of(AITMod.MOD_ID, "tardis_item");
 
     @Unique private static final ModelIdentifier HAND_MODEL_ID = new ModelIdentifier(HAND_MODEL, "inventory");
 
@@ -46,8 +46,8 @@ public class ItemRendererMixin {
         }
     }
 
-    @ModifyVariable(method = "renderItem*", at = @At(value = "HEAD"), argsOnly = true)
-    public BakedModel useItem(BakedModel value, ItemStack stack, ModelTransformationMode renderMode, boolean leftHanded, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    @ModifyVariable(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V", at = @At("HEAD"), argsOnly = true)
+    private BakedModel ait$useHandModel(BakedModel value, ItemStack stack, ModelTransformationMode renderMode, boolean leftHanded, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         if (stack.isOf(AITItems.TARDIS_ITEM) && renderMode != ModelTransformationMode.GUI && renderMode != ModelTransformationMode.GROUND) {
             return this.models.getModelManager().getModel(HAND_MODEL_ID);
         }

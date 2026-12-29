@@ -53,13 +53,6 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 
 public abstract class TardisManager<T extends Tardis, C> {
-    public static final Identifier SEND = AITMod.id("tardis/send");
-    public static final Identifier SEND_BULK = AITMod.id("tardis/send_bulk");
-
-    public static final Identifier REMOVE = AITMod.id("tardis/remove");
-
-    public static final Identifier SEND_COMPONENT = AITMod.id("tardis/send_component");
-
     public static final boolean DEMENTIA = false;
 
     protected final Gson networkGson;

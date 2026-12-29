@@ -3,13 +3,12 @@ package dev.amble.ait.core.world;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.tardis.util.NetworkUtil;
 import dev.amble.ait.data.landing.LandingPadRegion;
+import dev.amble.ait.networking.payloads.RequestLandingPadPayload;
+import dev.amble.ait.networking.payloads.SyncLandingPadPayload;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.*;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.PacketByteBuf;
@@ -23,6 +22,8 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
+
+import java.util.Optional;
 
 @SuppressWarnings("UnstableApiUsage")
 public class LandingPadManager {
@@ -93,62 +94,44 @@ public class LandingPadManager {
 
     public static class Network {
 
-        public static final Identifier SYNC = AITMod.id("landingpad_sync");
-        public static final Identifier REQUEST = AITMod.id("landingpad_request");
-
         public static void syncForPlayer(Action action, ServerPlayerEntity player) {
             syncForPlayer(action, player, player.getChunkPos());
         }
 
         public static void syncForPlayer(Action action, ServerPlayerEntity player, ChunkPos pos) {
-            ServerWorld world = player.getServerWorld();
-
-            PacketByteBuf buf = PacketByteBufs.create();
-            buf.writeEnumConstant(action);
-
-            if (action != Action.CLEAR)
-                buf.writeChunkPos(pos);
+            LandingPadRegion region = null;
 
             if (action == Action.ADD) {
-                LandingPadManager manager = LandingPadManager.getInstance(world);
-                LandingPadRegion region = manager.getRegion(pos);
+                region = LandingPadManager.getInstance(player.getServerWorld()).getRegion(pos);
 
                 if (region == null)
                     return;
-
-                NetworkUtil.send(player, buf, SYNC, LandingPadRegion.CODEC, region);
-                return;
             }
 
-            NetworkUtil.send(player, SYNC, buf);
+            NetworkUtil.send(player, createPayload(action, pos, region));
         }
 
         public static void syncTracked(Action action, ServerWorld world, ChunkPos pos) {
-            PacketByteBuf buf = PacketByteBufs.create();
-            buf.writeEnumConstant(action);
-
-            if (action != Action.CLEAR)
-                buf.writeChunkPos(pos);
+            LandingPadRegion region = null;
 
             if (action == Action.ADD) {
-                LandingPadManager manager = LandingPadManager.getInstance(world);
-                LandingPadRegion region = manager.getRegion(pos);
+                region = LandingPadManager.getInstance(world).getRegion(pos);
 
                 if (region == null)
                     return;
 
                 world.getChunk(pos.x, pos.z).setAttached(PERSISTENT, region);
-
-                for (ServerPlayerEntity player : PlayerLookup.tracking(world, pos)) {
-                    NetworkUtil.send(player, buf, SYNC, LandingPadRegion.CODEC, region);
-                }
-
-                return;
             }
+
+            SyncLandingPadPayload payload = createPayload(action, pos, region);
 
             for (ServerPlayerEntity player : PlayerLookup.tracking(world, pos)) {
-                NetworkUtil.send(player, SYNC, buf);
+                NetworkUtil.send(player, payload);
             }
+        }
+
+        private static SyncLandingPadPayload createPayload(Action action, ChunkPos pos, @Nullable LandingPadRegion region) {
+            return new SyncLandingPadPayload(action, action == Action.CLEAR ? null : pos, region);
         }
 
         private static void init() {
@@ -161,15 +144,13 @@ public class LandingPadManager {
                 syncForPlayer(Action.ADD, player);
             });
 
-            ServerPlayNetworking.registerGlobalReceiver(LandingPadManager.Network.REQUEST, (server, player, handler, buf, responseSender) -> {
-                ChunkPos pos = new ChunkPos(buf.readNbt().getLong("Chunk"));
+            ServerPlayNetworking.registerGlobalReceiver(RequestLandingPadPayload.ID, (payload, context) -> {
+                ServerPlayerEntity player = context.player();
+                ServerWorld world = player.getServerWorld();
+                ChunkPos pos = new ChunkPos(payload.chunk());
 
-                server.execute(() -> {
-                    ServerWorld world = player.getServerWorld();
-
-                    if (world.isChunkLoaded(pos.x, pos.z) && PlayerLookup.tracking(world, pos).contains(player))
-                        syncForPlayer(Action.ADD, player, pos);
-                });
+                if (world.isChunkLoaded(pos.x, pos.z) && PlayerLookup.tracking(world, pos).contains(player))
+                    syncForPlayer(Action.ADD, player, pos);
             });
         }
 

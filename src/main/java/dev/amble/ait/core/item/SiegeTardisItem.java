@@ -8,9 +8,9 @@ import dev.amble.ait.api.tardis.link.LinkableItem;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -98,11 +98,9 @@ public class SiegeTardisItem extends LinkableItem {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         UUID id = this.getTardisId(stack);
-        String text = id != null
-                ? id.toString().substring(0, 8)
-                : Text.translatable("tooltip.ait.remoteitem.notardis").getString();
+        String text = id != null ? id.toString().substring(0, 8) : Text.translatable("tooltip.ait.remoteitem.notardis").getString();
 
         tooltip.add(Text.literal("→ " + text).formatted(Formatting.BLUE));
     }

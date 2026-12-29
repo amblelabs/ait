@@ -17,6 +17,7 @@ import dev.amble.lib.api.Identifiable;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -57,23 +58,23 @@ public record DatapackPotion(Identifier id, int duration, int amplifier, Optiona
         this(id, duration, amplifier, Optional.of(ambient), Optional.of(showParticles), Optional.of(showIcon));
     }
 
-    public DatapackPotion(StatusEffect statusEffect) {
+    public DatapackPotion(RegistryEntry<StatusEffect> statusEffect) {
         this(getEffect(statusEffect), 0, 0, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
-    public DatapackPotion(StatusEffect statusEffect, int duration, int amplifier) {
+    public DatapackPotion(RegistryEntry<StatusEffect> statusEffect, int duration, int amplifier) {
         this(getEffect(statusEffect), duration, amplifier, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
-    public DatapackPotion(StatusEffect statusEffect, int duration, int amplifier, boolean ambient) {
+    public DatapackPotion(RegistryEntry<StatusEffect> statusEffect, int duration, int amplifier, boolean ambient) {
         this(getEffect(statusEffect), duration, amplifier, Optional.of(ambient), Optional.empty(), Optional.empty());
     }
 
-    public DatapackPotion(StatusEffect statusEffect, int duration, int amplifier, boolean ambient, boolean showParticles) {
+    public DatapackPotion(RegistryEntry<StatusEffect> statusEffect, int duration, int amplifier, boolean ambient, boolean showParticles) {
         this(getEffect(statusEffect), duration, amplifier, Optional.of(ambient), Optional.of(showParticles), Optional.empty());
     }
 
-    public DatapackPotion(StatusEffect statusEffect, int duration, int amplifier, boolean ambient, boolean showParticles, boolean showIcon) {
+    public DatapackPotion(RegistryEntry<StatusEffect> statusEffect, int duration, int amplifier, boolean ambient, boolean showParticles, boolean showIcon) {
         this(getEffect(statusEffect), duration, amplifier, Optional.of(ambient), Optional.of(showParticles), Optional.of(showIcon));
     }
 
@@ -96,10 +97,12 @@ public record DatapackPotion(Identifier id, int duration, int amplifier, Optiona
     public static DatapackPotion fromJson(JsonObject json) {
         AtomicReference<DatapackPotion> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack potion: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(var -> created.set(var.getFirst()))
+                .ifError(err -> {
+                    created.set(null);
+                    AITMod.LOGGER.error("Error decoding datapack potion: {}", err.message());
+                });
 
         return created.get();
     }
@@ -109,14 +112,14 @@ public record DatapackPotion(Identifier id, int duration, int amplifier, Optiona
         int i = 32147;
         if (this.getDuration() > 32147 && statusEffectInstance.getDuration() > 32147 || this.isAmbient() && statusEffectInstance.isAmbient()) {
             return ComparisonChain.start().compare(this.isAmbient(),
-                    statusEffectInstance.isAmbient()).compare(this.getEffectType().getColor(),
-                    statusEffectInstance.getEffectType().getColor()).result();
+                    statusEffectInstance.isAmbient()).compare(this.getEffectType().value().getColor(),
+                    statusEffectInstance.getEffectType().value().getColor()).result();
         }
         return ComparisonChain.start().compareFalseFirst(this.isAmbient(),
                 statusEffectInstance.isAmbient()).compareFalseFirst(this.isInfinite(),
                 statusEffectInstance.isInfinite()).compare(this.getDuration(),
-                statusEffectInstance.getDuration()).compare(this.getEffectType().getColor(),
-                statusEffectInstance.getEffectType().getColor()).result();
+                statusEffectInstance.getDuration()).compare(this.getEffectType().value().getColor(),
+                statusEffectInstance.getEffectType().value().getColor()).result();
     }
 
     public int getDuration() {
@@ -135,19 +138,18 @@ public record DatapackPotion(Identifier id, int duration, int amplifier, Optiona
         return this.ambient().orElse(false);
     }
 
-    public StatusEffect getEffectType() {
-        return Registries.STATUS_EFFECT.get(this.id());
+    public RegistryEntry<StatusEffect> getEffectType() {
+        return Registries.STATUS_EFFECT.getEntry(this.id()).orElse(null);
     }
 
-    public static Identifier getEffect(StatusEffect statusEffect) {
-        return Registries.STATUS_EFFECT.getId(statusEffect);
+    public static Identifier getEffect(RegistryEntry<StatusEffect> statusEffect) {
+        return Registries.STATUS_EFFECT.getId(statusEffect.value());
     }
 
     public StatusEffectInstance getInstance() {
-        StatusEffect effect1 = this.getEffectType();
+        RegistryEntry<StatusEffect> effect1 = this.getEffectType();
         if (effect1 == null) return null;
-        return new StatusEffectInstance(effect1,
-                this.duration(), this.amplifier(), this.ambient().orElse(false),
+        return new StatusEffectInstance(effect1, this.duration(), this.amplifier(), this.ambient().orElse(false),
                 this.showParticles().orElse(true), this.showIcon().orElse(false));
     }
 }

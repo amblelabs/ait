@@ -23,6 +23,10 @@ import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReference;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReferenceRegistry;
 import dev.amble.ait.data.hum.Hum;
+import dev.amble.ait.networking.payloads.FlightSoundPayload;
+import dev.amble.ait.networking.payloads.LandingPayload;
+import dev.amble.ait.networking.payloads.SetAnimationPayload;
+import dev.amble.ait.networking.payloads.VortexPayload;
 import dev.amble.ait.registry.impl.HumRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -126,7 +130,7 @@ public class SwitcherManager<T extends Nameable, U> implements Nameable {
 
         private static void sync(VortexReference current, ClientTardis tardis) {
             tardis.stats().setVortexEffects(current.id());
-            sync(tardis, buf -> buf.writeIdentifier(current.id()), StatsHandler.VORTEX_PACKET);
+            ClientPlayNetworking.send(new VortexPayload(tardis.getUuid(), current.id()));
         }
     }
 
@@ -179,11 +183,7 @@ public class SwitcherManager<T extends Nameable, U> implements Nameable {
 
         private static void sync(TardisAnimation current, ClientTardis tardis) {
             tardis.travel().setAnimationFor(current.getExpectedState(), current.id());
-
-            sync(tardis, buf -> {
-                buf.writeEnumConstant(current.getExpectedState());
-                buf.writeIdentifier(current.id());
-            }, TravelHandler.ANIMATION_PACKET);
+            ClientPlayNetworking.send(new SetAnimationPayload(tardis.getUuid(), current.getExpectedState(), current.id()));
         }
     }
 
@@ -213,8 +213,7 @@ public class SwitcherManager<T extends Nameable, U> implements Nameable {
 
         private static void sync(FlightSound current, ClientTardis tardis) {
             tardis.stats().setFlightEffects(current.id());
-
-            sync(tardis, buf -> buf.writeIdentifier(current.id()), StatsHandler.FLIGHT_SOUND_PACKET);
+            ClientPlayNetworking.send(new FlightSoundPayload(tardis.getUuid(), current.id()));
         }
     }
 
@@ -246,7 +245,7 @@ public class SwitcherManager<T extends Nameable, U> implements Nameable {
         private static void sync(LandingNotification current, ClientTardis tardis) {
             tardis.stats().setLandingNotification(current.id());
 
-            sync(tardis, buf -> buf.writeIdentifier(current.id()), StatsHandler.LANDING_PACKET);
+            ClientPlayNetworking.send(new LandingPayload(tardis.getUuid(), current.id()));;
         }
     }
 
@@ -280,12 +279,5 @@ public class SwitcherManager<T extends Nameable, U> implements Nameable {
         private static void sync(SwitcherManager<?, ClientTardis> current, ClientTardis object) {
             current.sync(object);
         }
-    }
-
-    public static void sync(Tardis tardis, Consumer<PacketByteBuf> bufConsumer, Identifier channel) {
-        PacketByteBuf bufs = PacketByteBufs.create();
-        bufs.writeUuid(tardis.getUuid());
-        bufConsumer.accept(bufs);
-        ClientPlayNetworking.send(channel, bufs);
     }
 }

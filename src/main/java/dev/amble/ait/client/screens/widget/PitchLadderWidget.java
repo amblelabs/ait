@@ -92,7 +92,7 @@ public class PitchLadderWidget extends ClickableWidget {
     }
 
     @Override
-    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
         int barX = this.getX() + 10;
         int top = this.getY();
         int bottom = this.getY() + this.getHeight() - 1;

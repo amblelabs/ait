@@ -14,6 +14,8 @@ import dev.amble.ait.module.planet.core.item.SpacesuitItem;
 import dev.amble.lib.api.Identifiable;
 import dev.amble.lib.util.ServerLifecycleHooks;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -45,7 +47,9 @@ public record Planet(Identifier dimension, float gravity, boolean hasOxygen, boo
     public static double getOxygenInTank(LivingEntity entity) {
         ItemStack chestplate = entity.getEquippedStack(EquipmentSlot.CHEST);
         if (chestplate.getItem() instanceof SpacesuitItem) {
-            return chestplate.getOrCreateNbt().getDouble(SpacesuitItem.OXYGEN_KEY);
+            return chestplate.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT)
+                    .copyNbt()
+                    .getDouble(SpacesuitItem.OXYGEN_KEY);
         }
         return 0.0D;
     }
@@ -59,14 +63,10 @@ public record Planet(Identifier dimension, float gravity, boolean hasOxygen, boo
     }
 
     public static Planet fromJson(JsonObject json) {
-        AtomicReference<Planet> created = new AtomicReference<>();
-
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(planet -> created.set(planet.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack planet: {}", err);
-        });
-
-        return created.get();
+        return CODEC.parse(JsonOps.INSTANCE, json)
+                .ifError(error -> AITMod.LOGGER.error("Error decoding datapack planet: {}", error.message()))
+                .result()
+                .orElse(null);
     }
 
     @Override

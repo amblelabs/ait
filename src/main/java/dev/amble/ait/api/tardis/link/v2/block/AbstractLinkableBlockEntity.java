@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -36,16 +37,16 @@ public abstract class AbstractLinkableBlockEntity extends BlockEntity implements
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         if (this.ref != null && this.ref.getId() != null)
             nbt.putUuid("tardis", this.ref.getId());
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         NbtElement id = nbt.get("tardis");
 
@@ -54,10 +55,16 @@ public abstract class AbstractLinkableBlockEntity extends BlockEntity implements
 
         this.ref = TardisRef.createAs(this, NbtHelper.toUuid(id));
 
-        if (this.world == null)
-            return;
+        if (this.world != null)
+            this.onLinked();
+    }
 
-        this.onLinked();
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        if (this.isLinked())
+            this.mark();
+
+        return createNbt(registries);
     }
 
     @Override
@@ -102,14 +109,6 @@ public abstract class AbstractLinkableBlockEntity extends BlockEntity implements
     @Override
     public Packet<ClientPlayPacketListener> toUpdatePacket() {
         return BlockEntityUpdateS2CPacket.create(this);
-    }
-
-    @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        if (this.isLinked())
-            this.mark();
-
-        return createNbt();
     }
 
     protected void sync() {

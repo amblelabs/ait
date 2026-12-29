@@ -10,9 +10,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientCoralDecayedVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/consoles/coral_decayed.png"));
-    public static final Identifier EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/consoles/coral_decayed_emission.png"));
 
     public ClientCoralDecayedVariant() {

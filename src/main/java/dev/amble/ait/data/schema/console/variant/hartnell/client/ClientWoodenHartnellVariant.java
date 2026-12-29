@@ -9,9 +9,9 @@ import dev.amble.ait.data.schema.console.variant.hartnell.WoodenHartnellVariant;
 import net.minecraft.util.Identifier;
 
 public class ClientWoodenHartnellVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/consoles/hartnell_wooden_console.png"));
-    public static final Identifier EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
             ("textures/blockentities/consoles/hartnell_console_emission.png"));
 
     public ClientWoodenHartnellVariant() {

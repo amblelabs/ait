@@ -27,8 +27,7 @@ public class WaypointBankBlockEntityRenderer<T extends WaypointBankBlockEntity> 
     private static final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     private static final String SEPARATOR = "------------";
 
-    private static final ModelIdentifier WAYPOINT = new ModelIdentifier(AITMod.MOD_ID,
-            Registries.ITEM.getId(AITItems.WAYPOINT_CARTRIDGE).getPath(), "inventory");
+    private static final ModelIdentifier WAYPOINT = ModelIdentifier.ofInventoryVariant(Registries.ITEM.getId(AITItems.WAYPOINT_CARTRIDGE));
 
     public WaypointBankBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
     }

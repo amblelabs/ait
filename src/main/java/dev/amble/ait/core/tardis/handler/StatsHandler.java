@@ -31,6 +31,10 @@ import dev.amble.ait.data.properties.dbl.DoubleProperty;
 import dev.amble.ait.data.properties.dbl.DoubleValue;
 import dev.amble.ait.data.properties.flt.FloatProperty;
 import dev.amble.ait.data.properties.flt.FloatValue;
+import dev.amble.ait.networking.payloads.FlightSoundPayload;
+import dev.amble.ait.networking.payloads.LandingPayload;
+import dev.amble.ait.networking.payloads.ShouldReceiveCallsPayload;
+import dev.amble.ait.networking.payloads.VortexPayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.amble.lib.register.unlockable.Unlockable;
 import dev.amble.lib.util.ServerLifecycleHooks;
@@ -43,12 +47,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
 public class StatsHandler extends KeyedTardisComponent {
-
-    public static final Identifier SHOULD_RECEIVE_CALLS = AITMod.id("should_receive_calls");
-    public static final Identifier FLIGHT_SOUND_PACKET = AITMod.id("flight_sound_packet");
-    public static final Identifier VORTEX_PACKET = AITMod.id("vortex_packet");
-    public static final Identifier LANDING_PACKET = AITMod.id("landing_packet");
-
     private static final Identifier NAME_PATH = AITMod.id("tardis_names.json");
     private static List<String> NAME_CACHE;
 
@@ -64,9 +62,9 @@ public class StatsHandler extends KeyedTardisComponent {
     private static final Property<HashSet<String>> UNLOCKS = new Property<>(Property.STR_SET, "unlocks",
             new HashSet<>());
 
-    private static final Property<Identifier> FLIGHT_FX = new Property<>(Property.IDENTIFIER, "flight_fx", new Identifier(""));
-    private static final Property<Identifier> VORTEX_FX = new Property<>(Property.IDENTIFIER, "vortex_fx", new Identifier(""));
-    private static final Property<Identifier> LANDING_FX = new Property<>(Property.IDENTIFIER, "landing_fx", new Identifier(""));
+    private static final Property<Identifier> FLIGHT_FX = new Property<>(Property.IDENTIFIER, "flight_fx", Identifier.of(""));
+    private static final Property<Identifier> VORTEX_FX = new Property<>(Property.IDENTIFIER, "vortex_fx", Identifier.of(""));
+    private static final Property<Identifier> LANDING_FX = new Property<>(Property.IDENTIFIER, "landing_fx", Identifier.of(""));
     private static final BoolProperty SECURITY = new BoolProperty("security", false);
     private static final BoolProperty HAIL_MARY = new BoolProperty("hail_mary", false);
     private static final BoolProperty RECEIVE_CALLS = new BoolProperty("receive_calls", true);
@@ -100,54 +98,30 @@ public class StatsHandler extends KeyedTardisComponent {
     private Lazy<VortexReference> vortexFxCache;
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(VORTEX_PACKET, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            Identifier id = buf.readIdentifier();
-
-            if (tardis == null || id == null)
-                return;
-
-            VortexReference vortex = VortexReferenceRegistry.getInstance().get(id);
-
-            if (vortex == null || !tardis.isUnlocked(vortex))
-                return;
-
-            server.execute(() -> tardis.stats().setVortexEffects(id));
-        })));
-
-        ServerPlayNetworking.registerGlobalReceiver(LANDING_PACKET, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            Identifier id = buf.readIdentifier();
-
-            if (tardis == null || id == null)
-                return;
-
-            LandingNotification landing = LandingNotificationRegistry.getInstance().get(id);
-
-            if (landing == null || !tardis.isUnlocked(landing))
-                return;
-
-            server.execute(() -> tardis.stats().setLandingNotification(id));
-        })));
-
-        ServerPlayNetworking.registerGlobalReceiver(FLIGHT_SOUND_PACKET, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            Identifier id = buf.readIdentifier();
-
-            if (tardis == null || id == null)
-                return;
-
-            FlightSound flight = FlightSoundRegistry.getInstance().get(id);
-
-            if (flight == null || !tardis.isUnlocked(flight))
-                return;
-
-            server.execute(() -> tardis.stats().setFlightEffects(id));
-        })));
-
-        ServerPlayNetworking.registerGlobalReceiver(SHOULD_RECEIVE_CALLS, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            boolean bool = buf.readBoolean();
-
+        ServerPlayNetworking.registerGlobalReceiver(VortexPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
             if (tardis == null) return;
+            VortexReference vortex = VortexReferenceRegistry.getInstance().get(payload.id());
+            if (vortex != null && tardis.isUnlocked(vortex))
+                tardis.stats().setVortexEffects(payload.id());
+        })));
 
-            server.execute(() -> tardis.stats().receiveCalls().set(bool));
+        ServerPlayNetworking.registerGlobalReceiver(LandingPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis == null) return;
+            LandingNotification landing = LandingNotificationRegistry.getInstance().get(payload.id());
+            if (landing != null && tardis.isUnlocked(landing))
+                tardis.stats().setLandingNotification(payload.id());
+        })));
+
+        ServerPlayNetworking.registerGlobalReceiver(FlightSoundPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis == null) return;
+            FlightSound flight = FlightSoundRegistry.getInstance().get(payload.id());
+            if (flight != null && tardis.isUnlocked(flight))
+                tardis.stats().setFlightEffects(payload.id());
+        })));
+
+        ServerPlayNetworking.registerGlobalReceiver(ShouldReceiveCallsPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis != null)
+                tardis.stats().receiveCalls().set(payload.value());
         })));
     }
 

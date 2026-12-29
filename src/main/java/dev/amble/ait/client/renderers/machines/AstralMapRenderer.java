@@ -18,7 +18,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 
 public class AstralMapRenderer<T extends AstralMapBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/blockentities/machines/astral_map.png");
 
     private final AstralMapModel model;
@@ -46,8 +46,7 @@ public class AstralMapRenderer<T extends AstralMapBlockEntity> implements BlockE
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(h));
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
-
+                light, overlay);
         matrices.pop();
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
@@ -55,8 +54,7 @@ public class AstralMapRenderer<T extends AstralMapBlockEntity> implements BlockE
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(h));
 
         this.model.void_cube.render(matrices,
-                vertexConsumers.getBuffer(RenderLayer.getEndGateway()),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                vertexConsumers.getBuffer(RenderLayer.getEndGateway()), light, overlay);
         matrices.pop();
     }
 }

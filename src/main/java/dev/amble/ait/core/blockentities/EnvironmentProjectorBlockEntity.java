@@ -10,6 +10,7 @@ import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.util.WorldUtil;
 import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.properties.Value;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
@@ -74,10 +75,10 @@ public class EnvironmentProjectorBlockEntity extends InteriorLinkableBlockEntity
 
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
-        this.current = RegistryKey.of(RegistryKeys.WORLD, new Identifier(nbt.getString("dimension")));
+        this.current = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(nbt.getString("dimension")));
 
         if (nbt.contains("yaw")) {
             this.currentYaw = nbt.getFloat("yaw");
@@ -95,8 +96,8 @@ public class EnvironmentProjectorBlockEntity extends InteriorLinkableBlockEntity
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         nbt.putString("dimension", this.current.getValue().toString());
         nbt.putFloat("yaw", this.currentYaw);

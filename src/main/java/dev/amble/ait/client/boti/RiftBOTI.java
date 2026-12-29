@@ -5,6 +5,7 @@ import static dev.amble.ait.client.renderers.entities.RiftEntityRenderer.CIRCLE_
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.renderers.VortexRender;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.render.OverlayTexture;
@@ -45,7 +46,7 @@ public class RiftBOTI extends BOTI {
         stack.push();
         stack.translate(0, -0.7f, 0.05);
         stack.scale(1.1f, 1.1f, 1.1f);
-        frame.render(stack, portalProvider.getBuffer(RenderLayer.getEntityTranslucentCull(CIRCLE_TEXTURE)), 0xf000f0, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+        frame.render(stack, portalProvider.getBuffer(RenderLayer.getEntityTranslucentCull(CIRCLE_TEXTURE)), 0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, 1));
         portalProvider.draw();
         stack.pop();
         copyDepth(BOTI_HANDLER.afbo, client.getFramebuffer());
@@ -57,7 +58,7 @@ public class RiftBOTI extends BOTI {
         GL11.glStencilFunc(GL11.GL_EQUAL, 1, 0xFF);
 
         stack.push();
-        stack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(5 * (client.getTickDelta() + client.player.age)));
+        stack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(5 * (client.getRenderTickCounter().getTickDelta(false) + client.player.age)));
         stack.translate(0, -1, 400);
 
         // --- DISABLE FOG ---

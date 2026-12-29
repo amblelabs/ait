@@ -3,6 +3,7 @@ package dev.amble.ait.datagen.datagen_providers;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import dev.amble.ait.AITMod;
@@ -13,6 +14,7 @@ import net.minecraft.block.Block;
 import net.minecraft.data.server.recipe.*;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 
 public class AITRecipeProvider extends FabricRecipeProvider {
@@ -20,45 +22,25 @@ public class AITRecipeProvider extends FabricRecipeProvider {
     public List<ShapedRecipeJsonBuilder> shapedRecipes = new ArrayList<>();
     public HashMap<SmithingTransformRecipeJsonBuilder, Identifier> smithingTransformRecipes = new HashMap<>();
     public HashMap<ShapelessRecipeJsonBuilder, Identifier> shapelessRecipesWithNameHashMap = new HashMap<>();
-    public HashMap<SingleItemRecipeJsonBuilder, Identifier> stonecutting = new HashMap<>();
+    public HashMap<StonecuttingRecipeJsonBuilder, Identifier> stonecutting = new HashMap<>();
     public List<BlastFurnaceRecipeEntry> blasting = new ArrayList<>();
     public List<FurnaceRecipeEntry> smelting = new ArrayList<>();
     public record FurnaceRecipeEntry(CookingRecipeJsonBuilder builder, Identifier id) {}
     public record BlastFurnaceRecipeEntry(CookingRecipeJsonBuilder builder, Identifier id) {}
 
-
-    public AITRecipeProvider(FabricDataOutput output) {
-        super(output);
+    public AITRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
+        super(output, registriesFuture);
     }
 
     @Override
-    public void generate(Consumer<RecipeJsonProvider> exporter) {
-        for (ShapelessRecipeJsonBuilder shapelessRecipeJsonBuilder : shapelessRecipes) {
-            shapelessRecipeJsonBuilder.offerTo(exporter);
-        }
-        for (ShapedRecipeJsonBuilder shapedRecipeJsonBuilder : shapedRecipes) {
-            shapedRecipeJsonBuilder.offerTo(exporter);
-        }
-        shapelessRecipesWithNameHashMap.forEach((shapelessRecipeJsonBuilder, identifier) -> {
-            shapelessRecipeJsonBuilder.offerTo(exporter, identifier);
-        });
-        smithingTransformRecipes.forEach((smithingTransformRecipeJsonBuilder, identifier) -> {
-            smithingTransformRecipeJsonBuilder.offerTo(exporter, identifier);
-        });
-
-        stonecutting.forEach((stonecuttingRecipeJsonBuilder, identifier) -> {
-            stonecuttingRecipeJsonBuilder.offerTo(exporter, identifier);
-        });
-
-        for (BlastFurnaceRecipeEntry entry : blasting) {
-            entry.builder().offerTo(exporter, entry.id());
-        }
-
-        for (FurnaceRecipeEntry entry : smelting) {
-            entry.builder().offerTo(exporter, entry.id());
-        }
-
-
+    public void generate(RecipeExporter exporter) {
+        shapelessRecipes.forEach(builder -> builder.offerTo(exporter));
+        shapedRecipes.forEach(builder -> builder.offerTo(exporter));
+        shapelessRecipesWithNameHashMap.forEach((builder, id) -> builder.offerTo(exporter, id));
+        smithingTransformRecipes.forEach((builder, id) -> builder.offerTo(exporter, id));
+        stonecutting.forEach((builder, id) -> builder.offerTo(exporter, id));
+        blasting.forEach(entry -> entry.builder().offerTo(exporter, entry.id()));
+        smelting.forEach(entry -> entry.builder().offerTo(exporter, entry.id()));
     }
 
     public void addShapelessRecipe(ShapelessRecipeJsonBuilder builder) {
@@ -84,9 +66,9 @@ public class AITRecipeProvider extends FabricRecipeProvider {
 
     public void addStonecutting(Block in, Block out, int count) {
         Identifier id = getStonecuttingIdentifier(in, out);
-
-        stonecutting.put(SingleItemRecipeJsonBuilder.createStonecutting(Ingredient.ofItems(in), RecipeCategory.BUILDING_BLOCKS, out, count).criterion("has_block", VanillaRecipeProvider.conditionsFromItem(in)), id);
+        stonecutting.put(StonecuttingRecipeJsonBuilder.createStonecutting(Ingredient.ofItems(in), RecipeCategory.BUILDING_BLOCKS, out, count).criterion("has_block", RecipeProvider.conditionsFromItem(in)), id);
     }
+
     public void addStonecutting(Block in, Block out) {
         addStonecutting(in, out, 1);
     }

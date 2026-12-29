@@ -32,7 +32,7 @@ import net.minecraft.util.shape.VoxelShape;
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class DatapackExterior extends ExteriorVariantSchema implements AnimatedDoor, TravelAnimationMap.Holder {
 
-    public static final Identifier DEFAULT_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier DEFAULT_TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/desktop/missing_preview.png");
 
     public static final Codec<DatapackExterior> CODEC = RecordCodecBuilder.create(instance -> instance
@@ -98,10 +98,9 @@ public class DatapackExterior extends ExteriorVariantSchema implements AnimatedD
     public static DatapackExterior fromJson(JsonObject json) {
         AtomicReference<DatapackExterior> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack exterior variant: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(variant -> created.set(variant.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack exterior variant: {}", err.message()));
 
         return created.get();
     }

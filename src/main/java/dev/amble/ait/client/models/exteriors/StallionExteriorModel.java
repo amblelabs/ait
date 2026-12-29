@@ -90,8 +90,8 @@ public class StallionExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        body.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        body.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -100,7 +100,7 @@ public class StallionExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         body.getChild("door").yaw = -(float) Math.toRadians(87f * leftRot(tardis.door()));
         body.getChild("door").getChild("door_two").yaw = (float) Math.toRadians(150f * leftRot(tardis.door()));
 
@@ -108,27 +108,27 @@ public class StallionExteriorModel extends SimpleExteriorModel {
             matrices.push();
             matrices.scale(0.95f, 0.95f, 0.95f);
             matrices.translate(10, 10f, -1);
-            body.getChild("door").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+            body.getChild("door").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
 
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(0.95f, 0.95f, 0.95f);
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, alpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, alpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(0.95f, 0.95f, 0.95f);
         matrices.translate(0, -1.5f, 0);
@@ -136,7 +136,7 @@ public class StallionExteriorModel extends SimpleExteriorModel {
         body.getChild("door").yaw = -(float) Math.toRadians(87 * leftRot(falling.tardis().get().door()));
         body.getChild("door").getChild("door_two").yaw = (float) Math.toRadians(150 * leftRot(falling.tardis().get().door()));
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 }

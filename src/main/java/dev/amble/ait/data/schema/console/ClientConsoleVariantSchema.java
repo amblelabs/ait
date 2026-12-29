@@ -102,7 +102,7 @@ public abstract class ClientConsoleVariantSchema implements Identifiable {
             Identifier id;
 
             try {
-                id = new Identifier(json.getAsJsonPrimitive().getAsString());
+                id = Identifier.of(json.getAsJsonPrimitive().getAsString());
             } catch (InvalidIdentifierException e) {
                 id = HartnellVariant.REFERENCE;
             }

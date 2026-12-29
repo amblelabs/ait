@@ -44,10 +44,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.RotationAxis;
 
 public class MonitorScreen extends ConsoleScreen {
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
             "textures/gui/tardis/monitor/monitor_gui.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     private ExteriorCategorySchema category;
@@ -332,7 +333,7 @@ public class MonitorScreen extends ConsoleScreen {
     }
 
     protected void drawTardisExterior(DrawContext context, int x, int y, float scale) {
-        float delta = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + MinecraftClient.getInstance().player.age;
         Tardis tardis = this.tardis();
 
         if (tardis == null)
@@ -400,13 +401,15 @@ public class MonitorScreen extends ConsoleScreen {
         Identifier emissive = variant.emission();
 
         float base = isExtUnlocked ? 1f : 0.1f;
+        int shade = (int) (base * 255);
+        int color = ColorHelper.Argb.getArgb(255, shade, shade, shade);
 
         model.render(stack, context.getVertexConsumers().getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, base, base, base, 1f);
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, color);
 
         if (hasPower && emissive != null && !(emissive.equals(DatapackConsole.EMPTY))) {
             model.render(stack, context.getVertexConsumers().getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(emissive)),
-                    LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, base, base, base, 1f);
+                    LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, color);
         }
         stack.pop();
 
@@ -427,8 +430,8 @@ public class MonitorScreen extends ConsoleScreen {
     }
 
     @Override
-    public void renderBackground(DrawContext context) {
-        super.renderBackground(context);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.renderBackground(context, mouseX, mouseY, delta);
     }
 
     protected void drawInformationText(DrawContext context) {

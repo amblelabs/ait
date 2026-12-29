@@ -2099,12 +2099,10 @@ public class CopperConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(150f));
-
-        copper.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        copper.render(matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
@@ -2115,7 +2113,7 @@ public class CopperConsoleModel extends SimpleConsoleModel {
 
     @Override
     public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         float delta = this.controlDelta();
         matrices.push();
         this.applyRootTransform(matrices);
@@ -2216,7 +2214,7 @@ public class CopperConsoleModel extends SimpleConsoleModel {
         antigravs.roll = antigravsAngle;
         antigravs1.roll = antigravsAngle;
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

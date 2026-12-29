@@ -51,7 +51,7 @@ public class DynamicPressableTextWidget extends ButtonWidget {
     }
 
     @Override
-    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
         Text text = this.isSelected() ? this.hoverText : this.cached;
         context.drawTextWithShadow(this.textRenderer, text, this.getX(), this.getY(),
                 0xFFFFFF | MathHelper.ceil(this.alpha * 255.0f) << 24);

@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
 import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.data.client.BlockStateModelGenerator;
@@ -31,9 +32,7 @@ import net.minecraft.util.Identifier;
 
 public class GunModule extends Module {
     private static final GunModule INSTANCE = new GunModule();
-
     public static final Identifier ID = AITMod.id("gun");
-
 
     @Override
     public void init() {
@@ -46,7 +45,7 @@ public class GunModule extends Module {
         HudRenderCallback.EVENT.register(new ScopeOverlay());
         EntityRendererRegistry.register(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, StaserBoltEntityRenderer::new);
 
-        ModelPredicateProviderRegistry.register(GunItems.CULT_STASER_RIFLE, new Identifier("ads"),
+        ModelPredicateProviderRegistry.register(GunItems.CULT_STASER_RIFLE, Identifier.of("ads"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (livingEntity == null) return 0.0f;
                     if (itemStack.getItem() == GunItems.CULT_STASER_RIFLE && livingEntity.getMainHandStack().getItem() == GunItems.CULT_STASER_RIFLE) {
@@ -57,7 +56,7 @@ public class GunModule extends Module {
                     }
                     return 0.0F;
                 });
-        ModelPredicateProviderRegistry.register(GunItems.CULT_STASER, new Identifier("ads"),
+        ModelPredicateProviderRegistry.register(GunItems.CULT_STASER, Identifier.of("ads"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (livingEntity == null) return 0.0f;
                     if (itemStack.getItem() == GunItems.CULT_STASER && livingEntity.getMainHandStack().getItem() == GunItems.CULT_STASER) {
@@ -119,7 +118,7 @@ public class GunModule extends Module {
             }
 
             @Override
-            public void advancements(Consumer<Advancement> consumer) {
+            public void advancements(Consumer<AdvancementEntry> consumer) {
 
             }
         });

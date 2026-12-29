@@ -4,17 +4,18 @@ import java.util.List;
 
 import dev.amble.ait.api.ArtronHolderItem;
 import dev.amble.ait.core.AITBlocks;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -30,18 +31,16 @@ public class ChargedZeitonCrystalItem extends Item implements ArtronHolderItem {
     @Override
     public ItemStack getDefaultStack() {
         ItemStack stack = new ItemStack(this);
-        NbtCompound nbt = stack.getOrCreateNbt();
 
-        nbt.putDouble(FUEL_KEY, getMaxFuel(stack));
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(FUEL_KEY, getMaxFuel(stack)));
 
         return stack;
     }
 
     @Override
-    public void onCraft(ItemStack stack, World world, PlayerEntity player) {
-        super.onCraft(stack, world, player);
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putDouble(FUEL_KEY, 0);
+    public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
+        super.onCraftByPlayer(stack, world, player);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(FUEL_KEY, 0));
     }
 
     @Override
@@ -50,7 +49,7 @@ public class ChargedZeitonCrystalItem extends Item implements ArtronHolderItem {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         int currentFuel = (int) Math.round(this.getCurrentFuel(stack));
         Formatting fuelColor = currentFuel > (MAX_FUEL / 4) ? Formatting.GREEN : Formatting.RED;
 
@@ -60,8 +59,7 @@ public class ChargedZeitonCrystalItem extends Item implements ArtronHolderItem {
                         .append(Text.literal(" / ").formatted(Formatting.GRAY))
                         .append(Text.literal(String.valueOf(MAX_FUEL)).formatted(Formatting.GRAY))
         );
-
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, type);
     }
 
     @Override

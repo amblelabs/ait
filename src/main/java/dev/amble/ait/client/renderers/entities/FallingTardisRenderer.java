@@ -4,6 +4,7 @@ import dev.amble.ait.api.tardis.TardisComponent;
 import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.models.exteriors.SiegeModeModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.core.blocks.ExteriorBlock;
 import dev.amble.ait.core.entities.FallingTardisEntity;
@@ -73,7 +74,7 @@ public class FallingTardisRenderer extends EntityRenderer<FallingTardisEntity> {
 
         model.renderEntity(entity, model.getPart(), matrices,
                 vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light,
-                OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+                OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1,1));
 
         if (siege) {
             matrices.pop();
@@ -83,7 +84,7 @@ public class FallingTardisRenderer extends EntityRenderer<FallingTardisEntity> {
         if (emission != null)
             model.renderEntity(entity, model.getPart(), matrices,
                     vertexConsumers.getBuffer(DependencyChecker.hasIris() ? AITRenderLayers.tardisEmissiveCullZOffset(emission) : AITRenderLayers.getText(emission)),
-                    0xf000f0, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+                    0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1,1));
 
         if (!exteriorVariant.equals(ClientExteriorVariantRegistry.CORAL_GROWTH)) {
             BiomeHandler handler = tardis.handler(TardisComponent.Id.BIOME);
@@ -92,7 +93,7 @@ public class FallingTardisRenderer extends EntityRenderer<FallingTardisEntity> {
             if (biomeTexture != null && !exteriorVariant.texture().equals(biomeTexture)) {
                 model.renderEntity(entity, model.getPart(), matrices,
                         vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(biomeTexture)), light,
-                        OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+                        OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1,1));
             }
         }
 

@@ -1,27 +1,33 @@
 package dev.amble.ait.client.boti;
 
-import java.util.SortedMap;
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
 
 import dev.amble.ait.client.renderers.AITRenderLayers;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Util;
 
-@Environment(value=EnvType.CLIENT)
+@Environment(EnvType.CLIENT)
 public class AITBufferBuilderStorage extends BufferBuilderStorage {
-    private final SortedMap<RenderLayer, BufferBuilder> botiBuilder = Util.make(new Object2ObjectLinkedOpenHashMap(), map -> {
-        AITBufferBuilderStorage.assignBufferBuilder(map, AITRenderLayers.getBoti());
-    });
-    private final VertexConsumerProvider.Immediate botiVertexConsumer = VertexConsumerProvider.immediate(this.botiBuilder, new BufferBuilder(256));
+    private final SequencedMap<RenderLayer, BufferAllocator> botiBuilder = Util.make(new LinkedHashMap<>(), map -> {
+                AITBufferBuilderStorage.assignBufferAllocator(map, AITRenderLayers.getBoti());
+            });
 
-    private static void assignBufferBuilder(Object2ObjectLinkedOpenHashMap<RenderLayer, BufferBuilder> builderStorage, RenderLayer layer) {
-        builderStorage.put(layer, new BufferBuilder(layer.getExpectedBufferSize()));
+    private final VertexConsumerProvider.Immediate botiVertexConsumer = VertexConsumerProvider.immediate(this.botiBuilder, new BufferAllocator(256));
+
+    public AITBufferBuilderStorage(int maxBlockBuildersPoolSize) {
+        super(maxBlockBuildersPoolSize);
+    }
+
+    private static void assignBufferAllocator(SequencedMap<RenderLayer, BufferAllocator> allocatorStorage, RenderLayer layer) {
+        allocatorStorage.put(layer, new BufferAllocator(layer.getExpectedBufferSize()));
     }
 
     public VertexConsumerProvider.Immediate getBotiVertexConsumer() {

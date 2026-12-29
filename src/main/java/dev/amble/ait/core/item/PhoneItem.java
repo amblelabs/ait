@@ -6,6 +6,8 @@ import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.tardis.comms.CommsMessages;
 import dev.amble.ait.core.tardis.comms.TardisComms;
 import dev.amble.ait.core.tardis.comms.TardisPhones;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.entity.Entity;
@@ -38,13 +40,14 @@ public class PhoneItem extends Item {
 
     public static ItemStack create(TardisPhones.Handset handset) {
         ItemStack stack = new ItemStack(AITItems.PHONE);
-        NbtCompound nbt = stack.getOrCreateNbt();
 
-        nbt.putUuid(SESSION, handset.session());
-        nbt.putUuid(TARDIS, handset.line());
-        nbt.putDouble(ANCHOR_X, handset.anchor().x);
-        nbt.putDouble(ANCHOR_Y, handset.anchor().y);
-        nbt.putDouble(ANCHOR_Z, handset.anchor().z);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> {
+            nbt.putUuid(SESSION, handset.session());
+            nbt.putUuid(TARDIS, handset.line());
+            nbt.putDouble(ANCHOR_X, handset.anchor().x);
+            nbt.putDouble(ANCHOR_Y, handset.anchor().y);
+            nbt.putDouble(ANCHOR_Z, handset.anchor().z);
+        });
 
         return stack;
     }
@@ -53,19 +56,19 @@ public class PhoneItem extends Item {
         if (!(stack.getItem() instanceof PhoneItem))
             return null;
 
-        NbtCompound nbt = stack.getNbt();
-        return nbt != null && nbt.containsUuid(SESSION) ? nbt.getUuid(SESSION) : null;
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+        return nbt.containsUuid(SESSION) ? nbt.getUuid(SESSION) : null;
     }
 
     @Nullable public static UUID tardis(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
-        return nbt != null && nbt.containsUuid(TARDIS) ? nbt.getUuid(TARDIS) : null;
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+        return nbt.containsUuid(TARDIS) ? nbt.getUuid(TARDIS) : null;
     }
 
     @Nullable public static Vec3d anchor(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
-        if (nbt == null || !nbt.contains(ANCHOR_X))
+        if (!nbt.contains(ANCHOR_X))
             return null;
 
         return new Vec3d(nbt.getDouble(ANCHOR_X), nbt.getDouble(ANCHOR_Y), nbt.getDouble(ANCHOR_Z));

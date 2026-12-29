@@ -52,7 +52,7 @@ public final class PhoneCableRenderer {
         if (player == null || context.consumers() == null || !CLIENT.options.getPerspective().isFirstPerson())
             return;
 
-        renderPlayer(player, context.tickDelta(), context.matrixStack(), context.consumers(), context.camera().getPos());
+        renderPlayer(player, context.tickCounter().getTickDelta(false), context.matrixStack(), context.consumers(), context.camera().getPos());
     }
 
     public static void renderPlayer(PlayerEntity player, float tickDelta, MatrixStack matrices, VertexConsumerProvider consumers,
@@ -155,9 +155,9 @@ public final class PhoneCableRenderer {
             float z = (float) (delta.z * t);
 
             buffer.vertex(matrix, x + (float) width.x, y + (float) width.y, z + (float) width.z)
-                    .color(shade, shade, shade, 1f).light(light).next();
+                    .color(shade, shade, shade, 1f).light(light);
             buffer.vertex(matrix, x - (float) width.x, y - (float) width.y, z - (float) width.z)
-                    .color(shade, shade, shade, 1f).light(light).next();
+                    .color(shade, shade, shade, 1f).light(light);
         }
     }
 }

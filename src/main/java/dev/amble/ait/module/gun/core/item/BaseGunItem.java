@@ -6,29 +6,27 @@ import java.util.function.Predicate;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.AITSounds;
 import dev.amble.ait.core.AITStatusEffects;
+import dev.amble.ait.networking.payloads.gun.ShootGunPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.registry.Registries;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.CrossbowUser;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.RangedWeaponItem;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -41,8 +39,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class BaseGunItem extends RangedWeaponItem {
-    public static final Identifier SHOOT = AITMod.id("shoot_gun");
-    public static final Predicate<ItemStack> GUN_PROJECTILES = itemStack -> itemStack.isOf(GunItems.STASER_BOLT_MAGAZINE);
+    public static final Predicate<ItemStack> GUN_PROJECTILES = stack -> stack.isOf(GunItems.STASER_BOLT_MAGAZINE);
     public static final double MAX_AMMO = 64;
     public static final String AMMO_KEY = "ammo";
 
@@ -51,86 +48,75 @@ public class BaseGunItem extends RangedWeaponItem {
     }
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(SHOOT, (server, player, handler, buf, responseSender) -> {
-        boolean shoot = buf.readBoolean();
-        boolean isAds = buf.readBoolean();
 
-        if (!shoot)
-            return;
+        ServerPlayNetworking.registerGlobalReceiver(ShootGunPayload.ID, (payload, context) -> {
+            if (!payload.shoot())
+                return;
 
-        server.execute(() -> {
-            if (player.getMainHandStack().getItem() instanceof BaseGunItem gun && !player.getItemCooldownManager().isCoolingDown(gun)) {
-                if (gun.getCurrentAmmo(player.getMainHandStack()) <= 0) {
-                    player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF, SoundCategory.PLAYERS, 1.0f, 1.0f);
-                    return;
-                }
-                BaseGunItem.shoot(player.getWorld(), player, Hand.MAIN_HAND, player.getMainHandStack(), GunItems.STASER_BOLT_MAGAZINE.getDefaultStack(),
-                        1.0f, false, 4.0f, player.hasStatusEffect(AITStatusEffects.ZEITON_HIGH) ? 20f : gun.getAimDeviation(isAds), 0.0f);
-                NbtCompound compound = player.getMainHandStack().getOrCreateNbt();
-                double current = compound.getDouble(AMMO_KEY);
-                double removableAmmo = (isAds ? 2 : 1);
-                player.getItemCooldownManager().set(gun, gun.getCooldown());
-                if (current - removableAmmo <= 0) {
-                    compound.putDouble(AMMO_KEY, 0);
-                } else {
-                    compound.putDouble(AMMO_KEY, current - removableAmmo <= 0 ? 0 : current - removableAmmo);
-                }
+            PlayerEntity player = context.player();
+            ItemStack stack = player.getMainHandStack();
+
+            if (!(stack.getItem() instanceof BaseGunItem gun) || player.getItemCooldownManager().isCoolingDown(gun))
+                return;
+
+            double current = gun.getCurrentAmmo(stack);
+
+            if (current <= 0) {
+                player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF, SoundCategory.PLAYERS, 1.0f, 1.0f);
+                return;
             }
-        });
+
+            float divergence = player.hasStatusEffect(AITStatusEffects.ZEITON_HIGH) ? 20f : gun.getAimDeviation(payload.ads());
+            BaseGunItem.fireBolt(player.getWorld(), player, stack, 4.0f, divergence);
+
+            gun.setCurrentAmmo(Math.max(0, current - (payload.ads() ? 2 : 1)), stack);
+            player.getItemCooldownManager().set(gun, gun.getCooldown());
         });
     }
 
     @Override
     public ItemStack getDefaultStack() {
         ItemStack stack = new ItemStack(this);
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putDouble(AMMO_KEY, 0);
+        this.setCurrentAmmo(0, stack);
         return stack;
     }
 
     @Environment(EnvType.CLIENT)
     public static void shootGun(boolean shoot, boolean isAds) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBoolean(shoot);
-        buf.writeBoolean(isAds);
-        ClientPlayNetworking.send(BaseGunItem.SHOOT, buf);
+        ClientPlayNetworking.send(new ShootGunPayload(shoot, isAds));
     }
 
     @Environment(EnvType.CLIENT)
     public void tryShoot(World world, Entity entity, boolean selected) {
-        if (world.isClient() && entity instanceof PlayerEntity player) {
-            if (selected) {
-                BaseGunItem.shootGun(MinecraftClient.getInstance().options.attackKey.isPressed(), MinecraftClient.getInstance().options.useKey.isPressed());
-                MinecraftClient.getInstance().options.attackKey.setPressed(false);
-            }
+        if (world.isClient() && entity instanceof PlayerEntity && selected) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            BaseGunItem.shootGun(client.options.attackKey.isPressed(), client.options.useKey.isPressed());
+            client.options.attackKey.setPressed(false);
         }
     }
 
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (world.isClient()) {
-            if (entity instanceof PlayerEntity player) {
-                if (!player.getItemCooldownManager().isCoolingDown(this))
-                    this.tryShoot(world, entity, selected);
-            }
-        }
+
+        if (world.isClient() && entity instanceof PlayerEntity player && !player.getItemCooldownManager().isCoolingDown(this))
+            this.tryShoot(world, entity, selected);
     }
 
     @Override
     public boolean onClicked(ItemStack stack, ItemStack otherStack, Slot slot, ClickType clickType, PlayerEntity player, StackReference cursorStackReference) {
-        if (otherStack.getItem() instanceof StaserBoltMagazine magazine) {
+        if (otherStack.getItem() instanceof StaserBoltMagazine magazine && clickType == ClickType.RIGHT) {
+            double ammo = this.getCurrentAmmo(stack);
             double magazineAmmo = magazine.getCurrentFuel(otherStack);
-            if (stack.getItem() instanceof BaseGunItem gun) {
-                double ammo = gun.getCurrentAmmo(stack);
-                if (clickType == ClickType.RIGHT && gun.getCurrentAmmo(stack) < gun.getMaxAmmo()) {
-                    double residual = (ammo + magazineAmmo) - gun.getMaxAmmo();
-                    gun.setCurrentAmmo(ammo + magazineAmmo, stack);
-                    magazine.setCurrentFuel(residual, otherStack);
-                    return true;
-                }
+
+            if (ammo < this.getMaxAmmo()) {
+                this.setCurrentAmmo(ammo + magazineAmmo, stack);
+                magazine.setCurrentFuel(Math.max(0, ammo + magazineAmmo - this.getMaxAmmo()), otherStack);
+                return true;
             }
         }
+
         return super.onClicked(stack, otherStack, slot, clickType, player, cursorStackReference);
     }
 
@@ -140,14 +126,15 @@ public class BaseGunItem extends RangedWeaponItem {
     }
 
     public double getCurrentAmmo(ItemStack stack) {
-        if (stack.getItem() == this)
-            return stack.getOrCreateNbt().getDouble(AMMO_KEY);
-        return 0.0d;
+        if (stack.getItem() != this)
+            return 0;
+
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt().getDouble(AMMO_KEY);
     }
 
-    public void setCurrentAmmo(double var, ItemStack stack) {
+    public void setCurrentAmmo(double value, ItemStack stack) {
         if (stack.getItem() == this)
-            stack.getOrCreateNbt().putDouble(AMMO_KEY, Math.min(var, this.getMaxAmmo()));
+            NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(AMMO_KEY, Math.min(value, this.getMaxAmmo())));
     }
 
     public double getMaxAmmo() {
@@ -167,57 +154,38 @@ public class BaseGunItem extends RangedWeaponItem {
         return 24;
     }
 
-    private static void shoot(World world, LivingEntity shooter, Hand hand, ItemStack gun, ItemStack projectile, float soundPitch, boolean creative, float speed, float divergence, float simulated) {
-        PersistentProjectileEntity projectileEntity;
-        if (world.isClient) {
-            return;
-        }
-        projectileEntity = BaseGunItem.createBolt(world, shooter, gun, projectile);
-        if (creative || simulated != 0.0f) {
-            projectileEntity.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
-        }
-        if (shooter instanceof CrossbowUser crossbowUser) {
-            crossbowUser.shoot(crossbowUser.getTarget(), gun, projectileEntity, simulated);
-        } else {
-            Vec3d vec3d = shooter.getOppositeRotationVector(1.0f);
-            Quaternionf quaternionf = new Quaternionf().setAngleAxis(simulated * ((float)Math.PI / 180), vec3d.x, vec3d.y, vec3d.z);
-            Vec3d vec3d2 = shooter.getRotationVec(1.0f);
-            Vector3f vector3f = vec3d2.toVector3f().rotate(quaternionf);
-            projectileEntity.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), speed, divergence);
-        }
-        gun.damage(3, shooter, e -> e.sendToolBreakStatus(hand));
-        projectileEntity.setPos(shooter.getX(), shooter.getY() + 1.2f, shooter.getZ());
-        world.spawnEntity(projectileEntity);
-        world.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), AITSounds.STASER, SoundCategory.PLAYERS, 0.25f, soundPitch);
+    @Override
+    protected void shoot(LivingEntity shooter, ProjectileEntity projectile, int index, float speed, float divergence, float yaw, @Nullable LivingEntity target) {
     }
 
-    private static PersistentProjectileEntity createBolt(World world, LivingEntity entity, ItemStack gun, ItemStack bolt) {
-        StaserBoltMagazine boltItem = (StaserBoltMagazine)(bolt.getItem() instanceof StaserBoltMagazine ? bolt.getItem() : GunItems.STASER_BOLT_MAGAZINE);
-        PersistentProjectileEntity persistentProjectileEntity = boltItem.createStaserbolt(world, bolt, entity);
-        if (entity instanceof PlayerEntity) {
-            persistentProjectileEntity.setCritical(true);
-        }
-        persistentProjectileEntity.setSound(AITSounds.STASER);
-        persistentProjectileEntity.setShotFromCrossbow(true);
-        int i = EnchantmentHelper.getLevel(Enchantments.PIERCING, gun);
-        if (i > 0) {
-            persistentProjectileEntity.setPierceLevel((byte)i);
-        }
-        return persistentProjectileEntity;
+    private static void fireBolt(World world, LivingEntity shooter, ItemStack gun, float speed, float divergence) {
+        StaserBoltMagazine magazine = (StaserBoltMagazine) GunItems.STASER_BOLT_MAGAZINE;
+        PersistentProjectileEntity bolt = magazine.createStaserbolt(world, magazine.getDefaultStack(), shooter);
+
+        if (shooter instanceof PlayerEntity)
+            bolt.setCritical(true);
+
+        bolt.setSound(AITSounds.STASER);
+
+        Vec3d direction = shooter.getRotationVec(1.0f);
+        bolt.setVelocity(direction.x, direction.y, direction.z, speed, divergence);
+        bolt.setPosition(shooter.getX(), shooter.getY() + 1.2, shooter.getZ());
+
+        gun.damage(3, shooter, LivingEntity.getSlotForHand(Hand.MAIN_HAND));
+        world.spawnEntity(bolt);
+        world.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), AITSounds.STASER, SoundCategory.PLAYERS, 0.25f, 1.0f);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
         double currentAmmo = this.getCurrentAmmo(stack);
-        Formatting ammoColor = currentAmmo > (this.getMaxAmmo() / 4) ? Formatting.GREEN : Formatting.RED;
+        Formatting ammoColor = currentAmmo > this.getMaxAmmo() / 4 ? Formatting.GREEN : Formatting.RED;
 
-        tooltip.add(
-                Text.translatable("message.ait.ammo", currentAmmo)
-                        .formatted(ammoColor)
-                        .append(Text.literal(" / ").formatted(Formatting.GRAY))
-                        .append(Text.literal(String.valueOf(this.getMaxAmmo())).formatted(Formatting.GRAY))
-        );
+        tooltip.add(Text.translatable("message.ait.ammo", currentAmmo)
+                .formatted(ammoColor)
+                .append(Text.literal(" / ").formatted(Formatting.GRAY))
+                .append(Text.literal(String.valueOf(this.getMaxAmmo())).formatted(Formatting.GRAY)));
     }
 }

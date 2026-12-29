@@ -88,7 +88,7 @@ public abstract class SimpleConsoleModel extends SinglePartEntityModel implement
 
         if (hasPower && AITModClient.CONFIG.animateConsole) {
             profiler.visit("ait_console_animated");
-            this.updateAnimation(console.ANIM_STATE, this.getAnimationForState(state), client.getTickDelta() + console.getAge());
+            this.updateAnimation(console.ANIM_STATE, this.getAnimationForState(state), client.getRenderTickCounter().getTickDelta(false) + console.getAge());
         } else {
             profiler.visit("ait_console_not_animated");
         }
@@ -174,16 +174,16 @@ public abstract class SimpleConsoleModel extends SinglePartEntityModel implement
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, ConsoleBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {;
-        renderWithAnimations(linkableBlockEntity, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+    public void renderWithAnimations(ClientTardis tardis, ConsoleBlockEntity linkableBlockEntity, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
+        renderWithAnimations(linkableBlockEntity, tardis, root, matrices, vertices, light, overlay, color);
     }
 
     // Overloaded method for compatibility with older code
     public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         // No transform here on purpose. Every subclass reaches this through super from inside its own
         // push and applyRootTransform, so applying it again would land it twice.
-        root.render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        root.render(matrices, vertices, light, overlay, color);
     }
 
     /**
@@ -196,7 +196,7 @@ public abstract class SimpleConsoleModel extends SinglePartEntityModel implement
      * <p>The default is what every model but Copper wants, so most of them need no override at all.
      * A subclass that adds to it should call {@code super} first.
      *
-     * <p>Applied by {@link #renderGeometryOnly} and by each subclass's own
+     * <p>Applied by {@link #renGeometryOnly} and by each subclass's own
      * {@code renderWithAnimations}, never by this class's {@code renderWithAnimations}: that one is
      * only ever reached through {@code super} from a subclass that has already applied it.
      */
@@ -211,8 +211,7 @@ public abstract class SimpleConsoleModel extends SinglePartEntityModel implement
      * {@code resetTransform} and keyframe pass that {@link #animateBlockEntity} performs on
      * {@link #getPart()}.
      */
-    protected void renderExtras(MatrixStack matrices, VertexConsumer vertices, int light, int overlay,
-            float red, float green, float blue, float alpha) {
+    protected void renderExtras(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
     }
 
     /**
@@ -238,17 +237,16 @@ public abstract class SimpleConsoleModel extends SinglePartEntityModel implement
      * row alone would want roughly 0.35f, since repeated lerp compounds as 1-(1-d)^n rather than n*d.
      */
     protected float controlDelta() {
-        return !AITModClient.CONFIG.animateControls ? 1.0f : 0.1f * client.getTickDelta();
+        return !AITModClient.CONFIG.animateControls ? 1.0f : 0.1f * client.getRenderTickCounter().getTickDelta(false);
     }
 
     @Override
     public void renderGeometryOnly(ClientTardis tardis, ConsoleBlockEntity console, ModelPart root,
-            MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green,
-            float blue, float alpha, float tickDelta) {
+            MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
         this.applyRootTransform(matrices);
-        root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        this.renderExtras(matrices, vertices, light, overlay, red, green, blue, alpha);
+        root.render(matrices, vertices, light, overlay, color);
+        this.renderExtras(matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

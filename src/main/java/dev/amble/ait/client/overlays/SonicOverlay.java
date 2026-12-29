@@ -11,6 +11,9 @@ import net.minecraft.block.AirBlock;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -24,7 +27,7 @@ public class SonicOverlay implements HudRenderCallback {
     public static final Identifier OVERLAY = AITMod.id("textures/gui/overlay/sonic_can_interact.png");
 
     @Override
-    public void onHudRender(DrawContext drawContext, float v) {
+    public void onHudRender(DrawContext drawContext, RenderTickCounter v) {
         MinecraftClient mc = MinecraftClient.getInstance();
 
         if (mc.player == null || mc.world == null || mc.crosshairTarget == null)
@@ -46,7 +49,7 @@ public class SonicOverlay implements HudRenderCallback {
                 ItemStack sonic = player.getMainHandStack();
                 if (sonic == null)
                     return false;
-                NbtCompound nbt = sonic.getOrCreateNbt();
+                NbtCompound nbt = sonic.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
                 if (!nbt.contains(SonicItem.FUEL_KEY))
                     return false;
                 if (crosshairTarget.getType() == HitResult.Type.BLOCK) {
@@ -60,7 +63,7 @@ public class SonicOverlay implements HudRenderCallback {
                 ItemStack sonic = player.getOffHandStack();
                 if (sonic == null)
                     return false;
-                NbtCompound nbt = sonic.getOrCreateNbt();
+                NbtCompound nbt = sonic.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
                 if (!nbt.contains(SonicItem.FUEL_KEY))
                     return false;
                 if (crosshairTarget.getType() == HitResult.Type.BLOCK) {

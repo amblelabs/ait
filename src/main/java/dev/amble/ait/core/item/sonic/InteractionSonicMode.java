@@ -93,7 +93,8 @@ public class InteractionSonicMode extends SonicMode {
         }
 
         if (block instanceof ButtonBlock button) {
-            button.onUse(state, world, pos, player, player.getActiveHand(), blockHit);
+            //TODO: unprotect onUse, but to be honest does anyone actually  use this?
+            //button.onUse(state, world, pos, player, player.getActiveHand(), blockHit);
             return;
         }
     }

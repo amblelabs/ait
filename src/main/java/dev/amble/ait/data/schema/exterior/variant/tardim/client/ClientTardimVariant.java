@@ -14,9 +14,9 @@ import net.minecraft.util.Identifier;
 public abstract class ClientTardimVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/tardim";
-    protected static final Identifier CATEGORY_IDENTIFIER = new Identifier(AITMod.MOD_ID,
+    protected static final Identifier CATEGORY_IDENTIFIER = Identifier.of(AITMod.MOD_ID,
             CATEGORY_PATH + "/tardim.png");
-    protected static final Identifier BIOME_IDENTIFIER = new Identifier(AITMod.MOD_ID,CATEGORY_PATH + "/biome" + "/tardim.png");
+    protected static final Identifier BIOME_IDENTIFIER = Identifier.of(AITMod.MOD_ID,CATEGORY_PATH + "/biome" + "/tardim.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/tardim_";
 
     protected static final BiomeOverrides OVERRIDES = BiomeOverrides.builder()

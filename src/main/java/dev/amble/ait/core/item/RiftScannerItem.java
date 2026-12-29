@@ -6,6 +6,8 @@ import dev.amble.ait.core.AITSounds;
 import dev.amble.ait.core.world.RiftChunkManager;
 import dev.amble.ait.core.world.TardisServerWorld;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -54,17 +56,17 @@ public class RiftScannerItem extends Item {
         ChunkPos target = getTarget(stack);
         if (target == null || target.equals(ChunkPos.ORIGIN)) return;
 
-        boolean hasDinged = stack.getOrCreateNbt().getBoolean(NBT_DINGED);
+        boolean hasDingalinged = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt().getBoolean(NBT_DINGED);
 
         if (entity.getChunkPos().equals(target)) {
-            if (!hasDinged) {
+            if (!hasDingalinged) {
                 // Bling sound is kinda quiet so it should be set to about a volume of 3
                 world.playSound(null, entity.getBlockPos(), AITSounds.TARDIS_BLING, SoundCategory.PLAYERS, 3f, 1f);
-                stack.getOrCreateNbt().putBoolean(NBT_DINGED, true);
+                NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putBoolean(NBT_DINGED, true));
             }
         } else {
-            if (hasDinged) {
-                stack.getOrCreateNbt().putBoolean(NBT_DINGED, false);
+            if (hasDingalinged) {
+                NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putBoolean(NBT_DINGED, false));
             }
         }
     }
@@ -105,14 +107,15 @@ public class RiftScannerItem extends Item {
     }
 
     private static void setTarget(ItemStack stack, ChunkPos pos) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putInt(NBT_X, pos.x);
-        nbt.putInt(NBT_Z, pos.z);
-        nbt.putBoolean(NBT_DINGED, false);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> {
+            nbt.putInt(NBT_X, pos.x);
+            nbt.putInt(NBT_Z, pos.z);
+            nbt.putBoolean(NBT_DINGED, false);
+        });
     }
 
     public static ChunkPos getTarget(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (!(nbt.contains(NBT_X) && nbt.contains(NBT_Z)))
             return ChunkPos.ORIGIN;
         return new ChunkPos(nbt.getInt(NBT_X), nbt.getInt(NBT_Z));

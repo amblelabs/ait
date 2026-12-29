@@ -4,8 +4,11 @@ import java.util.function.Supplier;
 
 import dev.amble.ait.module.planet.core.PlanetBlocks;
 
+import net.minecraft.block.Block;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TagKey;
 
 public enum PlanetToolMaterial implements ToolMaterial {
     MARTIAN_STONE(1, 131, 4.0f, 1.0f, 5,
@@ -47,11 +50,6 @@ public enum PlanetToolMaterial implements ToolMaterial {
     }
 
     @Override
-    public int getMiningLevel() {
-        return this.miningLevel;
-    }
-
-    @Override
     public int getEnchantability() {
         return this.enchantability;
     }
@@ -59,5 +57,10 @@ public enum PlanetToolMaterial implements ToolMaterial {
     @Override
     public Ingredient getRepairIngredient() {
         return this.repairIngredient.get();
+    }
+
+    @Override
+    public TagKey<Block> getInverseTag() {
+        return BlockTags.INCORRECT_FOR_IRON_TOOL;
     }
 }

@@ -29,9 +29,9 @@ public class RespiratorFeatureRenderer<T extends LivingEntity, M extends EntityM
         extends
             FeatureRenderer<T, M> {
 
-    private static final Identifier RESPIRATOR = new Identifier(AITMod.MOD_ID,
+    private static final Identifier RESPIRATOR = Identifier.of(AITMod.MOD_ID,
             "textures/entity/wearables/respirator.png");
-    private static final Identifier FACELESS_RESPIRATOR = new Identifier(AITMod.MOD_ID,
+    private static final Identifier FACELESS_RESPIRATOR = Identifier.of(AITMod.MOD_ID,
             "textures/entity/wearables/faceless_respirator.png");
     private final RespiratorModel model;
 
@@ -57,7 +57,7 @@ public class RespiratorFeatureRenderer<T extends LivingEntity, M extends EntityM
 
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySmoothCutout(
                     stack.getItem() == AITItems.RESPIRATOR ? RESPIRATOR : FACELESS_RESPIRATOR));
-            this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+            this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
 
             matrixStack.pop();
         }

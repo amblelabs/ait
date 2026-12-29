@@ -350,8 +350,7 @@ public class CoralGrowthModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
     }
 
     @Override
@@ -360,7 +359,6 @@ public class CoralGrowthModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void setAngles(Entity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw,
-            float headPitch) {
+    public void setAngles(Entity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
     }
 }

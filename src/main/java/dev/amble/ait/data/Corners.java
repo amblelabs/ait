@@ -17,7 +17,7 @@ public class Corners {
     private final BlockPos second;
 
     public Corners(BlockPos first, BlockPos second) {
-        this.box = new Box(first, second);
+        this.box = new Box(first.toCenterPos(), second.toCenterPos());
 
         this.first = first;
         this.second = second;
@@ -47,14 +47,26 @@ public class Corners {
     public NbtCompound toNbt() {
         NbtCompound nbt = new NbtCompound();
 
-        nbt.put("first", NbtHelper.fromBlockPos(first));
-        nbt.put("second", NbtHelper.fromBlockPos(second));
+        nbt.put("first", writePos(first));
+        nbt.put("second", writePos(second));
 
         return nbt;
     }
 
     public static Corners fromNbt(NbtCompound nbt) {
-        return new Corners(NbtHelper.toBlockPos(nbt.getCompound("first")), NbtHelper.toBlockPos(nbt.getCompound("second")));
+        return new Corners(readPos(nbt.getCompound("first")), readPos(nbt.getCompound("second")));
+    }
+
+    private static NbtCompound writePos(BlockPos pos) {
+        NbtCompound nbt = new NbtCompound();
+        nbt.putInt("X", pos.getX());
+        nbt.putInt("Y", pos.getY());
+        nbt.putInt("Z", pos.getZ());
+        return nbt;
+    }
+
+    private static BlockPos readPos(NbtCompound nbt) {
+        return new BlockPos(nbt.getInt("X"), nbt.getInt("Y"), nbt.getInt("Z"));
     }
 
     private static class Serializer implements JsonDeserializer<Corners> {

@@ -19,6 +19,7 @@ import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandler;
 import dev.amble.ait.core.tardis.manager.ServerTardisManager;
+import dev.amble.ait.core.tardis.manager.old.DeprecatedServerTardisManager;
 import dev.amble.ait.core.tardis.util.TardisUtil;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.properties.Property;
@@ -28,6 +29,7 @@ import dev.amble.ait.data.properties.bool.BoolValue;
 import dev.amble.ait.data.properties.integer.IntProperty;
 import dev.amble.ait.data.properties.integer.IntValue;
 import dev.amble.ait.data.schema.desktop.TardisDesktopSchema;
+import dev.amble.ait.networking.payloads.ChangeDesktopPayload;
 import dev.amble.ait.registry.impl.CategoryRegistry;
 import dev.amble.ait.registry.impl.DesktopRegistry;
 import dev.amble.ait.registry.impl.exterior.ExteriorVariantRegistry;
@@ -39,6 +41,8 @@ import dev.drtheo.scheduler.api.common.TaskStage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -56,7 +60,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class InteriorChangingHandler extends KeyedTardisComponent implements TardisTickable {
     public static final Identifier CHANGE_DESKTOP = AITMod.id("change_desktop");
-    private static final Property<Identifier> QUEUED_INTERIOR_PROPERTY = new Property<>(Property.IDENTIFIER, "queued_interior", new Identifier(""));
+    private static final Property<Identifier> QUEUED_INTERIOR_PROPERTY = new Property<>(Property.IDENTIFIER, "queued_interior", Identifier.of(""));
     private static final BoolProperty QUEUED = new BoolProperty("queued");
     private static final BoolProperty REGENERATING = new BoolProperty("regenerating");
     private static final int MIN_FUEL_COST = 5000;
@@ -122,22 +126,19 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
 
         TardisEvents.LOSE_POWER.register(tardis -> tardis.interiorChangingHandler().queued.set(false));
 
-        ServerPlayNetworking.registerGlobalReceiver(InteriorChangingHandler.CHANGE_DESKTOP,
-                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    TardisDesktopSchema desktop = DesktopRegistry.getInstance().get(buf.readIdentifier());
+        ServerPlayNetworking.registerGlobalReceiver(ChangeDesktopPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            TardisDesktopSchema desktop = DesktopRegistry.getInstance().get(payload.variant());
 
-                    server.execute(() -> {
-                        if (tardis == null || desktop == null || !tardis.isUnlocked(desktop))
-                            return;
+            if (tardis == null || desktop == null || !tardis.isUnlocked(desktop))
+                return;
 
-                        if (tardis.travel().getState() != TravelHandler.State.LANDED)
-                            return;
+            if (tardis.travel().getState() != TravelHandler.State.LANDED)
+                return;
 
-                        TardisCriterions.REDECORATE.trigger(player);
-                        tardis.interiorChangingHandler().queueInteriorChange(desktop);
-                        tardis.alarm().enable();
-                    });
-                })));
+            TardisCriterions.REDECORATE.trigger(player);
+            tardis.interiorChangingHandler().queueInteriorChange(desktop);
+            tardis.alarm().enable();
+        })));
     }
 
     public BoolValue queued() {
@@ -399,7 +400,7 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
                     this.queueInteriorChange(DesktopRegistry.getInstance().get(AITMod.id("cave")));
 
                     if (stack.isOf(AITItems.TARDIS_MATRIX)) {
-                        NbtCompound nbt = stack.getOrCreateNbt();
+                        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
                         if (nbt.contains("name")) {
                             this.tardis.stats().setName(nbt.getString("name"));
                         }

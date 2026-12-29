@@ -18,19 +18,16 @@ import net.minecraft.world.World;
 @Mixin(HopperBlockEntity.class)
 public abstract class HopperBlockEntityMixin {
 
-    @Inject(method = "insert(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/inventory/Inventory;)Z",
-            at = @At("HEAD"), cancellable = true)
-    private static void ait$insertIntoConsumableBlock(
-            World world, BlockPos pos, BlockState state, Inventory inventory, CallbackInfoReturnable<Boolean> cir
-    ) {
-        Direction direction = state.get(HopperBlock.FACING);
+    @Inject(method = "insert(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/entity/HopperBlockEntity;)Z", at = @At("HEAD"), cancellable = true)
+    private static void ait$insertIntoConsumableBlock(World world, BlockPos pos, HopperBlockEntity hopper, CallbackInfoReturnable<Boolean> cir) {
+        Direction direction = hopper.getCachedState().get(HopperBlock.FACING);
         BlockPos targetPos = pos.offset(direction);
         BlockState targetState = world.getBlockState(targetPos);
 
         if (!(targetState.getBlock() instanceof ConsumableBlock block)) return;
 
-        for (int slot = 0; slot < inventory.size(); slot++) {
-            ItemStack stack = inventory.getStack(slot);
+        for (int slot = 0; slot < hopper.size(); slot++) {
+            ItemStack stack = hopper.getStack(slot);
             if (stack.isEmpty()) continue;
 
             if (!block.canAcceptItem(world, targetPos, stack, direction.getOpposite())) continue;
@@ -40,10 +37,10 @@ public abstract class HopperBlockEntityMixin {
 
             if (leftover.isEmpty()) {
                 stack.decrement(1);
+                hopper.markDirty();
                 cir.setReturnValue(true);
                 return;
             }
         }
     }
-
 }

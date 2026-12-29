@@ -2,10 +2,7 @@ package dev.amble.ait;
 
 import static dev.amble.ait.module.planet.core.space.planet.Crater.CRATER_ID;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 import dev.amble.ait.api.AITModInitializer;
 import dev.amble.ait.config.AITServerConfig;
@@ -45,9 +42,12 @@ import dev.amble.ait.core.world.LandingPadManager;
 import dev.amble.ait.core.world.RiftChunkManager;
 import dev.amble.ait.data.landing.LandingPadRegion;
 import dev.amble.ait.data.schema.MachineRecipeSchema;
+import dev.amble.ait.module.Module;
 import dev.amble.ait.module.ModuleRegistry;
 import dev.amble.ait.module.planet.core.space.planet.Crater;
 import dev.amble.ait.module.planet.core.world.CraterField;
+import dev.amble.ait.networking.AITPayloads;
+import dev.amble.ait.networking.payloads.*;
 import dev.amble.ait.registry.impl.*;
 import dev.amble.ait.registry.impl.console.ConsoleRegistry;
 import dev.amble.ait.registry.impl.console.variant.ConsoleVariantRegistry;
@@ -65,12 +65,13 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.loot.LootTable;
+import net.minecraft.particle.SimpleParticleType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,13 +83,10 @@ import net.minecraft.loot.LootPool;
 import net.minecraft.loot.LootTables;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.LootFunctionType;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -109,21 +107,14 @@ public class AITMod implements ModInitializer {
     public static final Random RANDOM = new Random();
 
     public static AITServerConfig CONFIG;
-    public static final GameRules.Key<GameRules.BooleanRule> STASER_GRIEFING = GameRuleRegistry.register("staserGriefing",
-            GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
-
-    public static final GameRules.Key<GameRules.BooleanRule> TARDIS_GRIEFING = GameRuleRegistry.register("tardisGriefing",
-            GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
-
-    public static final GameRules.Key<GameRules.BooleanRule> TARDIS_FIRE_GRIEFING = GameRuleRegistry.register("tardisFireGriefing",
-            GameRules.Category.MISC, GameRuleFactory.createBooleanRule(false));
+    public static final GameRules.Key<GameRules.BooleanRule> STASER_GRIEFING = GameRuleRegistry.register("staserGriefing", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.BooleanRule> TARDIS_GRIEFING = GameRuleRegistry.register("tardisGriefing", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.BooleanRule> TARDIS_FIRE_GRIEFING = GameRuleRegistry.register("tardisFireGriefing", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(false));
 
 
-    public static final RegistryKey<PlacedFeature> CUSTOM_GEODE_PLACED_KEY = RegistryKey.of(RegistryKeys.PLACED_FEATURE,
-            new Identifier(MOD_ID, "zeiton_geode"));
+    public static final RegistryKey<PlacedFeature> CUSTOM_GEODE_PLACED_KEY = RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of(MOD_ID, "zeiton_geode"));
 
-    // This DefaultParticleType gets called when you want to use your particle in code.
-    public static final DefaultParticleType CORAL_PARTICLE = FabricParticleTypes.simple();
+    public static final SimpleParticleType CORAL_PARTICLE = FabricParticleTypes.simple();
 
     // This is the Crater feature that generates in the world. It's made with AI so it sucks lol
     public static final Crater CRATER = new Crater(ProbabilityConfig.CODEC);
@@ -136,6 +127,8 @@ public class AITMod implements ModInitializer {
     public void onInitialize() {
         AITServerConfig.INSTANCE.load();
         CONFIG = AITServerConfig.INSTANCE.instance();
+
+        AITPayloads.register();
 
         ServerLifecycleHooks.init();
         AsyncLocatorUtil.init();
@@ -171,7 +164,6 @@ public class AITMod implements ModInitializer {
         );
         ControlSoundRegistry.init();
         BlockbenchParser.init();
-
         registerParticles();
 
         // For all the addon devs
@@ -193,12 +185,13 @@ public class AITMod implements ModInitializer {
         RegistryContainer.register(AITBlocks.class, MOD_ID);
         RegistryContainer.register(AITBlockEntityTypes.class, MOD_ID);
         RegistryContainer.register(AITEntityTypes.class, MOD_ID);
-        RegistryContainer.register(AITPaintings.class, MOD_ID);
+        //RegistryContainer.register(AITPaintings.class, MOD_ID);
         ModuleRegistry.instance().onCommonInit();
+        ModuleRegistry.instance().iterator().forEachRemaining(Module::registerItemGroup);
 
         BlueprintRegistry.BLUEPRINT_TYPE = Registry.register(Registries.LOOT_FUNCTION_TYPE,
                 AITMod.id("set_blueprint"),
-                new LootFunctionType(new SetBlueprintLootFunction.Serializer()));
+                new LootFunctionType<>(SetBlueprintLootFunction.CODEC));
 
         WorldUtil.init();
         TardisUtil.init();
@@ -256,129 +249,80 @@ public class AITMod implements ModInitializer {
             SetDoorParticleCommand.register(dispatcher, registryAccess);
         }));
 
-        ServerPlayNetworking.registerGlobalReceiver(TardisUtil.REGION_LANDING_CODE,
-                (server, player, handler, buf, responseSender) -> {
-                    BlockPos pos = buf.readBlockPos();
-                    String landingCode = buf.readString();
+        ServerPlayNetworking.registerGlobalReceiver(LandingCodePayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            BlockPos pos = payload.pos();
+            if (!isInReach(player, pos)) return;
 
-                    server.execute(() -> {
-                        if (player.getEyePos().squaredDistanceTo(pos.toCenterPos()) > ServerPlayNetworkHandler.MAX_BREAK_SQUARED_DISTANCE)
-                            return;
+            LandingPadRegion region = LandingPadManager.getInstance(player.getServerWorld()).getRegionAt(pos);
+            if (region == null) return;
 
-                        LandingPadRegion region = LandingPadManager.getInstance((ServerWorld) player.getWorld()).getRegionAt(pos);
-
-                        if (region == null)
-                            return;
-
-                        region.setLandingCode(landingCode);
-                        LandingPadManager.Network.syncTracked(LandingPadManager.Network.Action.ADD, player.getServerWorld(),
-                                new ChunkPos(pos));
-                    });
-                });
-
-        ServerPlayNetworking.registerGlobalReceiver(MachineItem.MACHINE_DISASSEMBLE,
-                (server, player, handler, buf, responseSender) -> {
-                    ItemStack machine = buf.readItemStack();
-
-                    Optional<MachineRecipeSchema> schema = MachineRecipeRegistry.getInstance().findMatching(machine);
-
-                    if (schema.isEmpty())
-                        return;
-
-                    // this should ALWAYS be executed on the main thread
-                    server.execute(() -> {
-                        MachineItem.disassemble(player, machine, schema.get());
-
-                        StackUtil.playBreak(player);
-                    });
-                });
-
-        ServerPlayNetworking.registerGlobalReceiver(AbstractTardisPart.DISASSEMBLE,
-                (server, player, handler, buf, responseSender) -> {
-                    ItemStack machine = buf.readItemStack();
-
-                    Optional<MachineRecipeSchema> schema = MachineRecipeRegistry.getInstance().findMatching(machine);
-
-                    if (schema.isEmpty())
-                        return;
-
-                    // this should ALWAYS be executed on the main thread
-                    server.execute(() -> {
-                        AbstractTardisPart.disassemble(player, machine, schema.get());
-
-                        StackUtil.playBreak(player);
-                    });
-                });
-
-        ServerPlayNetworking.registerGlobalReceiver(TOGGLE_PROJECTOR, (server, player, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            boolean enabled = buf.readBoolean();
-
-            server.execute(() -> {
-                World world = player.getWorld();
-
-                if (player.getEyePos().squaredDistanceTo(pos.toCenterPos()) > ServerPlayNetworkHandler.MAX_BREAK_SQUARED_DISTANCE)
-                    return;
-
-                BlockState state = world.getBlockState(pos);
-
-                if (!(world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector))
-                    return;
-
-                Tardis tardis = projector.tardis().get();
-                world.setBlockState(pos, state.with(EnvironmentProjectorBlock.ENABLED, enabled), Block.NOTIFY_ALL);
-                EnvironmentProjectorBlock.toggle(tardis, null, world, pos, world.getBlockState(pos), enabled);
-            });
+            region.setLandingCode(payload.code());
+            LandingPadManager.Network.syncTracked(LandingPadManager.Network.Action.ADD,
+                    player.getServerWorld(), new ChunkPos(pos));
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(PROJECTOR_SELECTION, (server, player, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            Identifier id = buf.readIdentifier();
-            server.execute(() -> {
-                ServerWorld world = player.getServerWorld();
-                if (player.getEyePos().squaredDistanceTo(pos.toCenterPos()) <= ServerPlayNetworkHandler.MAX_BREAK_SQUARED_DISTANCE
-                        && world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector) {
-                    RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, id);
+        ServerPlayNetworking.registerGlobalReceiver(DisassembleMachinePayload.ID, (payload, context) ->
+                MachineRecipeRegistry.getInstance().findMatching(payload.stack()).ifPresent(schema -> {
+                    MachineItem.disassemble(context.player(), payload.stack(), schema);
+                    StackUtil.playBreak(context.player());
+                }));
 
-                    if (!WorldUtil.getProjectorWorlds().contains(server.getWorld(key)))
-                        return;
+        ServerPlayNetworking.registerGlobalReceiver(DisassemblePartPayload.ID, (payload, context) ->
+                MachineRecipeRegistry.getInstance().findMatching(payload.stack()).ifPresent(schema -> {
+                    AbstractTardisPart.disassemble(context.player(), payload.stack(), schema);
+                    StackUtil.playBreak(context.player());
+                }));
 
-                    projector.setCurrentFromClient(key, player);
-                }
-            });
+        ServerPlayNetworking.registerGlobalReceiver(ToggleProjectorPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            ServerWorld world = player.getServerWorld();
+            BlockPos pos = payload.pos();
+
+            if (!isInReach(player, pos) || !(world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector))
+                return;
+
+            Tardis tardis = projector.tardis().get();
+            world.setBlockState(pos, world.getBlockState(pos).with(EnvironmentProjectorBlock.ENABLED, payload.enabled()), Block.NOTIFY_ALL);
+            EnvironmentProjectorBlock.toggle(tardis, null, world, pos, world.getBlockState(pos), payload.enabled());
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(PROJECTOR_ANGLES, (server, player, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            float yaw = buf.readFloat();
-            float pitch = buf.readFloat();
-            server.execute(() -> {
-                ServerWorld world = player.getServerWorld();
-                if (player.getEyePos().squaredDistanceTo(pos.toCenterPos()) <= ServerPlayNetworkHandler.MAX_BREAK_SQUARED_DISTANCE
-                        && world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector) {
-                    projector.setAnglesFromClient(yaw, pitch, player);
-                }
-            });
+        ServerPlayNetworking.registerGlobalReceiver(ProjectorSelectionPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            BlockPos pos = payload.pos();
+
+            if (!isInReach(player, pos) || !(player.getServerWorld().getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector))
+                return;
+
+            RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, payload.world());
+
+            if (WorldUtil.getProjectorWorlds().contains(player.getServer().getWorld(key)))
+                projector.setCurrentFromClient(key, player);
         });
 
-        LootTableEvents.MODIFY.register((resourceManager, lootManager, id, tableBuilder, source) -> {
-            if (source.isBuiltin()
-                    && (id.equals(LootTables.NETHER_BRIDGE_CHEST) || id.equals(LootTables.DESERT_PYRAMID_CHEST)
-                    || id.equals(LootTables.VILLAGE_ARMORER_CHEST) || id.equals(LootTables.RUINED_PORTAL_CHEST))
-                    || id.equals(LootTables.END_CITY_TREASURE_CHEST) || id.equals(LootTables.SHIPWRECK_MAP_CHEST)
-                    || id.equals(LootTables.ABANDONED_MINESHAFT_CHEST) || id.equals(LootTables.VILLAGE_CARTOGRAPHER_CHEST)
-                    || id.equals(LootTables.VILLAGE_TOOLSMITH_CHEST) || id.equals(LootTables.SHIPWRECK_TREASURE_CHEST)
-                    || id.equals(LootTables.ANCIENT_CITY_CHEST) || id.equals(LootTables.ANCIENT_CITY_ICE_BOX_CHEST)
-                    || id.equals(LootTables.BURIED_TREASURE_CHEST) || id.equals(LootTables.DESERT_PYRAMID_ARCHAEOLOGY)
-                    || id.equals(LootTables.DESERT_WELL_ARCHAEOLOGY) || id.equals(LootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY)
-                    || id.equals(LootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY) || id.equals(LootTables.TRAIL_RUINS_RARE_ARCHAEOLOGY)
-                    || id.equals(LootTables.FISHING_TREASURE_GAMEPLAY) || id.equals(LootTables.DESERT_PYRAMID_CHEST)
-                    || id.equals(LootTables.SIMPLE_DUNGEON_CHEST) || id.equals(LootTables.STRONGHOLD_LIBRARY_CHEST)) {
+        ServerPlayNetworking.registerGlobalReceiver(ProjectorAnglesPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            BlockPos pos = payload.pos();
 
+            if (isInReach(player, pos) && player.getServerWorld().getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity projector)
+                projector.setAnglesFromClient(payload.yaw(), payload.pitch(), player);
+        });
 
-                LootPool.Builder poolBuilder = LootPool.builder().with(ItemEntry.builder(AITItems.BLUEPRINT).apply(SetBlueprintLootFunction.random()).weight(10));
+        Set<RegistryKey<LootTable>> blueprintTables = Set.of(
+                LootTables.NETHER_BRIDGE_CHEST, LootTables.DESERT_PYRAMID_CHEST, LootTables.VILLAGE_ARMORER_CHEST,
+                LootTables.RUINED_PORTAL_CHEST, LootTables.END_CITY_TREASURE_CHEST, LootTables.SHIPWRECK_MAP_CHEST,
+                LootTables.ABANDONED_MINESHAFT_CHEST, LootTables.VILLAGE_CARTOGRAPHER_CHEST,
+                LootTables.VILLAGE_TOOLSMITH_CHEST, LootTables.SHIPWRECK_TREASURE_CHEST, LootTables.ANCIENT_CITY_CHEST,
+                LootTables.ANCIENT_CITY_ICE_BOX_CHEST, LootTables.BURIED_TREASURE_CHEST,
+                LootTables.DESERT_PYRAMID_ARCHAEOLOGY, LootTables.DESERT_WELL_ARCHAEOLOGY,
+                LootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY, LootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY,
+                LootTables.TRAIL_RUINS_RARE_ARCHAEOLOGY, LootTables.FISHING_TREASURE_GAMEPLAY,
+                LootTables.SIMPLE_DUNGEON_CHEST, LootTables.STRONGHOLD_LIBRARY_CHEST);
 
-                tableBuilder.pool(poolBuilder);
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registry) -> {
+            if (source.isBuiltin() && blueprintTables.contains(key)) {
+                tableBuilder.pool(LootPool.builder().with(ItemEntry.builder(AITItems.BLUEPRINT)
+                        .apply(SetBlueprintLootFunction.random()).weight(10)));
             }
         });
 
@@ -415,75 +359,41 @@ public class AITMod implements ModInitializer {
     }
 
     public void entityAttributeRegister() {
-        FabricDefaultAttributeRegistry.register(AITEntityTypes.RIFT_ENTITY,
-                RiftEntity.createMobAttributes());
-
-        FabricDefaultAttributeRegistry.register(AITEntityTypes.FLIGHT_TARDIS_TYPE,
-                FlightTardisEntity.createDummyAttributes());
+        FabricDefaultAttributeRegistry.register(AITEntityTypes.RIFT_ENTITY, RiftEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(AITEntityTypes.FLIGHT_TARDIS_TYPE, FlightTardisEntity.createDummyAttributes());
     }
 
-    public static final Identifier OPEN_SCREEN = AITMod.id("open_screen");
-    public static final Identifier OPEN_SCREEN_TARDIS = AITMod.id("open_screen_tardis");
-    public static final Identifier OPEN_SCREEN_CONSOLE = AITMod.id("open_screen_console");
-    public static final Identifier OPEN_SCREEN_PROJECTOR = AITMod.id("open_screen_projector");
-    public static final Identifier TOGGLE_PROJECTOR = AITMod.id("toggle_projector");
-    public static final Identifier PROJECTOR_SELECTION = new Identifier(MOD_ID, "projector_selection");
-    public static final Identifier PROJECTOR_ANGLES = new Identifier(MOD_ID, "projector_angles");
-    public static final Identifier PROFILE_CLIENT = AITMod.id("profile_client");
+    private static boolean isInReach(ServerPlayerEntity player, BlockPos pos) {
+        return player.getEyePos().squaredDistanceTo(pos.toCenterPos()) <= 36.0;
+    }
 
     public static void openScreen(ServerPlayerEntity player, int id, UUID tardis) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeInt(id);
-        buf.writeUuid(tardis);
-        ServerPlayNetworking.send(player, OPEN_SCREEN_TARDIS, buf);
+        ServerPlayNetworking.send(player, new OpenTardisScreenPayload(id, tardis));
     }
 
     public static void openScreen(ServerPlayerEntity player, int id, UUID tardis, BlockPos console) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeInt(id);
-        buf.writeUuid(tardis);
-        buf.writeBlockPos(console);
-
-        ServerPlayNetworking.send(player, OPEN_SCREEN_CONSOLE, buf);
+        ServerPlayNetworking.send(player, new OpenConsoleScreenPayload(id, tardis, console));
     }
 
     public static void openScreen(ServerPlayerEntity player, int id, BlockPos console) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeInt(id);
-        buf.writeBlockPos(console);
-
-        List<ServerWorld> worlds = WorldUtil.getProjectorWorlds();
-        buf.writeVarInt(worlds.size());
-        for (ServerWorld world : worlds)
-            buf.writeIdentifier(world.getRegistryKey().getValue());
-
-        ServerPlayNetworking.send(player, OPEN_SCREEN_PROJECTOR, buf);
+        List<Identifier> worlds = WorldUtil.getProjectorWorlds().stream()
+                .map(world -> world.getRegistryKey().getValue()).toList();
+        ServerPlayNetworking.send(player, new OpenProjectorScreenPayload(id, console, worlds));
     }
 
-
     public static void sendProjectorToggle(BlockPos pos, boolean enabled) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBlockPos(pos);
-        buf.writeBoolean(enabled);
-        ClientPlayNetworking.send(TOGGLE_PROJECTOR, buf);
+        ClientPlayNetworking.send(new ToggleProjectorPayload(pos, enabled));
     }
 
     public static void sendProjectorSelection(BlockPos pos, Identifier worldId) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBlockPos(pos);
-        buf.writeIdentifier(worldId);
-        ClientPlayNetworking.send(PROJECTOR_SELECTION, buf);
+        ClientPlayNetworking.send(new ProjectorSelectionPayload(pos, worldId));
     }
 
     public static void sendProjectorAngles(BlockPos pos, float yaw, float pitch) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBlockPos(pos);
-        buf.writeFloat(yaw);
-        buf.writeFloat(pitch);
-        ClientPlayNetworking.send(PROJECTOR_ANGLES, buf);
+        ClientPlayNetworking.send(new ProjectorAnglesPayload(pos, yaw, pitch));
     }
 
     public static Identifier id(String path) {
-        return new Identifier(MOD_ID, path);
+        return Identifier.of(MOD_ID, path);
     }
 }

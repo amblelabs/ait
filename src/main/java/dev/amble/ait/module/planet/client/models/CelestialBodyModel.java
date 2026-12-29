@@ -27,9 +27,8 @@ public class CelestialBodyModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
-        body.getChild("planet").render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        body.getChild("planet").render(matrices, vertices, light, overlay, color);
     }
 
     @Override
@@ -38,7 +37,6 @@ public class CelestialBodyModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void setAngles(Entity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw,
-                          float headPitch) {
+    public void setAngles(Entity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
     }
 }
