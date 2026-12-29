@@ -85,10 +85,6 @@ public class SiegeTardisItem extends LinkableItem {
         if (tardis == null)
             return ActionResult.CONSUME;
 
-        AITMod.LOGGER.info("siege use: held={}, target={}",
-                tardis.siege().isSiegeBeingHeld(),
-                context.getBlockPos().offset(context.getSide()));
-
         if (tardis.siege().isSiegeBeingHeld())
             placeTardis(tardis, fromItemContext(context));
         else
