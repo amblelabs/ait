@@ -16,7 +16,7 @@ public class LambDynLightsCompat implements DynamicLightsInitializer {
     }
 
     @Override
-    @SuppressWarnings("removal")
+    @SuppressWarnings({"removal", "UnstableApiUsage"})
     public void onInitializeDynamicLights(ItemLightSourceManager itemLightSourceManager) {
 
     }

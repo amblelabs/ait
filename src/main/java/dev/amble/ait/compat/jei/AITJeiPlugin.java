@@ -7,10 +7,17 @@ import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.item.blueprint.BlueprintRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.*;
-import org.jetbrains.annotations.NotNull;
-
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @JeiPlugin
 public class AITJeiPlugin implements IModPlugin {
@@ -22,7 +29,7 @@ public class AITJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
-       // registration.registerSubtypeInterpreter(AITItems.BLUEPRINT); TODO: Re-add JEI Compat
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, AITItems.BLUEPRINT, BlueprintSubtypeInterpreter.INSTANCE);
     }
 
     @Override
@@ -40,4 +47,24 @@ public class AITJeiPlugin implements IModPlugin {
         registration.addRecipes(FabricatorRecipeCategory.TYPE, BlueprintRegistry.getInstance().toList());
     }
 
+    public static class BlueprintSubtypeInterpreter implements ISubtypeInterpreter<ItemStack> {
+        public static final BlueprintSubtypeInterpreter INSTANCE = new BlueprintSubtypeInterpreter();
+
+        @Override
+        public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
+            NbtComponent customData = ingredient.get(DataComponentTypes.CUSTOM_DATA);
+            if (customData == null) return null;
+
+            NbtCompound nbt = customData.copyNbt();
+            if (!nbt.contains("Blueprint")) return null;
+
+            return nbt.getString("Blueprint");
+        }
+
+        @Override
+        public @NotNull String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
+            Object data = getSubtypeData(ingredient, context);
+            return data != null ? data.toString() : "";
+        }
+    }
 }
