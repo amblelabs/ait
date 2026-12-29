@@ -6,12 +6,11 @@ import java.util.function.Supplier;
 
 import dev.amble.ait.AITMod;
 import dev.amble.verification.BetaVerification;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * @author Loqor

@@ -3,7 +3,6 @@ package dev.amble.ait.client.renderers.machines;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.machines.UntemperedSchismGateModel;
 import dev.amble.ait.client.models.machines.UntemperedSchismModel;
-import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
 import dev.amble.ait.core.blockentities.UntemperedSchismBlockEntity;
 import dev.amble.ait.core.blocks.UntemperedSchismBlock;
 

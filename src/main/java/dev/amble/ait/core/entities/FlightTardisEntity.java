@@ -238,7 +238,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
 
         Tardis tardis = this.tardis().get();
 
-        if (!this.noClip && this.getWorld() instanceof ServerWorld serverWorld)
+        if (!this.noClip && this.getWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(AITMod.TARDIS_GRIEFING))
             this.breakConnectedGlass(serverWorld);
 
         this.tickBounce(player);
