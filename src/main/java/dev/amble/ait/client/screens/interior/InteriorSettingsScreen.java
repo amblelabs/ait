@@ -568,14 +568,9 @@ public class InteriorSettingsScreen extends ConsoleScreen {
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
 
-        float fogStart = RenderSystem.getShaderFogStart();
-        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         RenderSystem.disableCull();
-
         ref.toRender().render(vortexStack);
-
         RenderSystem.enableCull();
-        RenderSystem.setShaderFogStart(fogStart);
 
         modelView.popMatrix();
         RenderSystem.applyModelViewMatrix();

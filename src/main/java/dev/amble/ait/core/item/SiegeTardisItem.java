@@ -3,6 +3,7 @@ package dev.amble.ait.core.item;
 import java.util.List;
 import java.util.UUID;
 
+import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisEvents;
 import dev.amble.ait.api.tardis.link.LinkableItem;
 import dev.amble.ait.core.AITItems;
@@ -76,10 +77,6 @@ public class SiegeTardisItem extends LinkableItem {
         if (context.getHand() != Hand.MAIN_HAND || context.getPlayer() == null)
             return ActionResult.PASS;
 
-        context.getPlayer().getInventory().setStack(context.getPlayer().getInventory().selectedSlot, Items.AIR.getDefaultStack());
-
-        context.getStack().decrement(1);
-
         if (context.getWorld().isClient())
             return ActionResult.SUCCESS;
 
@@ -88,13 +85,17 @@ public class SiegeTardisItem extends LinkableItem {
         if (tardis == null)
             return ActionResult.CONSUME;
 
-        if (!tardis.siege().isSiegeBeingHeld()) {
-            tardis.setSiegeBeingHeld(null);
-            return ActionResult.SUCCESS;
-        }
+        AITMod.LOGGER.info("siege use: held={}, target={}",
+                tardis.siege().isSiegeBeingHeld(),
+                context.getBlockPos().offset(context.getSide()));
 
-        placeTardis(tardis, fromItemContext(context));
-        return super.useOnBlock(context);
+        if (tardis.siege().isSiegeBeingHeld())
+            placeTardis(tardis, fromItemContext(context));
+        else
+            tardis.setSiegeBeingHeld(null);
+
+        context.getStack().decrement(1);
+        return ActionResult.SUCCESS;
     }
 
     @Override
