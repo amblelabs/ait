@@ -87,7 +87,7 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
         matrices.push();
         matrices.translate(0.0f, f, 0.0f);
         matrices.multiply(this.dispatcher.getRotation());
-        matrices.scale(-0.0075f, -0.0075f, 0.0075f);
+        matrices.scale(0.0075f, -0.0075f, 0.0075f);
 
         Matrix4f matrix4f = matrices.peek().getPositionMatrix();
         HitResult hitresult = MinecraftClient.getInstance().crosshairTarget;
