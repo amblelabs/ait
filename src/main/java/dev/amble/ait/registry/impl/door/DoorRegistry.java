@@ -84,10 +84,6 @@ public class DoorRegistry extends SimpleDatapackRegistry<DoorSchema> {
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-    }
-
-    @Override
     protected void defaults() {
         TARDIM = register(new TardimDoorVariant());
         CLASSIC = register(new ClassicDoorVariant());

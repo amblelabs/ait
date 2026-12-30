@@ -100,10 +100,6 @@ public class ConsoleVariantRegistry extends UnlockableRegistry<ConsoleVariantSch
         AITMod.LOGGER.info("Read {} console variants from server", values.size());
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-    }
-
     public static ConsoleVariantRegistry getInstance() {
         if (INSTANCE == null) {
             AITMod.LOGGER.debug("ConsoleVariantRegistry was not initialized, Creating a new instance");

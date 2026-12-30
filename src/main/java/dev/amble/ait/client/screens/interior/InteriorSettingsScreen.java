@@ -25,6 +25,7 @@ import dev.amble.ait.client.screens.widget.IconButtonWidget;
 import dev.amble.ait.client.screens.widget.SwitcherManager;
 import dev.amble.ait.client.sounds.ClientSoundManager;
 import dev.amble.ait.client.tardis.ClientTardis;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.client.util.LockedDisplay;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;

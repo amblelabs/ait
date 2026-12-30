@@ -86,15 +86,16 @@ public class ClientConsoleVariantRegistry extends DatapackRegistry<ClientConsole
     public void syncToClient(ServerPlayerEntity player) {
     }
 
+    @Override
+    public void readFromServer(List<ClientConsoleVariantSchema> values) {
+
+    }
+
     public static void syncDatapacks(List<ConsoleVariantSchema> values) {
         for (ConsoleVariantSchema schema : values) {
             if (schema instanceof DatapackConsole variant && variant.wasDatapack())
                 getInstance().register(convertDatapack(variant));
         }
-    }
-
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
     }
 
     public static ClientConsoleVariantSchema convertDatapack(DatapackConsole variant) {

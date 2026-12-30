@@ -1,6 +1,5 @@
 package dev.amble.ait.registry.impl.console;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.data.datapack.DatapackConsole;
 import dev.amble.ait.data.schema.console.ConsoleTypeSchema;
 import dev.amble.ait.data.schema.console.type.*;
@@ -10,10 +9,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.ArrayList;
@@ -42,20 +39,26 @@ public class ConsoleRegistry extends DatapackRegistry<ConsoleTypeSchema> {
         ServerPlayNetworking.send(player, new SyncPayload(types));
     }
 
-    private void readFromServer(List<DatapackConsole.SimpleType> types) {
+    @Override
+    public void readFromServer(List<ConsoleTypeSchema> types) {
         this.REGISTRY.values().removeIf(schema -> schema instanceof DatapackConsole.SimpleType);
         types.forEach(this::register);
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        // Unused: syncing uses the payload
+    @Environment(EnvType.CLIENT)
+    public void onClientInit() {
+        ClientPlayNetworking.registerGlobalReceiver(SyncPayload.ID, (payload, context) -> this.readFromServer(new ArrayList<>(payload.types())));
     }
 
     @Override
-    @Environment(EnvType.CLIENT)
-    public void onClientInit() {
-        ClientPlayNetworking.registerGlobalReceiver(SyncPayload.ID, (payload, context) -> this.readFromServer(payload.types()));
+    public void onServerInit() {
+        super.onServerInit();
+    }
+
+    @Override
+    public void register() {
+        super.register();
     }
 
     public static ConsoleTypeSchema CORAL;

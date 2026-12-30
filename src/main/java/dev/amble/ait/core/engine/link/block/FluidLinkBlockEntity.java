@@ -164,5 +164,4 @@ public abstract class FluidLinkBlockEntity extends InteriorLinkableBlockEntity i
 
         FluidNetwork.rebuildFrom((ServerWorld) world, pos);
     }
-
 }

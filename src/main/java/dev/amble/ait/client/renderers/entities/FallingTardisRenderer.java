@@ -5,6 +5,7 @@ import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.models.exteriors.SiegeModeModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.core.blocks.ExteriorBlock;
 import dev.amble.ait.core.entities.FallingTardisEntity;

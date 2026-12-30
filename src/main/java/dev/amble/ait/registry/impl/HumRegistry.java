@@ -14,6 +14,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.sound.SoundEvents;
 
+import java.util.List;
+
 public class HumRegistry extends UnlockableRegistry<Hum> {
     private static final HumRegistry instance = new HumRegistry();
 
@@ -49,7 +51,7 @@ public class HumRegistry extends UnlockableRegistry<Hum> {
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
+    public void readFromServer(List<Hum> values) {
         ClientSoundManager.getHum().onSynced();
     }
 }

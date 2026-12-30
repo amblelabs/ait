@@ -30,13 +30,17 @@ public class TardisMatrixItem extends Item {
         return stack;
     }
 
-    public int[] getColor(ItemStack stack) {
+    public int getColor(ItemStack stack) {
         NbtCompound nbt = getData(stack);
 
         if (!nbt.contains("r") && !nbt.contains("g") && !nbt.contains("b"))
-            return new int[]{255, 255, 255};
+            return 0xFFFFFFFF;
 
-        return new int[]{nbt.getInt("r"), nbt.getInt("g"), nbt.getInt("b")};
+        int r = nbt.getInt("r") & 0xFF;
+        int g = nbt.getInt("g") & 0xFF;
+        int b = nbt.getInt("b") & 0xFF;
+
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     public static int colorToInt(int r, int g, int b) {
@@ -47,11 +51,11 @@ public class TardisMatrixItem extends Item {
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         super.appendTooltip(stack, context, tooltip, type);
 
-        int[] color = getColor(stack);
+        int color = getColor(stack);
 
         tooltip.add(Text.translatable("tooltip.ait.tardis_matrix.name", getData(stack).getString("name"))
                 .formatted(Formatting.BLUE));
-        tooltip.add(Text.literal("#" + colorToInt(color[0], color[1], color[2]))
+        tooltip.add(Text.literal(String.format("#%06X", color))
                 .formatted(Formatting.GRAY));
     }
 

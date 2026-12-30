@@ -14,10 +14,7 @@ import dev.amble.ait.client.models.exteriors.SiegeModeModel;
 import dev.amble.ait.client.models.machines.ShieldsModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.tardis.ClientTardis;
-import dev.amble.ait.client.util.ClientRenderPass;
-import dev.amble.ait.client.util.ClientTardisUtil;
-import dev.amble.ait.client.util.OffScreenCull;
-import dev.amble.ait.client.util.PortalClip;
+import dev.amble.ait.client.util.*;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.compat.iris.IrisCompat;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
@@ -273,11 +270,11 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 RenderLayer layer = AITRenderLayers.getEntityTranslucentCull(texture);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), stack, buffers.getBuffer(depth),
-                        light, overlay, packColor(1, 1, 1, alpha), tickDelta);
+                        light, overlay, ColorUtil.packColor(1, 1, 1, alpha), tickDelta);
                 buffers.draw(depth);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), stack, buffers.getBuffer(layer),
-                        light, overlay, packColor(1, 1, 1, alpha), tickDelta);
+                        light, overlay, ColorUtil.packColor(1, 1, 1, alpha), tickDelta);
                 buffers.draw(layer);
             });
             return;
@@ -285,7 +282,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
 
         model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
                 vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)),
-                light, overlay, packColor(1, 1, 1, alpha), tickDelta);
+                light, overlay, ColorUtil.packColor(1, 1, 1, alpha), tickDelta);
     }
 
     private void renderEmission(ClientTardis tardis, T entity, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
@@ -300,7 +297,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 RenderLayer layer = AITRenderLayers.tardisEmissiveCullZOffset(emission);
 
                 model.renderWithAnimations(tardis, entity, model.getPart(), replay(position, normal),
-                        buffers.getBuffer(layer), 0xF000F0, OverlayTexture.DEFAULT_UV, packColor(red, green, blue, alpha), tickDelta);
+                        buffers.getBuffer(layer), 0xF000F0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, alpha), tickDelta);
                 buffers.draw(layer);
             });
             return;
@@ -308,7 +305,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
 
         model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
                 vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(emission)),
-                0xF000F0, OverlayTexture.DEFAULT_UV, packColor(red, green, blue, alpha), tickDelta);
+                0xF000F0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, alpha), tickDelta);
     }
 
     private void renderExterior(Profiler profiler, ClientTardis tardis, T entity, float tickDelta, MatrixStack matrices,
@@ -331,7 +328,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
             matrices.translate(0.5f, 0.5f, 0.5f);
             SIEGE_MODEL.renderWithAnimations(tardis, entity, SIEGE_MODEL.getPart(),
                     matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(siege.texture().get())), light, overlay, packColor(1, 1, 1, 1), tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(siege.texture().get())), light, overlay, ColorUtil.packColor(1, 1, 1, 1), tickDelta);
 
             matrices.pop();
             profiler.pop();
@@ -438,7 +435,7 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
                 if (alpha > 0.105f && (biomeTexture != null && !texture.equals(biomeTexture))) {
                     model.renderWithAnimations(tardis, entity, this.model.getPart(),
                             matrices,
-                            vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)), light, overlay, packColor(1, 1, 1, alpha), tickDelta);
+                            vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)), light, overlay, ColorUtil.packColor(1, 1, 1, alpha), tickDelta);
                 }
 
             }

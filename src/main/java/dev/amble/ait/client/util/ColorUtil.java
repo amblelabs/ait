@@ -4,7 +4,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 
 public class ColorUtil {
-    public final int DEFAULT = packColor(1,1,1,1);
+    public static final int DEFAULT = packColor(1,1,1,1);
 
     public static int packColor(float red, float green, float blue, float alpha) {
         return ColorHelper.Argb.getArgb(

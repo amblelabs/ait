@@ -6,6 +6,7 @@ import dev.amble.ait.client.models.machines.ShieldsModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.renderers.VortexRender;
 import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.AITDimensions;
 import dev.amble.ait.core.entities.FlightTardisEntity;
 import dev.amble.ait.core.tardis.Tardis;

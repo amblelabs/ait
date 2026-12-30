@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.renderers.VortexRender;
 import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.render.OverlayTexture;

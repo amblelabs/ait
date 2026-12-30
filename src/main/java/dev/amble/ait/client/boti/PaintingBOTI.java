@@ -5,6 +5,7 @@ import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.models.decoration.PaintingFrameModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.render.OverlayTexture;

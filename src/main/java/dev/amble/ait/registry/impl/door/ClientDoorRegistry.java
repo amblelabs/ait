@@ -23,6 +23,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.ColorHelper;
 
+import java.util.List;
+
 public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
     private static final ClientDoorRegistry INSTANCE = new ClientDoorRegistry();
 
@@ -107,6 +109,11 @@ public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
         // do not call
     }
 
+    @Override
+    public void readFromServer(List<ClientDoorSchema> values) {
+
+    }
+
     public static void syncDatapacks() {
         for (DoorSchema schema : DoorRegistry.getInstance().toList()) {
             if (!(schema instanceof DatapackDoor variant)) continue;
@@ -116,9 +123,7 @@ public class ClientDoorRegistry extends DatapackRegistry<ClientDoorSchema> {
         }
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-    }
+
 
     public static ClientDoorSchema convertDatapack(DatapackDoor variant) {
         if (!variant.wasDatapack())

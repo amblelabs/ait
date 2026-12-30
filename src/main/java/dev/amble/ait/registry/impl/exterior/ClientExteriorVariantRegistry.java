@@ -54,6 +54,8 @@ import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
+import java.util.List;
+
 public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteriorVariantSchema> implements
         SimpleSynchronousResourceReloadListener {
 
@@ -91,6 +93,9 @@ public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteri
     @Override
     public void syncToClient(ServerPlayerEntity player) { }
 
+    @Override
+    public void readFromServer(List<ClientExteriorVariantSchema> values) {}
+
     public static void syncDatapacks() {
         for (ExteriorVariantSchema schema : ExteriorVariantRegistry.getInstance().toList()) {
             if (!(schema instanceof DatapackExterior variant)) continue;
@@ -100,9 +105,7 @@ public class ClientExteriorVariantRegistry extends DatapackRegistry<ClientExteri
         }
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-    }
+
 
     public static ClientExteriorVariantSchema convertDatapack(DatapackExterior variant) {
         if (!variant.wasDatapack())

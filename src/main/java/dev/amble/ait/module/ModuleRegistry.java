@@ -10,6 +10,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 
+import java.util.List;
+
 // these arent datapack definable
 public class ModuleRegistry extends DatapackRegistry<Module> {
     public static final ModuleRegistry INSTANCE = new ModuleRegistry();
@@ -50,7 +52,10 @@ public class ModuleRegistry extends DatapackRegistry<Module> {
 
     }
 
-    
+    @Override
+    public void readFromServer(List<Module> values) {
+
+    }
 
     public static ModuleRegistry instance() {
         return INSTANCE;

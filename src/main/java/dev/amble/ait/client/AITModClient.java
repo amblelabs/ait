@@ -517,10 +517,10 @@ public class AITModClient implements ClientModInitializer {
 
     public void registerItemColors() {
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
-            if (tintIndex != 0) return -1;
-            TardisMatrixItem tardisMatrixItem = (TardisMatrixItem) stack.getItem();
-            int[] integers = tardisMatrixItem.getColor(stack);
-            return ColorHelper.Argb.fullAlpha(colorToInt(integers[0], integers[1], integers[2]));
+            if (tintIndex != 0)
+                return -1;
+            TardisMatrixItem matrix = (TardisMatrixItem) stack.getItem();
+            return matrix.getColor(stack);
         }, AITItems.TARDIS_MATRIX);
 
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex > 0 ? -1 :

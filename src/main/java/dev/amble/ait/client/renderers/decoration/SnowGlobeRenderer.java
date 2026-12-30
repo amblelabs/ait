@@ -5,6 +5,7 @@ import dev.amble.ait.client.models.decoration.SnowGlobeModel;
 import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.blockentities.SnowGlobeBlockEntity;
 import dev.amble.ait.core.blocks.SnowGlobeBlock;
 import dev.amble.ait.core.tardis.handler.BiomeHandler;
