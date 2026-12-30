@@ -90,10 +90,6 @@ public class AITServerConfig {
     @SerialEntry public List<String> travelWhitelist = Lists.newArrayList();
 
     @AutoGen(category = CATEGORY)
-    @Boolean(formatter = Boolean.Formatter.YES_NO, colored = true)
-    @SerialEntry public boolean keepPlayersDuringRegeneration = false;
-
-    @AutoGen(category = CATEGORY)
     @IntField(min = 1)
     @SerialEntry public int travelPerTick = 2;
 
