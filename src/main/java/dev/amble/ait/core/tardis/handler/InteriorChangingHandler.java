@@ -7,6 +7,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.KeyedTardisComponent;
 import dev.amble.ait.api.tardis.TardisEvents;
 import dev.amble.ait.api.tardis.TardisTickable;
+import dev.amble.ait.config.AITServerConfig;
 import dev.amble.ait.core.AITDamageTypes;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.AITSounds;
@@ -44,12 +45,15 @@ import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -79,6 +83,9 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
 
     @Exclude
     private List<ItemStack> restorationChestContents;
+
+    @Exclude
+    private boolean keepingPlayers;
 
     public InteriorChangingHandler() {
         super(Id.INTERIOR);
@@ -259,6 +266,10 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
                     tardis.door().setDoorParticles(particle);
                     tardis.door().setLocked(false);
                     Scheduler.get().runTaskLater(() -> tardis.door().setDoorParticles(null), TaskStage.END_SERVER_TICK, TimeUnit.SECONDS, 3);
+
+                    if (this.keepingPlayers)
+                        Scheduler.get().runTaskLater(this::teleportPlayersToDoor,
+                                TaskStage.END_SERVER_TICK, TimeUnit.SECONDS, 1);
                 }).execute();
     }
 
@@ -326,7 +337,12 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
             return;
         }
 
-        if (!TardisUtil.isInteriorEmpty(tardis.asServer())) {
+        boolean keep = this.regenerating.get() ? this.keepingPlayers : this.canKeepPlayers();
+
+        if (keep) {
+            if (this.regenerating.get())
+                this.protectPlayers();
+        } else if (!TardisUtil.isInteriorEmpty(tardis.asServer())) {
             if (this.regenerating.get()) {
                 PlayerEntity target = TardisUtil.getAnyPlayerInsideInterior(tardis.asServer().world());
 
@@ -343,6 +359,7 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
         }
 
         if (!this.regenerating.get()) {
+            this.keepingPlayers = keep;
             tardis.getDesktop().startQueue(true);
             Scheduler.get().runTaskLater(this::changeInterior, TaskStage.END_SERVER_TICK, TimeUnit.SECONDS, 5);
             this.regenerating.set(true);
@@ -413,5 +430,28 @@ public class InteriorChangingHandler extends KeyedTardisComponent implements Tar
 
     private boolean canQueue() {
         return tardis.isGrowth() || tardis.fuel().hasPower() || tardis.crash().isToxic();
+    }
+
+    private boolean canKeepPlayers() {
+        return AITServerConfig.INSTANCE.instance().keepPlayersDuringRegeneration
+                && this.tardis().subsystems().lifeSupport().isEnabled();
+    }
+
+    private void protectPlayers() {
+        for (ServerPlayerEntity player : tardis.asServer().world().getPlayers()) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 60, 0, false, false));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 4, false, false));
+            player.fallDistance = 0;
+        }
+    }
+
+    private void teleportPlayersToDoor() {
+        ServerWorld world = tardis.asServer().world();
+        BlockPos door = tardis.getDesktop().getDoorPos().getPos();
+
+        for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
+            player.teleport(world, door.getX() + 0.5, door.getY(), door.getZ() + 0.5, player.getYaw(), player.getPitch());
+            player.fallDistance = 0;
+        }
     }
 }
