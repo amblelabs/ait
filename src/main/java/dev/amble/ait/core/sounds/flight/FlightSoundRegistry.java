@@ -39,8 +39,5 @@ public class FlightSoundRegistry extends UnlockableRegistry<FlightSound> {
         return DEFAULT;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 }

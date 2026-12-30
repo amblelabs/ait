@@ -178,7 +178,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
         profiler.swap("render");
         model.renderWithAnimations(tardis, entity, model.getPart(),
                 matrices, baseBuffer, light, overlay,
-                ExteriorRenderer.packColor(1, 1, 1, 1), tickDelta);
+                ColorUtil.DEFAULT, tickDelta);
 
         this.renderEmissions(profiler, matrices, vertexConsumers, tardis, entity, hasPower, light, overlay, tickDelta);
 
@@ -255,7 +255,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
             EmissiveGeometry.Scope unlit = EmissiveGeometry.hideUnlit(model.getPart(), variant.emission());
 
             model.renderGeometryOnly(tardis, entity, model.getPart(),
-                    matrices, emissive, 0xf000f0, overlay, ExteriorRenderer.packColor(1, 1, 1, 1), tickDelta);
+                    matrices, emissive, 0xf000f0, overlay, ColorUtil.DEFAULT, tickDelta);
 
             unlit.restore();
         }

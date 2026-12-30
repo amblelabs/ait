@@ -24,7 +24,7 @@ public class AITJeiPlugin implements IModPlugin {
 
     @Override
     public @NotNull Identifier getPluginUid() {
-        return Identifier.of(AITMod.MOD_ID, "jei_plugin");
+        return AITMod.id( "jei_plugin");
     }
 
     @Override

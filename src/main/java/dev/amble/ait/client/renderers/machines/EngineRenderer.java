@@ -24,9 +24,9 @@ import net.minecraft.world.LightType;
 
 public class EngineRenderer<T extends EngineBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier ENGINE_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier ENGINE_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/engine_block.png"));
-    public static final Identifier EMISSIVE_ENGINE_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSIVE_ENGINE_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/engine_block_emission.png"));
 
     private static final float MIN_HEALTH_SPEED = 0.4f;

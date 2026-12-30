@@ -90,7 +90,7 @@ public class WaypointBankBlock extends HorizontalDirectionalBlock implements Blo
             return ActionResult.PASS;
 
         int slot = getSlotForHitPos(hitPos.get(), state.get(HALF));
-        return bank.onUse(world, state, player, player.getActiveHand(), slot);
+        return bank.onUse(world, state, player, slot);
     }
 
     @Override

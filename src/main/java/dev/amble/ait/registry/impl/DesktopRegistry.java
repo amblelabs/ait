@@ -49,11 +49,6 @@ public class DesktopRegistry extends UnlockableRegistry<TardisDesktopSchema> {
                 .filter(t -> t != DEFAULT_CAVE && t != DEV).toList(), AITMod.RANDOM, () -> DEV);
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
-
     public static DesktopRegistry getInstance() {
         return INSTANCE;
     }

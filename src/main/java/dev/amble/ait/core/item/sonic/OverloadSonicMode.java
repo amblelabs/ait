@@ -176,7 +176,7 @@ public class OverloadSonicMode extends SonicMode {
         else if (block instanceof LeverBlock lever) {
             lever.togglePower(state, world, pos, player);
         }
-        else if (block == Blocks.GLASS || block instanceof PaneBlock) {
+        else if (block instanceof TransparentBlock || block instanceof PaneBlock) {
             breakBlock(world, pos, user, state, blockHit);
         }
         else if (canLight(ticks) && block instanceof TntBlock) {

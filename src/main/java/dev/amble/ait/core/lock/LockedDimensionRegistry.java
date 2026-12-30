@@ -50,10 +50,7 @@ public class LockedDimensionRegistry extends SimpleDatapackRegistry<LockedDimens
         return NETHER;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public LockedDimension get(World world) {
         return this.get(world.getRegistryKey().getValue());

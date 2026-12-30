@@ -22,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 
 public class LandingPadScreen extends Screen {
-    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/landing_marker_gui.png");
     private final BlockPos pos;
     private final LandingPadRegion landingRegion;

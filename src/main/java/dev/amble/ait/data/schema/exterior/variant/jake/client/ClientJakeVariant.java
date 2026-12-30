@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 public abstract class ClientJakeVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/jake";
-    protected static final Identifier CATEGORY_IDENTIFIER = Identifier.of(AITMod.MOD_ID,
+    protected static final Identifier CATEGORY_IDENTIFIER = AITMod.id(
             CATEGORY_PATH + "/jake.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/jake_";
 

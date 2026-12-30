@@ -7,7 +7,6 @@ public class CobbledSnowballItem extends Item {
     public CobbledSnowballItem(Settings settings) {
         super(settings);
     }
-// Crash my ahh.
 //    @Override
 //    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
 //        ItemStack itemStack = user.getStackInHand(hand);

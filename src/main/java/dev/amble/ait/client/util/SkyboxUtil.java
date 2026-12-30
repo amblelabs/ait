@@ -162,7 +162,7 @@ public class SkyboxUtil extends WorldRenderer {
                 new Vector3f(12f, 12f, 12f),
                 new Vector3f(12, 45, 0),
                 true,
-                ExteriorRenderer.packColor(0.3f, 0.15f, 0.01f, 1));
+                ColorUtil.packColor(0.3f, 0.15f, 0.01f, 1));
 
         Direction facing = Direction.fromRotation(tallDrinkOfWater);
         float offset = facing == Direction.WEST || facing == Direction.EAST ? -90f : 90f;
@@ -255,7 +255,7 @@ public class SkyboxUtil extends WorldRenderer {
                         250 * MathHelper.cos(sunAngle), 0),
                 new Vector3f(6f, 6f, 6f),
                 new Vector3f(45, 12, 12), false,
-                ExteriorRenderer.packColor(1f, 1f, 1f, 1f));
+                ColorUtil.DEFAULT);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
         matrices.pop();
@@ -304,7 +304,7 @@ public class SkyboxUtil extends WorldRenderer {
                 new Vector3f(1000f, 1000f, 1000f),
                 new Vector3f(12, 45, 0),
                 true,
-                ExteriorRenderer.packColor(0.1f, 0.05f, 0.0f, 1));
+                ColorUtil.packColor(0.1f, 0.05f, 0.0f, 1));
 
         for (SolarSystem system : Space.getInstance().systems) {
             RenderSystem.depthMask(true);

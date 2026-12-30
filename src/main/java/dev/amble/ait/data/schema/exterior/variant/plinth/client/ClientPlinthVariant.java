@@ -15,7 +15,7 @@ public abstract class ClientPlinthVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/plinth";
     protected static final Identifier BIOME_IDENTIFIER = AITMod.id(CATEGORY_PATH + "/biome" + "/plinth.png");
-    protected static final Identifier CATEGORY_IDENTIFIER = Identifier.of(AITMod.MOD_ID,
+    protected static final Identifier CATEGORY_IDENTIFIER = AITMod.id(
             CATEGORY_PATH + "/plinth.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/plinth_";
 

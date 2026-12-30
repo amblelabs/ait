@@ -128,11 +128,11 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)), light,
                 OverlayTexture.DEFAULT_UV,
-                ExteriorRenderer.packColor(red, green, 0, alpha));
+                ColorUtil.packColor(red, green, 0, alpha));
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEyes(TEXTURE)), 0xFF00F0,
                 OverlayTexture.DEFAULT_UV,
-                ExteriorRenderer.packColor(red, green, 0, alpha));
+                ColorUtil.packColor(red, green, 0, alpha));
 
         matrices.pop();
     }

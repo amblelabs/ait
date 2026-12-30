@@ -526,13 +526,4 @@ public class ExteriorRenderer<T extends ExteriorBlockEntity> implements BlockEnt
     public boolean isInRenderDistance(ExteriorBlockEntity exteriorBlockEntity, Vec3d vec3d) {
         return Vec3d.ofCenter(exteriorBlockEntity.getPos()).multiply(1.0, 0.0, 1.0).isInRange(vec3d.multiply(1.0, 0.0, 1.0), this.getRenderDistance());
     }
-
-    // move ts to a util when you feel bothered </3
-    public static int packColor(float red, float green, float blue, float alpha) {
-        return ColorHelper.Argb.getArgb(
-                (int) (MathHelper.clamp(alpha, 0f, 1f) * 255),
-                (int) (MathHelper.clamp(red, 0f, 1f) * 255),
-                (int) (MathHelper.clamp(green, 0f, 1f) * 255),
-                (int) (MathHelper.clamp(blue, 0f, 1f) * 255));
-    }
 }

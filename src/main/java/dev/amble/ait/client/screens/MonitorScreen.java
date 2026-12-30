@@ -48,7 +48,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.RotationAxis;
 
 public class MonitorScreen extends ConsoleScreen {
-    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/tardis/monitor/monitor_gui.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     private ExteriorCategorySchema category;

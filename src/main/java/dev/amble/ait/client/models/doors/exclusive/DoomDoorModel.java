@@ -13,9 +13,9 @@ import net.minecraft.util.Identifier;
 public class DoomDoorModel extends DoorModel {
     private final ModelPart doom;
 
-    public static final Identifier DOOM_DOOR = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier DOOM_DOOR = AITMod.id(
             "textures/blockentities/exteriors/exclusive/doom/doom_door.png");
-    public static final Identifier DOOM_DOOR_OPEN = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier DOOM_DOOR_OPEN = AITMod.id(
             "textures/blockentities/exteriors/exclusive/doom/doom_door_open.png");
 
     public DoomDoorModel(ModelPart root) {

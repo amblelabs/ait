@@ -22,9 +22,9 @@ import net.minecraft.util.math.BlockPos;
 // Paste this class into your mod and generate all required imports
 public class HartnellConsoleModel extends SimpleConsoleModel {
 
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             "textures/blockentities/consoles/hartnell_console.png");
-    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             "textures/blockentities/consoles/hartnell_console_emission.png");
 
     private final ModelPart bone;

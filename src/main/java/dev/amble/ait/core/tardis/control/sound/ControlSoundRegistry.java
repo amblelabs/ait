@@ -38,10 +38,7 @@ public class ControlSoundRegistry extends SimpleDatapackRegistry<ControlSound> {
         return EMPTY;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     @Override
     protected void defaults() {

@@ -41,8 +41,5 @@ public class LandingNotificationRegistry extends UnlockableRegistry<LandingNotif
         return DEFAULT;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
 
-    }
 }

@@ -50,10 +50,7 @@ public class ModuleRegistry extends DatapackRegistry<Module> {
 
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public static ModuleRegistry instance() {
         return INSTANCE;

@@ -39,10 +39,7 @@ public class CategoryRegistry extends SimpleDatapackRegistry<ExteriorCategorySch
         return schema == CategoryRegistry.CORAL_GROWTH ? CategoryRegistry.TARDIM : schema;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public static CategoryRegistry getInstance() {
         if (INSTANCE == null) {

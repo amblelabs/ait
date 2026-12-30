@@ -14,7 +14,7 @@ public abstract class ClientPresentVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/present";
     protected static final Identifier BIOME_IDENTIFIER = AITMod.id(CATEGORY_PATH + "/biome" + "/present.png");
-    protected static final Identifier CATEGORY_IDENTIFIER = Identifier.of(AITMod.MOD_ID,
+    protected static final Identifier CATEGORY_IDENTIFIER = AITMod.id(
             CATEGORY_PATH + "/present.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/present_";
 

@@ -71,7 +71,7 @@ public final class BOTIFog {
         if (density <= 0)
             return;
 
-        mask.render(stack, provider.getBuffer(RenderLayer.getDebugQuads()), 0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(color[0], color[1], color[2], density));
+        mask.render(stack, provider.getBuffer(RenderLayer.getDebugQuads()), 0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(color[0], color[1], color[2], density));
         provider.draw();
     }
 

@@ -46,7 +46,7 @@ public class RiftBOTI extends BOTI {
         stack.push();
         stack.translate(0, -0.7f, 0.05);
         stack.scale(1.1f, 1.1f, 1.1f);
-        frame.render(stack, portalProvider.getBuffer(RenderLayer.getEntityTranslucentCull(CIRCLE_TEXTURE)), 0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, 1));
+        frame.render(stack, portalProvider.getBuffer(RenderLayer.getEntityTranslucentCull(CIRCLE_TEXTURE)), 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT);
         portalProvider.draw();
         stack.pop();
         copyDepth(BOTI_HANDLER.afbo, client.getFramebuffer());

@@ -95,20 +95,20 @@ public class FlightTardisRenderer extends EntityRenderer<FlightTardisEntity> {
 
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
 
-        this.model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(getTexture(entity))), light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, phaseAlpha));
+        this.model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(getTexture(entity))), light, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(1, 1, 1, phaseAlpha));
 
         if (variant.emission() != null && !variant.emission().equals(DatapackConsole.EMPTY)
                 && (tardis.fuel().hasPower() || tardis.alarm().isEnabled())) {
             float[] color = ExteriorRenderer.emissionColor(tardis, 1f);
 
-            model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())), 0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(color[0], color[1], color[2], phaseAlpha));
+            model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())), 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(color[0], color[1], color[2], phaseAlpha));
         }
 
         BiomeHandler biome = tardis.handler(TardisComponent.Id.BIOME);
         Identifier biomeTexture = biome.getBiomeKey().get(variant.overrides());
 
         if (biomeTexture != null && !this.getTexture(entity).equals(biomeTexture))
-            model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(biomeTexture)), light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, phaseAlpha));
+            model.renderEntity(entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(biomeTexture)), light, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(1, 1, 1, phaseAlpha));
 
         int maxLight = 0xF000F0;
 
@@ -119,7 +119,7 @@ public class FlightTardisRenderer extends EntityRenderer<FlightTardisEntity> {
             float delta = ((tickDelta + entity.age) * 0.03f);
             ShieldsModel shieldsModel = new ShieldsModel(ShieldsModel.getTexturedModelData().createModel());
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getEnergySwirl(Identifier.of("textures/misc/forcefield.png"), delta % 1.0F, (delta * 0.1F) % 1.0F));
-            shieldsModel.render(matrices, vertexConsumer, maxLight, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(0f, 0.25f, 0.5f, 1f));
+            shieldsModel.render(matrices, vertexConsumer, maxLight, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(0f, 0.25f, 0.5f, 1f));
             matrices.pop();
         }
     }

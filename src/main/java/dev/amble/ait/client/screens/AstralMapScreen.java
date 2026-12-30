@@ -30,7 +30,7 @@ import net.minecraft.util.math.BlockPos;
 @Environment(EnvType.CLIENT)
 public class AstralMapScreen extends Screen {
 
-    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/astral_map.png");
     private static final Text SEARCH_TEXT = Text.translatable("gui.socialInteractions.search_hint")
             .formatted(Formatting.ITALIC).formatted(Formatting.GRAY);

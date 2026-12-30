@@ -34,7 +34,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class SonicSettingsScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/sonic_selection.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     int bgHeight = 130;

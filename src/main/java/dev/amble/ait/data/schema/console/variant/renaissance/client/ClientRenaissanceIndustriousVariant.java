@@ -10,9 +10,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientRenaissanceIndustriousVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/renaissance_industrious.png"));
-    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/renaissance_industrious_emission.png"));
 
     public ClientRenaissanceIndustriousVariant() {

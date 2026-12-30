@@ -39,10 +39,7 @@ public class PlanetRegistry extends SimpleDatapackRegistry<Planet> {
         return OVERWORLD;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     /**
      * @implNote O(N) - worst scenario (cache miss), O(1) otherwise.

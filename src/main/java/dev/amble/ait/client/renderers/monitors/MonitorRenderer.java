@@ -32,9 +32,9 @@ import net.minecraft.util.math.RotationPropertyHelper;
 public class MonitorRenderer<T extends MonitorBlockEntity> implements BlockEntityRenderer<T> {
 
 
-    private static final Identifier MONITOR_TEXTURE_DEFAULT = Identifier.of(AITMod.MOD_ID, "textures/blockentities/monitors/crt_monitor.png");
-    private static final Identifier MONITOR_TEXTURE_BLAZE = Identifier.of(AITMod.MOD_ID, "textures/blockentities/monitors/crt_monitor/blaze.png");
-    public static final Identifier EMISSIVE_MONITOR_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier MONITOR_TEXTURE_DEFAULT = AITMod.id( "textures/blockentities/monitors/crt_monitor.png");
+    private static final Identifier MONITOR_TEXTURE_BLAZE = AITMod.id( "textures/blockentities/monitors/crt_monitor/blaze.png");
+    public static final Identifier EMISSIVE_MONITOR_TEXTURE = AITMod.id(
             ("textures/blockentities/monitors/crt_monitor_emission.png"));
     private final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     private final CRTMonitorModel crtMonitorModel;

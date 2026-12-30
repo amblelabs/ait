@@ -21,7 +21,7 @@ import net.minecraft.util.profiler.Profiler;
 
 public class TardisStar {
 
-    public static final Identifier TARDIS_STAR_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TARDIS_STAR_TEXTURE = AITMod.id(
             "textures/environment/eye_of_harmony.png");
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0) / 2.0);
 

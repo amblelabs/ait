@@ -118,7 +118,7 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
 
         if (!DependencyChecker.hasIris()) {
             model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ExteriorRenderer.packColor(1, 1, 1,1), tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ColorUtil.DEFAULT, tickDelta);
         }
 
         /*if (tardis.overgrown().overgrown().get())
@@ -165,12 +165,12 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             float blue = alarms ? !power ? 0.01f : 0.3f : u;
 
             model.renderWithAnimations(tardis, entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())),
-                    0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(red, green, blue, colorAlpha), tickDelta);
+                    0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, colorAlpha), tickDelta);
         }
 
         if (DependencyChecker.hasIris()) {
             model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ExteriorRenderer.packColor(1, 1, 1,1), tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ColorUtil.DEFAULT, tickDelta);
         }
 
         profiler.swap("biome");
@@ -182,7 +182,7 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             if (biomeTexture != null && !texture.equals(biomeTexture)) {
                 model.renderWithAnimations(tardis, entity, model.getPart(),
                         matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)),
-                        light, overlay, ExteriorRenderer.packColor(1, 1, 1,1), tickDelta);
+                        light, overlay, ColorUtil.DEFAULT, tickDelta);
             }
         }
 

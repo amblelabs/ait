@@ -74,7 +74,7 @@ public class StaserBoltEntity extends PersistentProjectileEntity implements ISpa
             boolean allowGriefing = world.getServer().getGameRules().getBoolean(AITMod.STASER_GRIEFING);
             BlockHitResult result = (BlockHitResult) hitResult;
             Block block = this.getWorld().getBlockState(result.getBlockPos()).getBlock();
-            if (allowGriefing && (block instanceof IceBlock || block instanceof LanternBlock || block instanceof TorchBlock || this.getWorld().getBlockState(result.getBlockPos()).isReplaceable() || block == Blocks.GLASS || block instanceof PaneBlock || block instanceof StainedGlassBlock)) {
+            if (allowGriefing && (block instanceof IceBlock || block instanceof LanternBlock || block instanceof TorchBlock || this.getWorld().getBlockState(result.getBlockPos()).isReplaceable() || block instanceof TransparentBlock || block instanceof PaneBlock || block instanceof StainedGlassBlock)) {
                 this.getWorld().breakBlock(result.getBlockPos(), false);
             }
             this.getWorld().playSound(null, result.getBlockPos(), AITSounds.STASER, SoundCategory.BLOCKS, 0.25f, 0.5f);

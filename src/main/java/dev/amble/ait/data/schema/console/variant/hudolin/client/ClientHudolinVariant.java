@@ -11,9 +11,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientHudolinVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/hudolin_console.png"));
-    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/hudolin_console_emission.png"));
 
     public ClientHudolinVariant() {

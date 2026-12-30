@@ -35,10 +35,7 @@ public class DrinkRegistry extends SimpleDatapackRegistry<Drink> {
         return EMPTY_MUG;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public static DrinkRegistry getInstance() {
         return instance;

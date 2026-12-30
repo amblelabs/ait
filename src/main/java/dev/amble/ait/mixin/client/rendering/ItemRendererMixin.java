@@ -27,7 +27,7 @@ import net.minecraft.world.World;
 @Mixin(ItemRenderer.class)
 public class ItemRendererMixin {
 
-    @Unique private static final Identifier HAND_MODEL = Identifier.of(AITMod.MOD_ID, "tardis_item");
+    @Unique private static final Identifier HAND_MODEL = AITMod.id( "tardis_item");
 
     @Unique private static final ModelIdentifier HAND_MODEL_ID = new ModelIdentifier(HAND_MODEL, "inventory");
 

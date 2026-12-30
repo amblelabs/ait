@@ -25,7 +25,7 @@ public class SantaHatFeatureRenderer<T extends LivingEntity, M extends PlayerEnt
         extends
             FeatureRenderer<T, M> {
 
-    private static final Identifier SANTA_HAT = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier SANTA_HAT = AITMod.id(
             "textures/entity/wearables/santa_hat.png");
     private final SantaHatModel model;
 

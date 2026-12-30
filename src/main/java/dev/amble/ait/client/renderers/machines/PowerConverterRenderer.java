@@ -17,7 +17,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class PowerConverterRenderer<T extends PowerConverterBlock.BlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/machines/power_converter.png"));;
     private final PowerConverterModel model;
 

@@ -17,7 +17,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class CoralRenderer<T extends CoralBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier CORAL_GROWTH_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier CORAL_GROWTH_TEXTURE = AITMod.id(
             "textures/blockentities/coral/coral_growth.png");
 
     private final CoralGrowthModel coralModel;

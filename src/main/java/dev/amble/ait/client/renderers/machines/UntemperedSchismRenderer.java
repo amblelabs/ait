@@ -19,13 +19,13 @@ import net.minecraft.util.math.Vec3d;
 
 public class UntemperedSchismRenderer<T extends UntemperedSchismBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier UNTEMPERED_SCHISM_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/untempered_schism.png"));
 
-    public static final Identifier UNTEMPERED_SCHISM_GATE_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_GATE_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/stargate.png"));
 
-    public static final Identifier UNTEMPERED_SCHISM_GATE_EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier UNTEMPERED_SCHISM_GATE_EMISSION = AITMod.id(
             ("textures/blockentities/machines/stargate_emission.png"));
 
     private final UntemperedSchismModel untemperedSchismModel;

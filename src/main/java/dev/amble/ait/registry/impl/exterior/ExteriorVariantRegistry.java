@@ -85,10 +85,7 @@ public class ExteriorVariantRegistry extends UnlockableRegistry<ExteriorVariantS
                 new SimpleDatapackRegistry.SyncPayload<>(new CustomPayload.Id<>(this.packet), datapacks));
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     @Override
     public void readFromServer(List<ExteriorVariantSchema> values) {

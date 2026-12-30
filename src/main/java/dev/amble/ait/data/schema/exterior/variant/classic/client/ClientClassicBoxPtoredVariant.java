@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientClassicBoxPtoredVariant extends ClientClassicBoxVariant {
-    protected static final Identifier BIOME_IDENTIFIER = Identifier.of(AITMod.MOD_ID, CATEGORY_PATH + "/biome" + "/classic_ptored.png");
+    protected static final Identifier BIOME_IDENTIFIER = AITMod.id( CATEGORY_PATH + "/biome" + "/classic_ptored.png");
 
     private final BiomeOverrides OVERRIDES = BiomeOverrides.builder(ClientClassicBoxVariant.OVERRIDES)
             .with(type -> type.getTexture(BIOME_IDENTIFIER), BiomeHandler.BiomeType.CHERRY, BiomeHandler.BiomeType.CHORUS,

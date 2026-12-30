@@ -35,7 +35,7 @@ public class ConsoleGeneratorRenderer<T extends ConsoleGeneratorBlockEntity> imp
     private final ConsoleGeneratorModel generator;
     private final EntityRenderDispatcher dispatcher;
 
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             "textures/blockentities/consoles/console_generator/console_generator.png");
 
     private static final int VARIANT_TEXT_COLOR_TURQUOISE = ColorHelper.Argb.getArgb(1, 0, 175, 235);

@@ -87,7 +87,7 @@ public class TardisDoorBOTI extends BOTI {
             RenderLayer whichOne = AITModClient.CONFIG.greenScreenBOTI ?
                     RenderLayer.getDebugFilledBox() : RenderLayer.getEndGateway();
             float[] colorsForGreenScreen = AITModClient.CONFIG.greenScreenBOTI ? new float[]{0, 1, 0} : new float[] {(float) skyColor.x, (float) skyColor.y, (float) skyColor.z};
-            mask.render(stack, botiProvider.getBuffer(whichOne), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2], 1));
+            mask.render(stack, botiProvider.getBuffer(whichOne), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2], 1));
             botiProvider.draw();
 
             if (!AITModClient.CONFIG.greenScreenBOTI)
@@ -139,7 +139,7 @@ public class TardisDoorBOTI extends BOTI {
             stack.scale(scale.x, scale.y, scale.z);
 
             // TODO: use DoorRenderer/ClientLightUtil instead.
-            frame.renderWithAnimations(tardis, door, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, 1), tickDelta);
+            frame.renderWithAnimations(tardis, door, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT, tickDelta);
             //((DoorModel) frame).render(stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, 1, 1F, 1.0F, 1.0F);
             botiProvider.draw();
             stack.pop();
@@ -167,7 +167,7 @@ public class TardisDoorBOTI extends BOTI {
                 float green = power ? alarm ? 0.3f : t : 0;
                 float blue = power ? alarm ? 0.3f : u:  0;
 
-                frame.renderWithAnimations(tardis, door, frame.getPart(), stack, botiProvider.getBuffer((DependencyChecker.hasIris() ? AITRenderLayers.tardisEmissiveCullZOffset(variant.emission()) : AITRenderLayers.getText(variant.emission()))), 0xf000f0, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(red, green, blue, 1), tickDelta);
+                frame.renderWithAnimations(tardis, door, frame.getPart(), stack, botiProvider.getBuffer((DependencyChecker.hasIris() ? AITRenderLayers.tardisEmissiveCullZOffset(variant.emission()) : AITRenderLayers.getText(variant.emission()))), 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, 1), tickDelta);
                 botiProvider.draw();
             }
             stack.pop();

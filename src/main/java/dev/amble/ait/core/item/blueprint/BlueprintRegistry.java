@@ -34,10 +34,7 @@ public class BlueprintRegistry extends SimpleDatapackRegistry<BlueprintSchema> {
         return null;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public static BlueprintRegistry getInstance() {
         return instance;

@@ -18,7 +18,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 
 public class AstralMapRenderer<T extends AstralMapBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             "textures/blockentities/machines/astral_map.png");
 
     private final AstralMapModel model;

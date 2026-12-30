@@ -26,11 +26,6 @@ public class MachineRecipeRegistry extends SimpleDatapackRegistry<MachineRecipeS
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
-
-    @Override
     protected void defaults() {
     }
 

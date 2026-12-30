@@ -44,8 +44,5 @@ public class TardisAnimationRegistry extends UnlockableRegistry<TardisAnimation>
         return fallback;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 }

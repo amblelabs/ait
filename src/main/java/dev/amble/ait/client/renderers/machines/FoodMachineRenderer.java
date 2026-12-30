@@ -18,7 +18,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 
 public class FoodMachineRenderer<T extends FoodMachineBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             "textures/blockentities/machines/food_machine.png");
 
     private final FoodMachineModel foodMachineModel;

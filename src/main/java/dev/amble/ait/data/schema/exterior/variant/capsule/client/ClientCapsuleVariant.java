@@ -14,8 +14,8 @@ import net.minecraft.util.Identifier;
 public abstract class ClientCapsuleVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/capsule";
-    protected static final Identifier CATEGORY_IDENTIFIER = Identifier.of(AITMod.MOD_ID, CATEGORY_PATH + "/capsule.png");
-    protected static final Identifier BIOME_IDENTIFIER = Identifier.of(AITMod.MOD_ID, CATEGORY_PATH + "/biome" + "/capsule.png");
+    protected static final Identifier CATEGORY_IDENTIFIER = AITMod.id( CATEGORY_PATH + "/capsule.png");
+    protected static final Identifier BIOME_IDENTIFIER = AITMod.id( CATEGORY_PATH + "/biome" + "/capsule.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/capsule_";
 
     protected static final BiomeOverrides OVERRIDES = BiomeOverrides.builder()

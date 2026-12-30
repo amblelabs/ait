@@ -32,7 +32,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 
 public class SaveLoadInteriorScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/security_menu.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     int bgHeight = 138;

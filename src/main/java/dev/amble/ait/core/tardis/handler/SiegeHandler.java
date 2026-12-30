@@ -28,13 +28,13 @@ import net.minecraft.util.Identifier;
 
 public class SiegeHandler extends KeyedTardisComponent implements TardisTickable {
 
-    public static final Identifier DEFAULT_TEXTURRE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier DEFAULT_TEXTURRE = AITMod.id(
             "textures/blockentities/exteriors/siege_mode/siege_mode.png");
-    public static final Identifier BRICK_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier BRICK_TEXTURE = AITMod.id(
             "textures/blockentities/exteriors/siege_mode/siege_mode_brick.png");
-    public static final Identifier COMPANION_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier COMPANION_TEXTURE = AITMod.id(
             "textures/blockentities/exteriors/siege_mode/companion_cube.png");
-    public static final Identifier APERTURE_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier APERTURE_TEXTURE = AITMod.id(
             "textures/blockentities/exteriors/siege_mode/weighted_cube.png");
 
     private static final Property<UUID> HELD_KEY = new Property<>(Property.UUID, "siege_held_uuid");

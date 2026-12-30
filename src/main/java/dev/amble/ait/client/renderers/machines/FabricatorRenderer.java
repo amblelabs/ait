@@ -28,7 +28,7 @@ import net.minecraft.util.profiler.Profiler;
 public class FabricatorRenderer<T extends FabricatorBlockEntity> implements BlockEntityRenderer<T> {
 
     public static final Identifier FABRICATOR_TEXTURE = AITMod.id("textures/block/fabricator.png");
-    public static final Identifier EMISSIVE_FABRICATOR_TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSIVE_FABRICATOR_TEXTURE = AITMod.id(
             "textures/block/fabricator_emission.png");
     private final FabricatorModel fabricatorModel;
 

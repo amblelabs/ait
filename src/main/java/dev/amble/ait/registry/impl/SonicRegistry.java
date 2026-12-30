@@ -30,11 +30,6 @@ public class SonicRegistry extends UnlockableRegistry<SonicSchema> {
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
-
-    @Override
     protected void defaults() {
         DEFAULT = register(BuiltinSonic.create("prime"));
 

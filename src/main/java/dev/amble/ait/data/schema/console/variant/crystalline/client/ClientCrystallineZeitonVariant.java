@@ -11,9 +11,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientCrystallineZeitonVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/crystalline_zeiton.png"));
-    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/crystalline_zeiton_emission.png"));
 
     public ClientCrystallineZeitonVariant() {

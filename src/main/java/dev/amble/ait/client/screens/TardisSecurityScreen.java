@@ -34,7 +34,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public class TardisSecurityScreen extends ConsoleScreen {
-    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/tardis/monitor/security_menu.png");
 
     private static final int PANEL_WIDTH = 216;

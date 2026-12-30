@@ -60,14 +60,6 @@ public abstract class AbstractLinkableBlockEntity extends BlockEntity implements
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-        if (this.isLinked())
-            this.mark();
-
-        return createNbt(registries);
-    }
-
-    @Override
     public void markRemoved() {
         super.markRemoved();
 
@@ -109,6 +101,14 @@ public abstract class AbstractLinkableBlockEntity extends BlockEntity implements
     @Override
     public Packet<ClientPlayPacketListener> toUpdatePacket() {
         return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        if (this.isLinked())
+            this.mark();
+
+        return createNbt(registries);
     }
 
     protected void sync() {

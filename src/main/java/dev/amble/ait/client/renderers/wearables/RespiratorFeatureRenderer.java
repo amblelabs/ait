@@ -29,9 +29,9 @@ public class RespiratorFeatureRenderer<T extends LivingEntity, M extends EntityM
         extends
             FeatureRenderer<T, M> {
 
-    private static final Identifier RESPIRATOR = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier RESPIRATOR = AITMod.id(
             "textures/entity/wearables/respirator.png");
-    private static final Identifier FACELESS_RESPIRATOR = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier FACELESS_RESPIRATOR = AITMod.id(
             "textures/entity/wearables/faceless_respirator.png");
     private final RespiratorModel model;
 

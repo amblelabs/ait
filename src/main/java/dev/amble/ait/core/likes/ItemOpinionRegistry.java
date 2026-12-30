@@ -39,10 +39,7 @@ public class ItemOpinionRegistry extends SimpleDatapackRegistry<ItemOpinion> {
         return LIKES_ENDER_EYE;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public Optional<ItemOpinion> get(ItemStack stack) {
         return REGISTRY.values().stream().filter(opinion -> opinion.stack().equals(stack)).findFirst();

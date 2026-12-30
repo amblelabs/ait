@@ -25,10 +25,7 @@ public class VortexReferenceRegistry extends UnlockableRegistry<VortexReference>
         return TENNANT_BLUE;
     }
 
-    @Override
-    public void readFromServer(PacketByteBuf buf) {
-
-    }
+    
 
     public static VortexReferenceRegistry getInstance() {
         return instance;

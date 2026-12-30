@@ -62,11 +62,11 @@ public class WaypointBankBlockEntity extends InteriorLinkableBlockEntity {
         StackUtil.scatter(this.world, this.pos, stacks);
     }
 
-    public ActionResult onUse(World world, BlockState state, PlayerEntity player, Hand hand, int slot) {
+    public ActionResult onUse(World world, BlockState state, PlayerEntity player, int slot) {
         if (!this.isLinked())
             return ActionResult.FAIL;
 
-        ItemStack stack = player.getStackInHand(hand);
+        ItemStack stack = player.getMainHandStack();
 
         if (world.isClient())
             return ActionResult.SUCCESS;

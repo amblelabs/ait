@@ -106,7 +106,7 @@ public class TardisExteriorBOTI extends BOTI {
         RenderLayer whichOne = AITModClient.CONFIG.greenScreenBOTI ?
                 RenderLayer.getDebugFilledBox() : RenderLayer.getEndGateway();
         float[] colorsForGreenScreen = AITModClient.CONFIG.greenScreenBOTI ? new float[]{0, 1, 0, 1} : new float[] {(float) skyColor.x, (float) skyColor.y, (float) skyColor.z};
-        mask.render(stack, botiProvider.getBuffer(whichOne), light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2], 1));
+        mask.render(stack, botiProvider.getBuffer(whichOne), light, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2], 1));
         botiProvider.draw();
 
         if (!AITModClient.CONFIG.greenScreenBOTI)
@@ -137,7 +137,7 @@ public class TardisExteriorBOTI extends BOTI {
         }
         stack.scale(scale.x(), scale.y(), scale.z());
 
-        frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1F, 1.0F, 1.0F), true);
+        frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT, true);
         botiProvider.draw();
         profiler.visit("ait_boti_draw_flush");
         stack.pop();
@@ -158,7 +158,7 @@ public class TardisExteriorBOTI extends BOTI {
             if (biomeTexture != null)
                 frame.renderDoors(tardis, exterior, frame.getPart(), stack,
                         botiProvider.getBuffer(AITRenderLayers.getEntityTranslucentCull(biomeTexture)),
-                        light, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1F, 1.0F, 1.0F), true);
+                        light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT, true);
         }
         botiProvider.draw();
         profiler.visit("ait_boti_draw_flush");
@@ -200,7 +200,7 @@ public class TardisExteriorBOTI extends BOTI {
             float blue = power ? alarms ? 0.3f : u : 0;
 
             frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())), LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                    OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(red, green, blue, 1.0F), true);
+                    OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, 1.0F), true);
             botiProvider.draw();
             profiler.visit("ait_boti_draw_flush");
         }

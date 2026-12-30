@@ -80,13 +80,13 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class InteriorSettingsScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier ANIM_BACKGROUND = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier ANIM_BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings_anim.png");
-    private static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier MISSING_PREVIEW = Identifier.of(AITMod.MOD_ID,
+    private static final Identifier MISSING_PREVIEW = AITMod.id(
             "textures/gui/tardis/monitor/presets/missing_preview.png");
     private static final int PREVIEW_X_OFFSET = 151;
     private static final int PREVIEW_Y_OFFSET = 10;
@@ -640,7 +640,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
 
         model.render(stack,
                 context.getVertexConsumers().getBuffer(AITRenderLayers.getEntityTranslucentCull(variant.texture())),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ExteriorRenderer.packColor(1, 1, 1, alpha));
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(1, 1, 1, alpha));
 
         stack.pop();
     }

@@ -9,9 +9,9 @@ import dev.amble.ait.data.schema.console.variant.hartnell.KeltHartnellVariant;
 import net.minecraft.util.Identifier;
 
 public class ClientKeltHartnellVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/hartnell_kelt_console.png"));
-    public static final Identifier EMISSION = Identifier.of(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/hartnell_console_emission.png"));
 
     public ClientKeltHartnellVariant() {
