@@ -120,7 +120,7 @@ public class FlightTardisRenderer extends EntityRenderer<FlightTardisEntity> {
             float delta = ((tickDelta + entity.age) * 0.03f);
             ShieldsModel shieldsModel = new ShieldsModel(ShieldsModel.getTexturedModelData().createModel());
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getEnergySwirl(Identifier.of("textures/misc/forcefield.png"), delta % 1.0F, (delta * 0.1F) % 1.0F));
-            shieldsModel.render(matrices, vertexConsumer, maxLight, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(0f, 0.25f, 0.5f, 1f));
+            shieldsModel.render(matrices, vertexConsumer, maxLight, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(0f, 0.25f, 0.5f));
             matrices.pop();
         }
     }
