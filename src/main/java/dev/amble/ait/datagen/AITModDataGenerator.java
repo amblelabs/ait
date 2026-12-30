@@ -1845,7 +1845,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
         provider.addTranslation("tardis.message.interiorchange.warning",
                 "ARS initiated, console room is being reconfigured, please vacate the interior!");
         provider.addTranslation("tardis.message.interiorchange.subsystems_enabled",
-                "TARDIS has %s subsystems enabled. Are you sure you want to do this?");
+                "TARDIS has %s subsystems enabled. Are you sure you want to do this? If not, Activate alarms to cancel reconfig!");
         provider.addTranslation("tardis.message.interiorchange.not_enough_plasmic_material", "Not enough Plasmic Material for shell: %s / 8");
         provider.addTranslation("tardis.message.interiorchange.regenerating", "Interior Reconfiguration in %s seconds");
         // Landing Pad
