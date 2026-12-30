@@ -897,6 +897,31 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
         }
     }
 
+    @Override
+    public void travel(Vec3d movementInput) {
+        boolean grounded = this.isOnGround();
+        float slip = grounded ? this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() : 1.0f;
+        Vec3d before = this.getVelocity();
+
+        super.travel(movementInput);
+
+        if (this.noClip || this.horizontalCollision || (this.isLinked() && this.tardis().get().travel().isCrashing()))
+            return;
+
+        double vanilla = slip * 0.91;
+        double airKeep = 1.0 - 0.09 * 0.01f;
+        double groundKeep = grounded ? 1.0 - (1.0 - slip) * 0.05f : 1.0;
+        double keep = airKeep * groundKeep;
+
+        Vec3d after = this.getVelocity();
+        double accel = (1.0 - keep) / (1.0 - vanilla);
+
+        double x = (before.x + (after.x / vanilla - before.x) * accel) * keep;
+        double z = (before.z + (after.z / vanilla - before.z) * accel) * keep;
+
+        this.setVelocity(x, after.y, z);
+    }
+
     public float getVisualYaw(float tickDelta) {
         return MathHelper.lerp(tickDelta, this.prevVisualYaw, this.visualYaw);
     }
