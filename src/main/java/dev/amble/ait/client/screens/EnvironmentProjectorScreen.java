@@ -291,4 +291,8 @@ public class EnvironmentProjectorScreen extends TardisScreen {
             context.drawTexture(DIRECTION_TEXTURE, left, top, 0, 0, bgWidth, bgHeight);
         }
     }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    }
 }
