@@ -60,7 +60,7 @@ public class PaintingBOTI extends BOTI {
 
         RenderSystem.depthMask(true);
         stack.push();
-        frame.renderWithFbo(stack, botiProvider, 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.BLACK;, frameTexture);
+        frame.renderWithFbo(stack, botiProvider, 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.BLACK, frameTexture);
         botiProvider.draw();
         BOTI.copyDepth(BOTI_HANDLER.afbo, client.getFramebuffer());
 
