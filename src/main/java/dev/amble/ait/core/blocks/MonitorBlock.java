@@ -1,5 +1,6 @@
 package dev.amble.ait.core.blocks;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.blockentities.MonitorBlockEntity;
 import dev.amble.ait.core.util.MonitorStateUtil;
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +38,11 @@ public class MonitorBlock extends BlockWithEntity implements BlockEntityProvider
     }
 
     @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(MonitorBlock::new);
+    }
+
+    @Override
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
     }
@@ -57,8 +63,7 @@ public class MonitorBlock extends BlockWithEntity implements BlockEntityProvider
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
 
         if (blockEntity instanceof MonitorBlockEntity monitorBlockEntity)

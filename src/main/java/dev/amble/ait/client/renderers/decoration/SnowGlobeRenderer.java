@@ -4,6 +4,8 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.decoration.SnowGlobeModel;
 import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.blockentities.SnowGlobeBlockEntity;
 import dev.amble.ait.core.blocks.SnowGlobeBlock;
 import dev.amble.ait.core.tardis.handler.BiomeHandler;
@@ -19,7 +21,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
 public class SnowGlobeRenderer<T extends SnowGlobeBlockEntity> implements BlockEntityRenderer<T> {
-    public static final Identifier SNOW_GLOBE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier SNOW_GLOBE_TEXTURE = AITMod.id(
             "textures/blockentities/decoration/advent/snow_globe.png");
 
     public static final SnowGlobeModel model = new SnowGlobeModel(SnowGlobeModel.getTexturedModelData().createModel());
@@ -33,7 +35,7 @@ public class SnowGlobeRenderer<T extends SnowGlobeBlockEntity> implements BlockE
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
         float k = entity.getCachedState().get(SnowGlobeBlock.FACING).asRotation();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(k));
-        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SNOW_GLOBE_TEXTURE)), light, overlay, 1, 1, 1, 1);
+        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SNOW_GLOBE_TEXTURE)), light, overlay);
         matrices.push();
         matrices.translate(0.17, 1.17, -0.2);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(225f));
@@ -41,9 +43,9 @@ public class SnowGlobeRenderer<T extends SnowGlobeBlockEntity> implements BlockE
         ClientExteriorVariantSchema schema = ClientExteriorVariantRegistry.BOX_DEFAULT;
         ExteriorModel model = schema.model();
 
-        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(schema.texture())), light, overlay, 1, 1, 1, 1);
-        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(schema.emission())), 0xf000f0, overlay, 1, 1, 1, 1);
-        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(schema.overrides().get(BiomeHandler.BiomeType.SNOWY), false)), light, overlay, 1, 1, 1, 1);
+        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(schema.texture())), light, overlay, ColorUtil.DEFAULT);
+        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(schema.emission())), 0xf000f0, overlay, ColorUtil.DEFAULT);
+        model.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(schema.overrides().get(BiomeHandler.BiomeType.SNOWY), false)), light, overlay, ColorUtil.DEFAULT);
 
         matrices.pop();
         matrices.pop();

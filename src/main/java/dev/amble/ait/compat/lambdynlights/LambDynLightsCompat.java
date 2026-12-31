@@ -3,6 +3,7 @@ package dev.amble.ait.compat.lambdynlights;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsContext;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsInitializer;
 
+import dev.lambdaurora.lambdynlights.api.item.ItemLightSourceManager;
 import net.minecraft.entity.EntityType;
 
 public class LambDynLightsCompat implements DynamicLightsInitializer {
@@ -15,6 +16,8 @@ public class LambDynLightsCompat implements DynamicLightsInitializer {
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public void onInitializeDynamicLights() { }
+    @SuppressWarnings({"removal", "UnstableApiUsage"})
+    public void onInitializeDynamicLights(ItemLightSourceManager itemLightSourceManager) {
+
+    }
 }

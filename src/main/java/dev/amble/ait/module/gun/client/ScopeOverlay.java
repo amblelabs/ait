@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -17,7 +18,7 @@ public class ScopeOverlay implements HudRenderCallback {
     private float spyglassScale;
 
     @Override
-    public void onHudRender(DrawContext drawContext, float v) {
+    public void onHudRender(DrawContext drawContext, RenderTickCounter v) {
         this.scaledWidth = drawContext.getScaledWindowWidth();
         this.scaledHeight = drawContext.getScaledWindowHeight();
 
@@ -27,7 +28,7 @@ public class ScopeOverlay implements HudRenderCallback {
 
         if(mc.player.getMainHandStack().getItem() instanceof StaserRifleItem && mc.options.getPerspective().isFirstPerson()) {
             if (mc.options.useKey.isPressed()) {
-                float f = MinecraftClient.getInstance().getLastFrameDuration();
+                float f = MinecraftClient.getInstance().getRenderTickCounter().getLastFrameDuration();
                 this.spyglassScale = MathHelper.lerp(0.5f * f, this.spyglassScale, 1.125f);
                 this.renderSpyglassOverlay(drawContext, this.spyglassScale);
             }

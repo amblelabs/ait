@@ -12,6 +12,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.compat.permissionapi.PermissionAPICompat;
+import dev.amble.ait.networking.payloads.ProfileClientPayload;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -54,10 +55,10 @@ public class ProfileClientCommand {
             // Counted rather than assumed. The receiver is registered only in a development
             // environment, so a client that cannot take the packet is a real case, and a harness that
             // reports a profile it never started wastes a whole run before anyone notices.
-            if (!ServerPlayNetworking.canSend(player, AITMod.PROFILE_CLIENT))
+            if (!ServerPlayNetworking.canSend(player, ProfileClientPayload.ID))
                 continue;
 
-            ServerPlayNetworking.send(player, AITMod.PROFILE_CLIENT, PacketByteBufs.create());
+            ServerPlayNetworking.send(player, ProfileClientPayload.INSTANCE);
             count++;
         }
 

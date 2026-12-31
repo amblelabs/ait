@@ -211,7 +211,7 @@ public final class PowerOffEyes {
             return;
 
         Vec3d camera = context.camera().getPos();
-        float delta = context.tickDelta();
+        float delta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
 
         RenderSystem.enableBlend();
@@ -222,8 +222,7 @@ public final class PowerOffEyes {
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionColorProgram);
 
-        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
-        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
 
         for (Eyes eyes : EYES) {
             float alpha = MathHelper.lerp(delta, eyes.prevAlpha, eyes.alpha);
@@ -263,9 +262,9 @@ public final class PowerOffEyes {
         float halfWidth = width / 2f;
         float halfHeight = height / 2f;
 
-        buffer.vertex(matrix, x - halfWidth, -halfHeight, 0).color(1f, 1f, 1f, alpha).next();
-        buffer.vertex(matrix, x + halfWidth, -halfHeight, 0).color(1f, 1f, 1f, alpha).next();
-        buffer.vertex(matrix, x + halfWidth, halfHeight, 0).color(1f, 1f, 1f, alpha).next();
-        buffer.vertex(matrix, x - halfWidth, halfHeight, 0).color(1f, 1f, 1f, alpha).next();
+        buffer.vertex(matrix, x - halfWidth, -halfHeight, 0).color(1f, 1f, 1f, alpha);
+        buffer.vertex(matrix, x + halfWidth, -halfHeight, 0).color(1f, 1f, 1f, alpha);
+        buffer.vertex(matrix, x + halfWidth, halfHeight, 0).color(1f, 1f, 1f, alpha);
+        buffer.vertex(matrix, x - halfWidth, halfHeight, 0).color(1f, 1f, 1f, alpha);
     }
 }

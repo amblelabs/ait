@@ -4,10 +4,13 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 import dev.amble.ait.AITMod;
+import dev.amble.ait.networking.payloads.compat.CloseVisualizerPayload;
+import dev.amble.ait.networking.payloads.compat.OpenVisualizerPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.joml.Matrix4f;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -38,19 +41,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class PortalVisualizerUtil {
-
-    public static final Identifier OPEN_VISUALIZER = AITMod.id("ip/visualizer/open");
-    public static final Identifier CLOSE_VISUALIZER = AITMod.id("ip/visualizer/close");
-
-    private static final WeakHashMap<ServerPlayerEntity, ChunkLoader>
-        chunkLoaderMap = new WeakHashMap<>();
+    private static final WeakHashMap<ServerPlayerEntity, ChunkLoader> chunkLoaderMap = new WeakHashMap<>();
 
     public static void init() {
         PortalsAPI.VISUALIZER = Optional.of(PortalVisualizerUtil::open);
-
-        ServerPlayNetworking.registerGlobalReceiver(CLOSE_VISUALIZER, (server, player, handler, buf, sender) -> {
-            server.execute(() -> removeChunkLoaderFor(player));
-        });
+        ServerPlayNetworking.registerGlobalReceiver(CloseVisualizerPayload.ID, (payload, context) -> removeChunkLoaderFor(context.player()));
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,11 +75,7 @@ public class PortalVisualizerUtil {
         chunkLoaderMap.put(player, chunkLoader);
 
         // Tell the client to open the screen
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeRegistryKey(world.getRegistryKey());
-        buf.writeBlockPos(pos);
-
-        ServerPlayNetworking.send(player, OPEN_VISUALIZER, buf);
+        ServerPlayNetworking.send(player, new OpenVisualizerPayload(world.getRegistryKey(), pos));
     }
 
     @Environment(EnvType.CLIENT)
@@ -108,15 +99,10 @@ public class PortalVisualizerUtil {
         private static Framebuffer frameBuffer;
 
         public static void clientInit() {
-            ClientPlayNetworking.registerGlobalReceiver(OPEN_VISUALIZER, (client, handler, buf, sender) -> {
-                RegistryKey<World> dim = buf.readRegistryKey(RegistryKeys.WORLD);
-                BlockPos pos = buf.readBlockPos();
-
-                client.execute(() -> {
-                    if (frameBuffer == null)
-                        frameBuffer = new SimpleFramebuffer(2, 2, true, true);
-                    client.setScreen(new GuiPortalScreen(dim, pos.toCenterPos()));
-                });
+            ClientPlayNetworking.registerGlobalReceiver(OpenVisualizerPayload.ID, (payload, context) -> {
+                if (frameBuffer == null)
+                    frameBuffer = new SimpleFramebuffer(2, 2, true, true);
+                context.client().setScreen(new GuiPortalScreen(payload.world(), payload.pos().toCenterPos()));
             });
         }
 
@@ -130,8 +116,7 @@ public class PortalVisualizerUtil {
         @Override
         public void close() {
             super.close();
-
-            ClientPlayNetworking.send(CLOSE_VISUALIZER, PacketByteBufs.create());
+            ClientPlayNetworking.send(new CloseVisualizerPayload());
         }
 
         @Override

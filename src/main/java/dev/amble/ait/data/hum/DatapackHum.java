@@ -33,10 +33,9 @@ public class DatapackHum extends Hum {
     public static Hum fromJson(JsonObject json) {
         AtomicReference<Hum> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(hum -> created.set(hum.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack hum: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(hum -> created.set(hum.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack hum: {}", err.message()));
 
         return created.get();
     }

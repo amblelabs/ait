@@ -89,15 +89,14 @@ public class ConsoleBlock extends HorizontalDirectionalBlock implements BlockEnt
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof ConsoleBlockEntity consoleBlockEntity) {
             if (world.getRegistryKey().equals(World.OVERWORLD)) return ActionResult.FAIL;
             consoleBlockEntity.useOn(world, player.isSneaking(), player);
-            ItemStack itemStack = player.getStackInHand(hand);
+            ItemStack itemStack = player.getMainHandStack();
             if (itemStack.getItem() instanceof HammerItem) {
-                itemStack.getItem().useOnBlock(new ItemUsageContext(world, player, hand, itemStack, hit));
+                itemStack.getItem().useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
             }
         }
 

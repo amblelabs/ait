@@ -12,6 +12,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -77,20 +78,16 @@ public class SubSystemBlockEntity extends FluidLinkBlockEntity {
     public void tick(World world, BlockPos pos, BlockState state) {}
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-
-        if (this.id != null) {
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        if (this.id != null)
             nbt.putString("SystemId", this.id.name());
-        }
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.readNbt(nbt, registryLookup);
 
-        if (nbt.contains("SystemId")) {
+        if (nbt.contains("SystemId"))
             this.id = SubSystemRegistry.getInstance().get(nbt.getString("SystemId"));
-        }
     }
 }

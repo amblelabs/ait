@@ -6,6 +6,7 @@ import static dev.amble.ait.core.blockentities.ConsoleBlockEntity.previousConsol
 import static dev.amble.ait.core.blockentities.ConsoleBlockEntity.previousVariant;
 
 import dev.amble.ait.AITMod;
+import dev.amble.ait.api.tardis.link.v2.Linkable;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.AITBlocks;
 import dev.amble.ait.core.AITItems;
@@ -14,6 +15,8 @@ import dev.amble.ait.core.engine.link.block.FluidLinkBlockEntity;
 import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.schema.console.ConsoleTypeSchema;
 import dev.amble.ait.data.schema.console.ConsoleVariantSchema;
+import dev.amble.ait.networking.payloads.SyncGenTypePayload;
+import dev.amble.ait.networking.payloads.SyncGenVariantPayload;
 import dev.amble.ait.registry.impl.console.ConsoleRegistry;
 import dev.amble.ait.registry.impl.console.variant.ConsoleVariantRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -25,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -36,8 +40,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity {
-    public static final Identifier SYNC_TYPE = AITMod.id("sync_gen_type");
-    public static final Identifier SYNC_VARIANT = AITMod.id("sync_gen_variant");
     private Identifier type;
     private Identifier variant;
 
@@ -89,14 +91,25 @@ public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
 
         if (this.type != null)
             nbt.putString("console", this.type.toString());
 
         if (this.variant != null)
             nbt.putString("variant", this.variant.toString());
+    }
+
+    @Override
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        if (nbt.contains("console"))
+            this.setConsoleSchema(Identifier.of(nbt.getString("console")));
+
+        if (nbt.contains("variant"))
+            this.setVariant(Identifier.of(nbt.getString("variant")));
+
+        super.readNbt(nbt, registryLookup);
     }
 
     private void createConsole(PlayerEntity player) {
@@ -172,45 +185,18 @@ public class ConsoleGeneratorBlockEntity extends FluidLinkBlockEntity {
     }
 
     private void syncType() {
-        if (!hasWorld() || world.isClient())
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-
-        buf.writeString(getConsoleSchema().id().toString());
-        buf.writeBlockPos(getPos());
+        if (!hasWorld() || world.isClient()) return;
 
         for (PlayerEntity player : world.getPlayers()) {
-            ServerPlayNetworking.send((ServerPlayerEntity) player, SYNC_TYPE, buf);
+            ServerPlayNetworking.send((ServerPlayerEntity) player, new SyncGenTypePayload(getConsoleSchema().id(), getPos()));
         }
     }
 
     private void syncVariant() {
-        if (!hasWorld() || world.isClient())
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-
-        buf.writeString(getConsoleVariant().id().toString());
-        buf.writeBlockPos(getPos());
+        if (!hasWorld() || world.isClient()) return;
 
         for (PlayerEntity player : world.getPlayers()) {
-            ServerPlayNetworking.send((ServerPlayerEntity) player, SYNC_VARIANT, buf);
+            ServerPlayNetworking.send((ServerPlayerEntity) player, new SyncGenVariantPayload(getConsoleVariant().id(), getPos()));
         }
-    }
-
-    @Override
-    public void readNbt(NbtCompound nbt) {
-        if (nbt.contains("console")) {
-            Identifier console = new Identifier(nbt.getString("console"));
-            this.setConsoleSchema(console);
-        }
-
-        if (nbt.contains("variant")) {
-            Identifier variant = new Identifier(nbt.getString("variant"));
-            this.setVariant(variant);
-        }
-
-        super.readNbt(nbt);
     }
 }

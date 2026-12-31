@@ -92,8 +92,8 @@ public class InteractionSonicMode extends SonicMode {
             return;
         }
 
-        if (block instanceof ButtonBlock button) {
-            button.onUse(state, world, pos, player, player.getActiveHand(), blockHit);
+        if (block instanceof ButtonBlock) {
+            state.onUse(world, player, blockHit);
             return;
         }
     }

@@ -1203,12 +1203,12 @@ public class CrystallineConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        console.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        console.render(matrices, vertices, light, overlay, color);
     }
 
     @Override
-    public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+    public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         float delta = this.controlDelta();
         matrices.push();
         this.applyRootTransform(matrices);
@@ -1250,7 +1250,7 @@ public class CrystallineConsoleModel extends SimpleConsoleModel {
         float directionTargetDegrees = tardis.travel().destination().getRotation() * 22.5f;
         direction.roll = getLerpedDegrees(console, "direction", directionTargetDegrees, delta);
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

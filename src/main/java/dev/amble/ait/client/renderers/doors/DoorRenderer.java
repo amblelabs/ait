@@ -7,8 +7,10 @@ import dev.amble.ait.client.models.AnimatedModel;
 import dev.amble.ait.client.models.doors.CapsuleDoorModel;
 import dev.amble.ait.client.models.doors.exclusive.DoomDoorModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.client.util.ClientRenderPass;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.client.util.OffScreenCull;
 import dev.amble.ait.client.util.PortalClip;
 import dev.amble.ait.compat.DependencyChecker;
@@ -20,6 +22,8 @@ import dev.amble.ait.core.tardis.handler.BiomeHandler;
 import dev.amble.ait.data.datapack.DatapackConsole;
 import dev.amble.ait.data.schema.exterior.ClientExteriorVariantSchema;
 import dev.amble.ait.registry.impl.exterior.ClientExteriorVariantRegistry;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.MathHelper;
 import org.joml.Vector3f;
 
 import net.minecraft.block.BlockState;
@@ -70,8 +74,7 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(k + 180));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
             CapsuleDoorModel doorModel = new CapsuleDoorModel(CapsuleDoorModel.getTexturedModelData().createModel());
-            doorModel.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutout(ClientExteriorVariantRegistry.CAPSULE_DEFAULT.texture())),
-                    light, overlay, 1, 1, 1, 1);
+            doorModel.render(matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutout(ClientExteriorVariantRegistry.CAPSULE_DEFAULT.texture())), light, overlay);
             matrices.pop();
             return;
         }
@@ -116,8 +119,7 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
 
         if (!DependencyChecker.hasIris()) {
             model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, 1, 1,
-                    1, 1, tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ColorUtil.DEFAULT, tickDelta);
         }
 
         /*if (tardis.overgrown().overgrown().get())
@@ -145,11 +147,11 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
                 int p = n % o;
                 int q = (n + 1) % o;
                 float r = ((float)(MinecraftClient.getInstance().player.age % m)) / m;
-                float[] fs = SheepEntity.getRgbColor(DyeColor.byId(p));
-                float[] gs = SheepEntity.getRgbColor(DyeColor.byId(q));
-                s = fs[0] * (1f - r) + gs[0] * r;
-                t = fs[1] * (1f - r) + gs[1] * r;
-                u = fs[2] * (1f - r) + gs[2] * r;
+                int fs = SheepEntity.getRgbColor(DyeColor.byId(p));
+                int gs = SheepEntity.getRgbColor(DyeColor.byId(q));
+                s = MathHelper.lerp(r, ColorHelper.Argb.getRed(fs), ColorHelper.Argb.getRed(gs)) / 255f;
+                t = MathHelper.lerp(r, ColorHelper.Argb.getGreen(fs), ColorHelper.Argb.getGreen(gs)) / 255f;
+                u = MathHelper.lerp(r, ColorHelper.Argb.getBlue(fs), ColorHelper.Argb.getBlue(gs)) / 255f;
             } else {
                 float[] hs = new float[]{ 1.0f, 1.0f, 1.0f };
                 s = hs[0];
@@ -164,13 +166,12 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             float blue = alarms ? !power ? 0.01f : 0.3f : u;
 
             model.renderWithAnimations(tardis, entity, this.model.getPart(), matrices, vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())),
-                    0xf000f0, OverlayTexture.DEFAULT_UV, red, green, blue, colorAlpha, tickDelta);
+                    0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue, colorAlpha), tickDelta);
         }
 
         if (DependencyChecker.hasIris()) {
             model.renderWithAnimations(tardis, entity, model.getPart(), matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, 1, 1,
-                    1, 1, tickDelta);
+                    vertexConsumers.getBuffer(AITRenderLayers.getEntityTranslucentCull(texture)), light, overlay, ColorUtil.DEFAULT, tickDelta);
         }
 
         profiler.swap("biome");
@@ -182,7 +183,7 @@ public class DoorRenderer<T extends DoorBlockEntity> implements BlockEntityRende
             if (biomeTexture != null && !texture.equals(biomeTexture)) {
                 model.renderWithAnimations(tardis, entity, model.getPart(),
                         matrices, vertexConsumers.getBuffer(AITRenderLayers.getEntityCutoutNoCullZOffset(biomeTexture)),
-                        light, overlay, 1, 1, 1, 1, tickDelta);
+                        light, overlay, ColorUtil.DEFAULT, tickDelta);
             }
         }
 

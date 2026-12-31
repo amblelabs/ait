@@ -25,7 +25,7 @@ public class VersionCommand {
                == ==\\\\      ==||      ==||
               =======\\\\     ==||      ==||
              ##//   ##\\\\    ##||      ##||
-            ##//     ##\\\\ ######||    ##||""").copy().setStyle(Style.EMPTY.withFont(new Identifier("uniform")));
+            ##//     ##\\\\ ######||    ##||""").copy().setStyle(Style.EMPTY.withFont(Identifier.of("uniform")));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(literal(AITMod.MOD_ID).then(

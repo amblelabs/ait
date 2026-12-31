@@ -22,10 +22,10 @@ import dev.amble.ait.core.item.part.MachinePartItem;
 import dev.amble.lib.container.impl.ItemContainer;
 import dev.amble.lib.datagen.util.NoEnglish;
 import dev.amble.lib.item.AItemSettings;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 
+import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.*;
@@ -38,14 +38,6 @@ public class AITItems extends ItemContainer {
 
     @NoEnglish
     public static final Item MUG = new DrinkItem(new AItemSettings().maxCount(1));
-    public static final FoodComponent ZEITON_DUST_FOOD = new FoodComponent.Builder().hunger(4).saturationModifier(0.3f)
-            .statusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1000, 3), 1.0F)
-            .statusEffect(new StatusEffectInstance(AITStatusEffects.ZEITON_HIGH, 500, 1), 1.0F)
-            .statusEffect(new StatusEffectInstance(StatusEffects.WITHER, 500, 1), 0.5F)
-            .statusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 25, 1), 0.1F)
-            .statusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 45, 1), 0.7F)
-            .statusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 65, 1), 0.3F)
-            .build();
 
     // TARDIS
     @NoEnglish
@@ -53,12 +45,12 @@ public class AITItems extends ItemContainer {
             new AItemSettings().group(AITItemGroups.MAIN).fireproof().maxCount(1));
 
     @NoEnglish
-    public static final LinkableItem SIEGE_ITEM = new SiegeTardisItem(new FabricItemSettings().fireproof());
+    public static final LinkableItem SIEGE_ITEM = new SiegeTardisItem(new AItemSettings().fireproof());
 
     // Functional Items
     @NoEnglish
     public static final Item REMOTE_ITEM = new RemoteItem(
-            new AItemSettings().group(AITItemGroups.MAIN).maxCount(1).fireproof().maxDamageIfAbsent(300));
+            new AItemSettings().group(AITItemGroups.MAIN).maxCount(1).fireproof().maxDamage(300));
     @NoEnglish
     public static final Item ARTRON_COLLECTOR = new ArtronCollectorItem(
             new AItemSettings().group(AITItemGroups.MAIN).maxCount(1));
@@ -67,8 +59,8 @@ public class AITItems extends ItemContainer {
     public static final Item REPAIR_TOOL = new RepairToolItem(new AItemSettings().group(AITItemGroups.MAIN).maxCount(1).maxDamage(16));
     public static final Item PHONE = new PhoneItem(new AItemSettings().maxCount(1));
     @NoEnglish
-    public static final Item HAMMER = new HammerItem(3, -2.4F,
-            new AItemSettings().group(AITItemGroups.MAIN).maxCount(1).maxDamage(600));
+    public static final Item HAMMER = new HammerItem(new AItemSettings().group(AITItemGroups.MAIN).maxCount(1)
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 3, -2.4F)));
     public static final Item RESPIRATOR = new RenderableArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET,
             new AItemSettings().group(AITItemGroups.MAIN).maxCount(1).maxDamage(80), true);
     public static final Item FACELESS_RESPIRATOR = new RenderableArmorItem(ArmorMaterials.IRON,
@@ -121,7 +113,7 @@ public class AITItems extends ItemContainer {
     public static final Item CHARGED_ZEITON_CRYSTAL = new ChargedZeitonCrystalItem(
             new AItemSettings().group(AITItemGroups.MAIN).maxCount(1));
     public static final Item ZEITON_DUST = new Item(
-            new AItemSettings().food(ZEITON_DUST_FOOD));
+            new AItemSettings().food(AITFoodComponents.ZEITON_DUST_FOOD));
     public static final Item FOOD_CUBE = new Item(new AItemSettings().food(AITFoodComponents.FOOD_CUBE));
     public static final Item OVERCHARGED_FOOD_CUBE = new GlintItem(new AItemSettings().food(AITFoodComponents.OVERCHARGED_FOOD_CUBE).rarity(Rarity.EPIC));
     public static final Item SUPERHEATED_ZEITON = new Item(new AItemSettings().group(AITItemGroups.MAIN));
@@ -193,36 +185,21 @@ public class AITItems extends ItemContainer {
 
     // Music discs
     @NoEnglish
-    public static final Item TWO_THOUSAND_MUSIC_DISC = new MusicDiscItem(1, AITSounds.TWO_THOUSAND,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 196);
-
+    public static final Item TWO_THOUSAND_MUSIC_DISC = musicDisc("two_thousand");
     @NoEnglish
-    public static final Item STAGE_4_MUSIC_DISC = new MusicDiscItem(15, AITSounds.STAGE_4,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 240);
-
+    public static final Item STAGE_4_MUSIC_DISC = musicDisc("stage_4");
     @NoEnglish
-    public static final Item WONDERFUL_TIME_IN_SPACE_MUSIC_DISC = new MusicDiscItem(1, AITSounds.WONDERFUL_TIME_IN_SPACE,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 73);
-
+    public static final Item WONDERFUL_TIME_IN_SPACE_MUSIC_DISC = musicDisc("wonderful_time_in_space");
     @NoEnglish
-    public static final Item VENUS_MUSIC_DISC = new MusicDiscItem(1, AITSounds.VENUS_MUSIC,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 342);
-
+    public static final Item VENUS_MUSIC_DISC = musicDisc("venus");
     @NoEnglish
-    public static final Item GOOD_MAN_MUSIC_DISC = new MusicDiscItem(1, AITSounds.GOOD_MAN_MUSIC,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 342);
-
+    public static final Item GOOD_MAN_MUSIC_DISC = musicDisc("good_man");
     @NoEnglish
-    public static final Item AIT_THEME_MUSIC_DISC = new MusicDiscItem(1, AITSounds.AIT_THEME_MONO,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 180);
-
+    public static final Item AIT_THEME_MUSIC_DISC = musicDisc("ait_theme");
     @NoEnglish
-    public static final Item EARTH_MUSIC_DISC = new MusicDiscItem(1, AITSounds.EARTH_MUSIC,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 315);
-
+    public static final Item EARTH_MUSIC_DISC = musicDisc("earth");
     @NoEnglish
-    public static final Item CRASH_MUSIC_DISC = new MusicDiscItem(1, AITSounds.ARPALARM_MONO,
-            new AItemSettings().maxCount(1).rarity(Rarity.RARE), 69);
+    public static final Item CRASH_MUSIC_DISC = musicDisc("crash");
 
 
     // Block controls
@@ -252,6 +229,14 @@ public class AITItems extends ItemContainer {
             return currentMonth >= monthBegin && currentMonth <= monthEnd && currentDay >= dayBegin && currentDay <= dayEnd;
         }
     }
+
+    private static Item musicDisc(String song) {
+        return new Item(new AItemSettings()
+                .maxCount(1)
+                .rarity(Rarity.RARE)
+                .jukeboxPlayable(RegistryKey.of(RegistryKeys.JUKEBOX_SONG, AITMod.id(song))));
+    }
+
 
     public static boolean isInAdvent() {
         return getAdventDates(Calendar.DECEMBER, Calendar.JANUARY, 26, 6);

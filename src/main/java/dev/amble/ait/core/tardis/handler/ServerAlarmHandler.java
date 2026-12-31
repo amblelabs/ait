@@ -17,6 +17,7 @@ import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.Loyalty;
 import dev.amble.ait.data.properties.bool.BoolProperty;
 import dev.amble.ait.data.properties.bool.BoolValue;
+import dev.amble.ait.networking.payloads.HostileAlarmsPayload;
 import dev.drtheo.queue.api.ActionQueue;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -32,9 +33,6 @@ import net.minecraft.util.Identifier;
 
 // use this as reference for starting other looping sounds on the exterior
 public class ServerAlarmHandler extends KeyedTardisComponent implements TardisTickable {
-
-    public static final Identifier TOGGLE_HOSTILE_ALARMS = AITMod.id("toggle_hostile_alarms");
-
     public static final int CLOISTER_LENGTH_TICKS = 3 * 20;
 
     @Exclude
@@ -53,13 +51,9 @@ public class ServerAlarmHandler extends KeyedTardisComponent implements TardisTi
     private final BoolValue hostilePresence = HOSTILE_PRESENCE.create(this);
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(TOGGLE_HOSTILE_ALARMS, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            boolean bool = buf.readBoolean();
-
-            if (tardis == null)
-                return;
-
-            server.execute(() -> tardis.alarm().hostilePresence().set(bool));
+        ServerPlayNetworking.registerGlobalReceiver(HostileAlarmsPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis != null)
+                tardis.alarm().hostilePresence().set(payload.value());
         })));
     }
 

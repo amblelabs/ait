@@ -5,6 +5,7 @@ import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.item.SonicItem;
 import dev.amble.ait.core.item.sonic.SonicMode;
 import dev.amble.ait.data.schema.MachineRecipeSchema;
+import dev.amble.ait.networking.payloads.DisassembleMachinePayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -20,8 +21,6 @@ import net.minecraft.util.ClickType;
 import net.minecraft.util.Identifier;
 
 public class MachineItem extends Item {
-
-    public static final Identifier MACHINE_DISASSEMBLE = AITMod.id("machine_disassemble");
 
     public MachineItem(Settings settings) {
         super(settings);
@@ -47,10 +46,7 @@ public class MachineItem extends Item {
 
     @Environment(value = EnvType.CLIENT)
     public static void disassemble(ItemStack machine) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeItemStack(machine.copyWithCount(1));
-
-        ClientPlayNetworking.send(MACHINE_DISASSEMBLE, data);
+        ClientPlayNetworking.send(new DisassembleMachinePayload(machine.copyWithCount(1)));
         machine.decrement(1);
     }
 

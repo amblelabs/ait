@@ -21,6 +21,7 @@ import dev.amble.ait.data.properties.bool.BoolProperty;
 import dev.amble.ait.data.properties.bool.BoolValue;
 import dev.amble.ait.data.properties.integer.IntProperty;
 import dev.amble.ait.data.properties.integer.IntValue;
+import dev.amble.ait.networking.payloads.LeaveBehindPayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -76,13 +77,7 @@ public abstract class TravelHandlerBase extends KeyedTardisComponent implements 
     protected int hammerUses = 0;
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(TOGGLE_LEAVE_BEHIND, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            boolean bool = buf.readBoolean();
-
-            if (tardis == null) return;
-
-            server.execute(() -> tardis.travel().leaveBehind().set(bool));
-        })));
+        ServerPlayNetworking.registerGlobalReceiver(LeaveBehindPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {if (tardis != null) tardis.travel().leaveBehind().set(payload.leaveBehind());})));
     }
 
     public TravelHandlerBase(Id id) {

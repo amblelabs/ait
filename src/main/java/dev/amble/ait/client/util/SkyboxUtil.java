@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.renderers.VortexRender;
+import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.module.planet.client.renderers.CelestialBodyRenderer;
@@ -32,7 +33,6 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 
-
 public class SkyboxUtil extends WorldRenderer {
     private static final Identifier TARDIS_SKY = AITMod.id("textures/environment/tardis_sky.png");
     private static final Identifier SUN = AITMod.id("textures/environment/tardis_star.png");
@@ -50,12 +50,12 @@ public class SkyboxUtil extends WorldRenderer {
         matrices.push();
         float scale = 100f;
         float zOffset = 500 * scale;
-        float delta = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        float delta = getAnimationTime();
         if (!tardis.travel().autopilot() && tardis.travel().getState() != TravelHandlerBase.State.LANDED)
-            matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees((delta) * (tardis.travel().speed() * 0.7f)));
+            matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(delta * (tardis.travel().speed() * 0.7f)));
         if (!tardis.crash().isNormal())
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((delta)));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((delta) * (tardis.travel().speed() + 1)));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(delta));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(delta * (tardis.travel().speed() + 1)));
         matrices.translate(0, 0, zOffset);
         matrices.scale(scale, scale, scale);
 
@@ -69,7 +69,7 @@ public class SkyboxUtil extends WorldRenderer {
         matrices.push();
         float scale = 100f;
         float zOffset = 500 * scale;
-        float delta = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        float delta = getAnimationTime();
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(delta));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(delta));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(delta));
@@ -82,6 +82,11 @@ public class SkyboxUtil extends WorldRenderer {
         matrices.pop();
     }
 
+    private static float getAnimationTime() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.getRenderTickCounter().getTickDelta(true) + client.player.age;
+    }
+
     public static void renderTardisSky(MatrixStack matrices) {
         RenderSystem.enableBlend();
         RenderSystem.depthMask(false);
@@ -90,7 +95,6 @@ public class SkyboxUtil extends WorldRenderer {
         RenderSystem.setShaderTexture(0, TARDIS_SKY);
 
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         for (int i = 0; i < 6; i++) {
             matrices.push();
@@ -102,36 +106,32 @@ public class SkyboxUtil extends WorldRenderer {
             }
 
             Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-
-            bufferBuilder.vertex(matrix4f, -100.0f, -100.0f, -100.0f).texture(0.0f, 0.0f).color(40, 40, 40, 255).next();
-
-            bufferBuilder.vertex(matrix4f, -100.0f, -100.0f, 100.0f).texture(0.0f, 16.0f).color(40, 40, 40, 255).next();
-
-            bufferBuilder.vertex(matrix4f, 100.0f, -100.0f, 100.0f).texture(16.0f, 16.0f).color(40, 40, 40, 255).next();
-
-            bufferBuilder.vertex(matrix4f, 100.0f, -100.0f, -100.0f).texture(16.0f, 0.0f).color(40, 40, 40, 255).next();
-
-            tessellator.draw();
+            BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(matrix4f, -100, -100, -100).texture(0, 0).color(40, 40, 40, 255);
+            bufferBuilder.vertex(matrix4f, -100, -100, 100).texture(0, 16).color(40, 40, 40, 255);
+            bufferBuilder.vertex(matrix4f, 100, -100, 100).texture(16, 16).color(40, 40, 40, 255);
+            bufferBuilder.vertex(matrix4f, 100, -100, -100).texture(16, 0).color(40, 40, 40, 255);
+            BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
             matrices.pop();
         }
 
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
     }
+
     public static void renderMoonSky(MatrixStack matrices, Runnable fogCallback, VertexBuffer starsBuffer, ClientWorld world, float tickDelta, Matrix4f projectionMatrix) {
         renderMoonSky(0, matrices, fogCallback, starsBuffer, world, tickDelta, projectionMatrix);
     }
+
     public static void renderMoonSky(float tallDrinkOfWater, MatrixStack matrices, Runnable fogCallback, VertexBuffer starsBuffer, ClientWorld world, float tickDelta, Matrix4f projectionMatrix) {
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-405f));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(world.getSkyAngle(tickDelta) * 360.0f + 300f));
         matrices.scale(100, 100, 100);
 
-        drawSpace(tessellator, bufferBuilder, matrices);
+        drawSpace(tessellator, matrices);
 
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0f));
@@ -154,20 +154,22 @@ public class SkyboxUtil extends WorldRenderer {
         matrices.pop();
         matrices.pop();
 
-        // Planet Rendering
         Vec3d cameraPos = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
         float sunAngle = unfixedSkyAngle(world, tickDelta) * MathHelper.TAU;
         matrices.push();
         renderStarBody(false, matrices, SUN,
-                cameraPos.add(-295 * MathHelper.sin(sunAngle), 295 * MathHelper.cos(sunAngle), 0), new
-                        Vector3f(12f, 12f, 12f),
+                cameraPos.add(-295 * MathHelper.sin(sunAngle), 295 * MathHelper.cos(sunAngle), 0),
+                new Vector3f(12f, 12f, 12f),
                 new Vector3f(12, 45, 0),
                 true,
-                new Vector3f(0.3f, 0.15f, 0.01f));
+                ColorUtil.packColor(0.3f, 0.15f, 0.01f, 1));
 
-        renderSkyBody(tallDrinkOfWater + (Direction.fromRotation(tallDrinkOfWater).equals(Direction.WEST) || Direction.fromRotation(tallDrinkOfWater).equals(Direction.EAST) ? -90f : 90f), false, matrices, AITMod.id("textures/environment/earth.png"),
-                new Vec3d(cameraPos.getX() - 530, cameraPos.getY() + 40, cameraPos.getZ() + 10), new
-                        Vector3f(76f, 76f, 76f),
+        Direction facing = Direction.fromRotation(tallDrinkOfWater);
+        float offset = facing == Direction.WEST || facing == Direction.EAST ? -90f : 90f;
+
+        renderSkyBody(tallDrinkOfWater + offset, false, matrices, AITMod.id("textures/environment/earth.png"),
+                new Vec3d(cameraPos.getX() - 530, cameraPos.getY() + 40, cameraPos.getZ() + 10),
+                new Vector3f(76f, 76f, 76f),
                 new Vector3f(-22.5f, 45f, 0), true, true,
                 new Vector3f(0.18f, 0.35f, 0.60f));
         RenderSystem.depthMask(true);
@@ -176,48 +178,39 @@ public class SkyboxUtil extends WorldRenderer {
     }
 
     public static void renderMarsSky(MatrixStack matrices, Runnable fogCallback, VertexBuffer starsBuffer, ClientWorld world, float tickDelta, Matrix4f projectionMatrix, CallbackInfo ci) {
-        float q;
-        float p;
-        float o;
-        float k;
-        float i;
         fogCallback.run();
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        Vec3d vec3d = world.getSkyColor(MinecraftClient.getInstance().gameRenderer.getCamera().getPos(), tickDelta);
-        float f = (float)vec3d.x;
-        float g = (float)vec3d.y;
-        float h = (float)vec3d.z;
-        BackgroundRenderer.setFogBlack();
+        Vec3d skyColor = world.getSkyColor(MinecraftClient.getInstance().gameRenderer.getCamera().getPos(), tickDelta);
+        BackgroundRenderer.applyFogColor();
         RenderSystem.depthMask(false);
-        RenderSystem.setShaderColor(f, g, h, 1.0f);
+        RenderSystem.setShaderColor((float) skyColor.x, (float) skyColor.y, (float) skyColor.z, 1.0f);
         VertexBuffer.unbind();
         RenderSystem.enableBlend();
+
         float[] fs = world.getDimensionEffects().getFogColorOverride(world.getSkyAngle(tickDelta), tickDelta);
         if (fs != null) {
             RenderSystem.setShader(GameRenderer::getPositionColorProgram);
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0f));
-            i = MathHelper.sin(world.getSkyAngleRadians(tickDelta)) < 0.0f ? 180.0f : 0.0f;
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i));
+            float flip = MathHelper.sin(world.getSkyAngleRadians(tickDelta)) < 0.0f ? 180.0f : 0.0f;
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(flip));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0f));
-            float j = fs[0];
-            k = fs[1];
-            float l = fs[2];
+
             Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-            bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
-            bufferBuilder.vertex(matrix4f, 0.0f, 100.0f, 0.0f).color(j, k, l, fs[3]).next();
-            int m = 16;
+            BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
+            bufferBuilder.vertex(matrix4f, 0, 100, 0).color(fs[0], fs[1], fs[2], fs[3]);
+
             for (int n = 0; n <= 16; ++n) {
-                o = (float)n * ((float)Math.PI * 2) / 16.0f;
-                p = MathHelper.sin(o);
-                q = MathHelper.cos(o);
-                bufferBuilder.vertex(matrix4f, p * 120.0f, q * 120.0f, -q * 40.0f * fs[3]).color(fs[0], fs[1], fs[2], 0.0f).next();
+                float angle = n * MathHelper.TAU / 16.0f;
+                float sin = MathHelper.sin(angle);
+                float cos = MathHelper.cos(angle);
+                bufferBuilder.vertex(matrix4f, sin * 120, cos * 120, -cos * 40 * fs[3]).color(fs[0], fs[1], fs[2], 0);
             }
             BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
             matrices.pop();
         }
+
         RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_CONSTANT_ALPHA, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO);
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-405f));
@@ -229,12 +222,11 @@ public class SkyboxUtil extends WorldRenderer {
         else
             RenderSystem.setShaderColor(0.8f, 1.0f, 1.0f, 0.1f);
         SpaceSkyRenderer cubeMap = new SpaceSkyRenderer(AITMod.id("textures/environment/space_sky/panorama"));
-        cubeMap.draw(tessellator, bufferBuilder, matrices);
+        cubeMap.draw(tessellator, matrices);
         RenderSystem.setShaderColor(1, 1, 1, 1f);
 
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0f));
-        //matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(world.getSkyAngle(tickDelta) * 360.0f));
         BackgroundRenderer.clearFog();
 
         starsBuffer.bind();
@@ -252,18 +244,18 @@ public class SkyboxUtil extends WorldRenderer {
 
         matrices.pop();
         matrices.push();
-        i = 1.0f;
         if (fs != null)
-            RenderSystem.setShaderColor(fs[0] + 0.45f, fs[1] + 0.45f, fs[2] + 0.45f, i);
+            RenderSystem.setShaderColor(fs[0] + 0.45f, fs[1] + 0.45f, fs[2] + 0.45f, 1.0f);
         else
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, i);
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         Vec3d cameraPos = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
         float sunAngle = world.getSkyAngleRadians(tickDelta);
         renderStarBody(false, matrices, SUN,
-                cameraPos.add(-250 * MathHelper.sin(sunAngle), 250 * MathHelper.cos(sunAngle), 0), new
-                        Vector3f(6f, 6f, 6f),
+                cameraPos.add(-250 * MathHelper.sin(sunAngle),
+                        250 * MathHelper.cos(sunAngle), 0),
+                new Vector3f(6f, 6f, 6f),
                 new Vector3f(45, 12, 12), false,
-                new Vector3f(0f, 0.03f, 0.03f));
+                ColorUtil.DEFAULT);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
         matrices.pop();
@@ -276,14 +268,13 @@ public class SkyboxUtil extends WorldRenderer {
         RenderSystem.enableBlend();
         RenderSystem.depthMask(false);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
 
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-405f));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(300f));
         matrices.scale(100, 100, 100);
 
-        drawSpace(tessellator, bufferBuilder, matrices);
+        drawSpace(tessellator, matrices);
 
         RenderSystem.depthMask(false);
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
@@ -313,8 +304,7 @@ public class SkyboxUtil extends WorldRenderer {
                 new Vector3f(1000f, 1000f, 1000f),
                 new Vector3f(12, 45, 0),
                 true,
-                new Vector3f(0.1f, 0.05f, 0.0f));
-
+                ColorUtil.packColor(0.1f, 0.05f, 0.0f, 1));
 
         for (SolarSystem system : Space.getInstance().systems) {
             RenderSystem.depthMask(true);
@@ -327,21 +317,9 @@ public class SkyboxUtil extends WorldRenderer {
             }
         }
 
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1, 1, 1, 1);
-    }
-
-    /**
-     * Renders a celestial body in space.
-     */
-
-    private static void renderSkyBody(boolean isTardisSkybox, MatrixStack matrices, Identifier texture, Vec3d position, Vector3f scale, Vector3f rotation, boolean clouds, boolean atmosphere, Vector3f color) {
-        matrices.push();
-        CelestialBodyRenderer.renderComprehendableBody(isTardisSkybox, position, scale, rotation, texture, true, clouds, atmosphere, color, false);
-        matrices.pop();
     }
 
     private static void renderSkyBody(float rotationOf, boolean isTardisSkybox, MatrixStack matrices, Identifier texture, Vec3d position, Vector3f scale, Vector3f rotation, boolean clouds, boolean atmosphere, Vector3f color) {
@@ -356,7 +334,7 @@ public class SkyboxUtil extends WorldRenderer {
         matrices.pop();
     }
 
-    private static void renderStarBody(boolean isTardisSkybox, MatrixStack matrices, Identifier texture, Vec3d position, Vector3f scale, Vector3f rotation, boolean atmosphere, Vector3f color) {
+    private static void renderStarBody(boolean isTardisSkybox, MatrixStack matrices, Identifier texture, Vec3d position, Vector3f scale, Vector3f rotation, boolean atmosphere, int color) {
         matrices.push();
         CelestialBodyRenderer.renderStarBody(isTardisSkybox, position, scale, rotation, texture, atmosphere, color);
         matrices.pop();
@@ -368,10 +346,10 @@ public class SkyboxUtil extends WorldRenderer {
         return (float) (time * 2.0 + eased) / 3.0f;
     }
 
-    private static void drawSpace(Tessellator tessellator, BufferBuilder bufferBuilder, MatrixStack matrices) {
+    private static void drawSpace(Tessellator tessellator, MatrixStack matrices) {
         RenderSystem.setShaderColor(0.25f, 0.25f, 0.25f, 1);
         SpaceSkyRenderer cubeMap = new SpaceSkyRenderer(AITMod.id("textures/environment/space_sky/panorama"));
-        cubeMap.draw(tessellator, bufferBuilder, matrices);
+        cubeMap.draw(tessellator, matrices);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1);
     }
 }

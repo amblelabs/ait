@@ -85,14 +85,14 @@ public class HandlesModel extends Model {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        handles.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        handles.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     public void render(@Nullable ClientWorld world, @Nullable LivingEntity entity, ItemStack stack, MatrixStack matrices, VertexConsumerProvider provider, int light, int overlay, int seed) {
-        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(TEXTURE)), light, overlay, 1, 1, 1, 1);
-        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(EMISSION)), 0xf000f0, overlay, 1, 1, 1, 1);
+        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutout(TEXTURE)), light, overlay);
+        this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(EMISSION)), 0xf000f0, overlay);
         if (entity instanceof PlayerEntity player && player.isSneaking())
-            this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(MOUTH)), 0xf000f0, overlay, 1, 1, 1, 1);
+            this.render(matrices, provider.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(MOUTH)), 0xf000f0, overlay);
     }
 }

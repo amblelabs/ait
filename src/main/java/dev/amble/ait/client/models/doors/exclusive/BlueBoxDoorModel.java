@@ -92,14 +92,12 @@ public class BlueBoxDoorModel extends DoorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
-        box.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        box.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity doorEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+    public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity doorEntity, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         float maxRot = 80f;
         this.left_door2.yaw = (float) Math.toRadians(maxRot*leftRot(tardis.door(), tickDelta));
         this.right_door2.yaw = (float) -Math.toRadians(maxRot*rightRot(tardis.door(), tickDelta));
@@ -109,7 +107,7 @@ public class BlueBoxDoorModel extends DoorModel {
         matrices.translate(0, -1.5, 0.1);
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(180));
 
-        super.renderWithAnimations(tardis, doorEntity, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+        super.renderWithAnimations(tardis, doorEntity, root, matrices, vertices, light, overlay, color, tickDelta);
         matrices.pop();
     }
 

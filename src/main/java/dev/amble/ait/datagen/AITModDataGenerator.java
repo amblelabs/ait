@@ -85,7 +85,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
 
     public void generateRecipes(FabricDataGenerator.Pack pack) {
         pack.addProvider((((output, registriesFuture) -> {
-            AITRecipeProvider provider = new AITRecipeProvider(output);
+            AITRecipeProvider provider = new AITRecipeProvider(output, registriesFuture);
 
             ModuleRegistry.instance().iterator().forEachRemaining(module -> module.getDataGenerator()
                     .ifPresent(gen -> gen.recipes(provider)));
@@ -156,7 +156,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
             provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(AITItems.ZEITON_SHARD),
                             RecipeCategory.MISC, AITItems.SUPERHEATED_ZEITON, 0.2f, 500)
                     .criterion(hasItem(AITItems.ZEITON_SHARD), conditionsFromItem(AITItems.ZEITON_SHARD)),
-            new Identifier("ait", "superheated_zeiton_from_zeiton_shard_blasting"));
+            Identifier.of("ait", "superheated_zeiton_from_zeiton_shard_blasting"));
 
             provider.addShapedRecipe(
                     ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, AITBlocks.ZEITON_BLOCK, 1)
@@ -777,7 +777,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
 
     public AmbleLanguageProvider addEnglishTranslations(FabricDataOutput output,
                                                           CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
-        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, languageType);
+        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, registriesFuture, languageType);
 
         provider.translateBlocks(AITBlocks.class);
         provider.translateItems(AITItems.class);
@@ -1845,7 +1845,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
         provider.addTranslation("tardis.message.interiorchange.warning",
                 "ARS initiated, console room is being reconfigured, please vacate the interior!");
         provider.addTranslation("tardis.message.interiorchange.subsystems_enabled",
-                "TARDIS has %s subsystems enabled. Are you sure you want to do this?");
+                "TARDIS has %s subsystems enabled. Are you sure you want to do this? If not, Activate alarms to cancel reconfig!");
         provider.addTranslation("tardis.message.interiorchange.not_enough_plasmic_material", "Not enough Plasmic Material for shell: %s / 8");
         provider.addTranslation("tardis.message.interiorchange.regenerating", "Interior Reconfiguration in %s seconds");
         // Landing Pad
@@ -1949,9 +1949,8 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
      * @param languageType     The language type.
      * @return The AmbleLanguageProvider.
      */
-    public AmbleLanguageProvider addFrenchTranslations(FabricDataOutput output,
-                                                     CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
-        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, languageType);
+    public AmbleLanguageProvider addFrenchTranslations(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
+        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, registriesFuture, languageType);
 
         provider.addTranslation(AITItemGroups.MAIN, "Adventures In Time");
         provider.addTranslation(AITItems.TARDIS_ITEM, "TARDIS");
@@ -2069,7 +2068,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
      */
     public AmbleLanguageProvider addSpanishTranslations(FabricDataOutput output,
                                                       CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
-        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, languageType);
+        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, registriesFuture, languageType);
 
         provider.addTranslation("achievement.ait.description.attack_eyebrows", "¡Es un ascensor!");
         provider.addTranslation("achievement.ait.description.bonding", "Alcanza la lealtad 'Piloto' por primera vez.");
@@ -3134,7 +3133,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
 
     public AmbleLanguageProvider addGermanTranslations(FabricDataOutput output,
                                                      CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
-        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, languageType);
+        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, registriesFuture, languageType);
 
         provider.addTranslation(AITItemGroups.MAIN, "Abenteuer in der Zeit");
         provider.addTranslation(AITItems.TARDIS_ITEM, "TARDIS");
@@ -3250,7 +3249,7 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
 
     public AmbleLanguageProvider addPortugueseTranslations(FabricDataOutput output,
                                                          CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, LanguageType languageType) {
-        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, languageType);
+        AmbleLanguageProvider provider = new AmbleLanguageProvider(output, registriesFuture, languageType);
         provider.addTranslation("tardis.message.control.telepathic.home_updated", "Local de origem da TARDIS alterado.");
         provider.addTranslation("tardis.message.control.telepathic.home_denied", "A TARDIS recusa-se a mudar sua casa para você. Nível de lealdade PILOT necessário.");
         provider.addTranslation("tardis.message.control.telepathic.home_denied_nether", "A TARDIS rejeita o Nether como casa. Nível de lealdade OWNER necessário.");
@@ -3399,13 +3398,13 @@ public class AITModDataGenerator implements DataGeneratorEntrypoint {
     }
 
     public void generate_RU_RU_Language(FabricDataGenerator.Pack pack) {
-        pack.addProvider(((output, registriesFuture) -> new AmbleLanguageProvider(output, LanguageType.RU_RU))); // ru_ru
+        pack.addProvider(((output, registriesFuture) -> new AmbleLanguageProvider(output, registriesFuture, LanguageType.RU_RU))); // ru_ru
         // (Russian
         // Russia)
     }
 
     public void generate_UK_UA_Language(FabricDataGenerator.Pack pack) {
-        pack.addProvider(((output, registriesFuture) -> new AmbleLanguageProvider(output, LanguageType.UK_UA))); // uk_ua
+        pack.addProvider(((output, registriesFuture) -> new AmbleLanguageProvider(output, registriesFuture, LanguageType.UK_UA))); // uk_ua
         // (Ukrainian
         // Ukraine)
     }

@@ -2,9 +2,7 @@ package dev.amble.ait.core.item;
 
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenTexts;
@@ -26,8 +24,8 @@ public class KeySmithingTemplateItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
         tooltip.add(Text.translatable("message.ait.keysmithing.upgrade").formatted(TITLE_FORMATTING));
         tooltip.add(ScreenTexts.EMPTY);
         tooltip.add(Text.translatable("message.ait.keysmithing.key").formatted(TITLE_FORMATTING));

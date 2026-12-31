@@ -11,8 +11,10 @@ import dev.amble.ait.core.tardis.control.Control;
 import dev.amble.ait.data.Waypoint;
 import dev.amble.ait.module.gun.core.item.StaserBoltMagazine;
 
+import net.minecraft.block.jukebox.JukeboxSong;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.MusicDiscItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -46,27 +48,27 @@ public class ConsolePortControl extends Control {
 
         ItemStack itemStack = player.getMainHandStack();
 
-        if (itemStack.isIn(AITTags.Items.INSERTABLE_DISCS) || itemStack.getItem() instanceof MusicDiscItem) {
+        if (itemStack.isIn(AITTags.Items.INSERTABLE_DISCS) || itemStack.contains(DataComponentTypes.JUKEBOX_PLAYABLE)) {
             if (!tardis.extra().getInsertedDisc().isEmpty()) return Result.FAILURE;
 
             tardis.extra().setInsertedDisc(itemStack.copy());
-            if (itemStack.getItem() instanceof MusicDiscItem musicDisc) {
-                currentMusic = musicDisc.getSound();
+
+            JukeboxSong.getSongEntryFromStack(world.getRegistryManager(), itemStack).ifPresent(song -> {
+                currentMusic = song.value().soundEvent().value();
                 world.playSound(null, console, currentMusic, SoundCategory.RECORDS, 6f, 1);
-            }
+            });
             player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 
             return Result.SUCCESS;
         }
 
         if (itemStack.getItem() instanceof StaserBoltMagazine) {
-            NbtCompound nbt = itemStack.getOrCreateNbt();
-            double currentFuel = nbt.getDouble(StaserBoltMagazine.FUEL_KEY);
+            double currentFuel = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt().getDouble(StaserBoltMagazine.FUEL_KEY);
             double maxFuel = StaserBoltMagazine.MAX_FUEL;
 
             if (currentFuel < maxFuel) {
                 double newFuel = Math.min(currentFuel + 500, maxFuel);
-                nbt.putDouble(StaserBoltMagazine.FUEL_KEY, newFuel);
+                NbtComponent.set(DataComponentTypes.CUSTOM_DATA, itemStack, nbt -> nbt.putDouble(StaserBoltMagazine.FUEL_KEY, newFuel));
                 tardis.removeFuel(500);
 
                 TardisDesktop.playSoundAtConsole(world, console, AITSounds.SLOT_IN, SoundCategory.PLAYERS, 6f, 1);
@@ -85,7 +87,7 @@ public class ConsolePortControl extends Control {
             TardisDesktop.playSoundAtConsole(world, console, AITSounds.SLOT_IN, SoundCategory.PLAYERS, 6f, 1);
             return Result.SUCCESS_ALT;
         } else if(itemStack.getItem() instanceof ControlDiscItem) {
-            NbtCompound stackNbt = itemStack.getOrCreateNbt();
+            NbtCompound stackNbt = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
             if (stackNbt.get(ControlDiscItem.POS_KEY) == null) return Result.FAILURE;
             // We're going to set both cartridge and disc booleans just for parity
             tardis.waypoint().setIsDisc();

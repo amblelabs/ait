@@ -174,9 +174,9 @@ public class OverloadSonicMode extends SonicMode {
             forceRedstonePower(world, pos, state, 5 * 20);
         }
         else if (block instanceof LeverBlock lever) {
-            lever.togglePower(state, world, pos);
+            lever.togglePower(state, world, pos, player);
         }
-        else if (block instanceof AbstractGlassBlock || block instanceof PaneBlock) {
+        else if (block instanceof TransparentBlock || block instanceof PaneBlock) {
             breakBlock(world, pos, user, state, blockHit);
         }
         else if (canLight(ticks) && block instanceof TntBlock) {
@@ -215,7 +215,7 @@ public class OverloadSonicMode extends SonicMode {
     }
 
     private void activateBlock(ServerWorld world, BlockPos pos, LivingEntity user, BlockState state, BlockHitResult hit) {
-        state.onUse(world, (PlayerEntity) user, user.getActiveHand(), hit);
+        state.onUse(world, (PlayerEntity) user, hit);
         playFx(world, pos);
     }
 

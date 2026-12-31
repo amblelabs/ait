@@ -26,28 +26,27 @@ public class DoomExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        doom.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        doom.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.translate(0, -1.05f, 0);
         matrices.scale(0.7f, 0.7f, 0.7f);
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.translate(0, -1.05f, 0);
         matrices.scale(0.7f, 0.7f, 0.7f);
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
@@ -57,7 +56,7 @@ public class DoomExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
 
     }
 }

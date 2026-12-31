@@ -24,6 +24,7 @@ import dev.amble.ait.mixin.lookup.EntityTrackingSectionAccessor;
 import dev.amble.ait.mixin.lookup.SectionedEntityCacheAccessor;
 import dev.amble.ait.mixin.lookup.SimpleEntityLookupAccessor;
 import dev.amble.ait.mixin.lookup.WorldInvoker;
+import dev.amble.ait.networking.payloads.*;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.amble.lib.data.DirectedBlockPos;
 import dev.amble.lib.util.ServerLifecycleHooks;
@@ -65,12 +66,6 @@ import net.minecraft.world.explosion.ExplosionBehavior;
 @SuppressWarnings("unused")
 public class TardisUtil {
 
-    public static final Identifier REGION_LANDING_CODE = AITMod.id("region_landing_code");
-    public static final Identifier SNAP = AITMod.id("snap");
-    public static final Identifier FLYING_SPEED = AITMod.id("flying_speed");
-    public static final Identifier TOGGLE_ANTIGRAVS = AITMod.id("toggle_antigravs");
-    public static final Identifier PHASE = AITMod.id("phase");
-    public static final Identifier DOOR_TRANSITION = AITMod.id("door_transition");
     public static final ExplosionBehavior EXPLOSION_BEHAVIOR = new ExplosionBehavior() {
         @Override
         public boolean canDestroyBlock(Explosion explosion, BlockView world, BlockPos pos, BlockState state, float power) {
@@ -91,80 +86,59 @@ public class TardisUtil {
     }
 
     public static void init() {
-        ServerPlayNetworking.registerGlobalReceiver(SNAP, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            ServerTardisManager.getInstance().getTardis(server, uuid, tardis -> {
-                Loyalty loyalty = tardis.loyalty().get(player);
+        ServerPlayNetworking.registerGlobalReceiver(SnapPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
 
-                if (tardis.flight().isFlying()) {
-                    return;
-                }
-
-                if (!loyalty.isOf(Loyalty.Type.PILOT))
+            ServerTardisManager.getInstance().getTardis(player.getServer(), payload.tardis(), tardis -> {
+                if (tardis.flight().isFlying() || !tardis.loyalty().get(player).isOf(Loyalty.Type.PILOT))
                     return;
 
                 player.getWorld().playSound(null, player.getBlockPos(), AITSounds.SNAP, SoundCategory.PLAYERS, 4f, 1f);
 
                 BlockPos exteriorPos = tardis.travel().position().getPos();
-
                 BlockPos pos = TardisServerWorld.isTardisDimension(player.getServerWorld())
                         ? tardis.getDesktop().getDoorPos().getPos()
                         : exteriorPos;
 
-                if ((player.squaredDistanceTo(exteriorPos.getX(), exteriorPos.getY(), exteriorPos.getZ())) > 200
-                        && (tardis.hasWorld() && player.getWorld() != tardis.world()))
+                if (player.squaredDistanceTo(exteriorPos.getX(), exteriorPos.getY(), exteriorPos.getZ()) > 200
+                        && tardis.hasWorld() && player.getWorld() != tardis.world())
                     return;
 
-                server.execute(() -> {
+                player.getServer().execute(() -> {
                     if (!player.isSneaking()) {
                         tardis.door().interact(player.getServerWorld(), null, player);
-                    } else {
-                        boolean isLocked = tardis.door().locked();
-                        tardis.door().interactToggleLock(player);
-                        player.getWorld().playSound(
-                                null,
-                                pos,
-                                isLocked ? AITSounds.REMOTE_UNLOCK : AITSounds.REMOTE_LOCK,
-                                SoundCategory.BLOCKS,
-                                1.0F,
-                                1.0F
-                        );
+                        return;
                     }
+
+                    boolean isLocked = tardis.door().locked();
+                    tardis.door().interactToggleLock(player);
+                    player.getWorld().playSound(null, pos, isLocked ? AITSounds.REMOTE_UNLOCK : AITSounds.REMOTE_LOCK,
+                            SoundCategory.BLOCKS, 1.0F, 1.0F);
                 });
             });
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(FLYING_SPEED, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            String direction = buf.readString();
-            server.execute(() -> {
-                Tardis tardis = getPilotedTardis(player, uuid);
-                if (tardis == null) return;
-                switch (direction) {
-                    case "up":
-                        tardis.travel().increaseSpeed();
-                        break;
-                    case "down":
-                        tardis.travel().decreaseSpeed();
-                        break;
-                }
-            });
+        ServerPlayNetworking.registerGlobalReceiver(FlyingSpeedPayload.ID, (payload, context) -> {
+            Tardis tardis = getPilotedTardis(context.player(), payload.tardis());
+            if (tardis == null) return;
+
+            switch (payload.direction()) {
+                case "up" -> tardis.travel().increaseSpeed();
+                case "down" -> tardis.travel().decreaseSpeed();
+            }
         });
-        ServerPlayNetworking.registerGlobalReceiver(TOGGLE_ANTIGRAVS, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            server.execute(() -> {
-                Tardis tardis = getPilotedTardis(player, uuid);
-                if (tardis == null) return;
+
+        ServerPlayNetworking.registerGlobalReceiver(ToggleAntigravsPayload.ID, (payload, context) -> {
+            Tardis tardis = getPilotedTardis(context.player(), payload.tardis());
+            if (tardis != null)
                 tardis.travel().antigravs().toggle();
-            });
         });
-        ServerPlayNetworking.registerGlobalReceiver(PHASE, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            server.execute(() -> {
-                Tardis tardis = getPilotedTardis(player, uuid);
-                if (tardis == null) return;
+
+        ServerPlayNetworking.registerGlobalReceiver(PhasePayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            Tardis tardis = getPilotedTardis(player, payload.tardis());
+            if (tardis != null)
                 ((FlightTardisEntity) player.getVehicle()).startPhase(player, tardis);
-            });
         });
     }
 
@@ -353,9 +327,7 @@ public class TardisUtil {
             if (entity instanceof ServerPlayerEntity player) {
                 float lookYaw = player.getYaw() - turnDegrees;
 
-                PacketByteBuf buf = PacketByteBufs.create();
-                buf.writeFloat(-turnDegrees);
-                ServerPlayNetworking.send(player, DOOR_TRANSITION, buf);
+                ServerPlayNetworking.send(player, new DoorTransitionPayload(-turnDegrees));
 
                 WorldUtil.teleportToWorld(player, world, to, lookYaw, player.getPitch());
             } else {
@@ -365,7 +337,7 @@ public class TardisUtil {
                     entity.refreshPositionAndAngles(to.x, to.y, to.z, yaw, entity.getPitch());
                 } else {
                     if (entity instanceof MobEntity mob && mob.isLeashed()
-                            && (mob.getHoldingEntity() == null || mob.getHoldingEntity().getWorld() != world))
+                            && (mob.getLeashHolder() == null || mob.getLeashHolder().getWorld() != world))
                         mob.detachLeash(true, true);
 
                     entity.teleport(world, to.x, to.y, to.z, Set.of(), yaw, entity.getPitch());
@@ -493,7 +465,7 @@ public class TardisUtil {
         BlockPos pos = tardis.getDesktop().getDoorPos().getPos();
 
         return serverTardis.world().getEntitiesByClass(LivingEntity.class,
-                new Box(pos.north(area).east(area).up(area), pos.south(area).west(area).down(area)), (e) -> true);
+                new Box(pos.north(area).east(area).up(area).toCenterPos(), pos.south(area).west(area).down(area).toCenterPos()), (e) -> true);
     }
 
     public static List<Entity> getEntitiesInInterior(Tardis tardis, int area) {
@@ -506,7 +478,7 @@ public class TardisUtil {
         BlockPos pos = directedPos.getPos();
 
         return serverTardis.world().getEntitiesByClass(Entity.class,
-                new Box(pos.north(area).east(area).up(area), pos.south(area).west(area).down(area)), e -> true);
+                new Box(pos.north(area).east(area).up(area).toCenterPos(), pos.south(area).west(area).down(area).toCenterPos()), e -> true);
     }
 
     public static List<LivingEntity> getLivingEntitiesInInterior(ServerTardis tardis) {

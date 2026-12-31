@@ -5,10 +5,12 @@ import java.util.List;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.tardis.handler.distress.DistressCall;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.item.tooltip.TooltipType;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -27,7 +29,7 @@ public class HypercubeItem extends Item {
     private static final String DISTRESS_CALL_KEY = "DistressCall";
 
     public HypercubeItem(Settings settings) {
-        super(settings.maxDamageIfAbsent(100));
+        super(settings.maxDamage(100));
     }
 
     @Override
@@ -48,7 +50,7 @@ public class HypercubeItem extends Item {
 
         DistressCall call = getCall(held, serverWorld.getServer().getTicks());
         if (call == null) {
-            call = DistressCall.create(user, held.hasCustomName() ? held.getName().getString() : "SOS", true);
+            call = DistressCall.create(user, held.contains(DataComponentTypes.CUSTOM_NAME) ? held.getName().getString() : "SOS", true);
             setCall(held, call);
         }
 
@@ -77,10 +79,8 @@ public class HypercubeItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
-
-        if (world == null) return;
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
         DistressCall call = getCall(stack, 0);
         if (call == null) return;
@@ -93,16 +93,14 @@ public class HypercubeItem extends Item {
     }
 
     @Nullable public static DistressCall getCall(ItemStack stack, int ticks) {
-        NbtCompound data = stack.getNbt();
-        if (data == null || !data.contains(DISTRESS_CALL_KEY, NbtElement.COMPOUND_TYPE)) return null;
-
+        NbtCompound data = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+        if (!data.contains(DISTRESS_CALL_KEY, NbtElement.COMPOUND_TYPE)) return null;
         return DistressCall.fromNbt(data.getCompound(DISTRESS_CALL_KEY), ticks);
     }
 
     public static void setCall(ItemStack stack, DistressCall call) {
-        stack.getOrCreateNbt().put(DISTRESS_CALL_KEY, call.toNbt());
-
-        stack.removeCustomName();
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.put(DISTRESS_CALL_KEY, call.toNbt()));
+        stack.remove(DataComponentTypes.CUSTOM_NAME);
     }
 
     public static ItemStack create(DistressCall call) {

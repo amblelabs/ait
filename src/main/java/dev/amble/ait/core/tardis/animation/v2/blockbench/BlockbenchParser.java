@@ -12,6 +12,7 @@ import com.google.gson.JsonParser;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.tardis.animation.v2.keyframe.AnimationKeyframe;
 import dev.amble.ait.core.tardis.animation.v2.keyframe.KeyframeTracker;
+import dev.amble.ait.networking.payloads.BlockbenchSyncPayload;
 import dev.amble.lib.AmbleKit;
 import dev.amble.lib.util.ServerLifecycleHooks;
 import net.fabricmc.api.EnvType;
@@ -59,62 +60,41 @@ public class BlockbenchParser implements
 
     @Environment(EnvType.CLIENT)
     private static void initClient() {
-        ClientPlayNetworking.registerGlobalReceiver(SYNC, (client, handler, buf, responseSender) -> {
-            BlockbenchParser.getInstance().receive(buf);
-        });
+        ClientPlayNetworking.registerGlobalReceiver(BlockbenchSyncPayload.ID,
+                (payload, context) -> BlockbenchParser.getInstance().receive(payload));
     }
 
-    private PacketByteBuf toBuf() {
-        PacketByteBuf buf = PacketByteBufs.create();
+    private BlockbenchSyncPayload toPayload() {
+        Map<String, List<String>> files = new HashMap<>();
+        this.tardisAnimationsRaw.forEach((namespace, jsons) ->
+                files.put(namespace, jsons.stream().map(JsonObject::toString).toList()));
 
-        buf.writeInt(this.tardisAnimationsRaw.size());
-        for (Map.Entry<String, List<JsonObject>> entry : this.tardisAnimationsRaw.entrySet()) {
-            buf.writeString(entry.getKey());
-
-            buf.writeInt(entry.getValue().size());
-            for (JsonObject json : entry.getValue()) {
-                buf.writeString(json.toString());
-            }
-        }
-
-        return buf;
+        return new BlockbenchSyncPayload(files);
     }
 
     private void sync(ServerPlayerEntity target) {
         if (ServerLifecycleHooks.get() == null) return;
 
-        ServerPlayNetworking.send(target, SYNC, toBuf());
+        ServerPlayNetworking.send(target, toPayload());
     }
 
     private void sync() {
         if (ServerLifecycleHooks.get() == null) return;
 
-        PacketByteBuf buf = toBuf();
+        BlockbenchSyncPayload payload = toPayload();
 
         for (ServerPlayerEntity player : ServerLifecycleHooks.get().getPlayerManager().getPlayerList()) {
-            ServerPlayNetworking.send(player, SYNC, buf);
+            ServerPlayNetworking.send(player, payload);
         }
     }
 
-    private void receive(PacketByteBuf buf) {
+    private void receive(BlockbenchSyncPayload payload) {
         this.tardisAnimationsRaw.clear();
         this.tardisAnimations.clear();
 
-        int size = buf.readInt();
-        for (int i = 0; i < size; i++) {
-            String namespace = buf.readString();
-
-            int jsonSize = buf.readInt();
-            List<JsonObject> jsons = new ArrayList<>();
-
-            for (int j = 0; j < jsonSize; j++) {
-                String jsonString = buf.readString();
-                JsonObject json = JsonParser.parseString(jsonString).getAsJsonObject();
-                jsons.add(json);
-            }
-
-            this.tardisAnimationsRaw.put(namespace, jsons);
-        }
+        payload.files().forEach((namespace, jsons) -> this.tardisAnimationsRaw.put(namespace, jsons.stream()
+                .map(json -> JsonParser.parseString(json).getAsJsonObject())
+                .toList()));
 
         this.parseRawLookup();
 

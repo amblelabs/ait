@@ -187,7 +187,7 @@ public final class TardisPhones {
         BY_ANCHOR.put(handset.anchorId(), handset);
         BY_SESSION.put(handset.session(), handset);
 
-        player.getServerWorld().playSound(null, soundPos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 1.4f);
+        player.getServerWorld().playSound(null, soundPos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), SoundCategory.BLOCKS, 0.8f, 1.4f);
         return true;
     }
 
@@ -202,7 +202,7 @@ public final class TardisPhones {
         BlockPos cradle = BlockPos.ofFloored(handset.anchor());
 
         release(player.getServer(), handset, endCall);
-        player.getServerWorld().playSound(null, cradle, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 0.9f);
+        player.getServerWorld().playSound(null, cradle, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), SoundCategory.BLOCKS, 0.8f, 0.9f);
 
         if (ending)
             player.getServerWorld().playSound(null, cradle, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.6f, 1.6f);

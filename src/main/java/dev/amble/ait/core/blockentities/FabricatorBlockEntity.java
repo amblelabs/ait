@@ -11,6 +11,7 @@ import dev.amble.ait.core.item.blueprint.Blueprint;
 import dev.amble.ait.core.item.blueprint.BlueprintItem;
 import dev.amble.ait.core.item.blueprint.BlueprintSchema;
 import dev.amble.ait.core.util.StackUtil;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.BlockState;
@@ -142,21 +143,21 @@ public class FabricatorBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         this.blueprint = null;
 
         if (nbt.contains("Blueprint"))
-            this.blueprint = new Blueprint(nbt.getCompound("Blueprint"));
+            this.blueprint = new Blueprint(nbt.getCompound("Blueprint"), registries);
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         if (blueprint != null)
-            nbt.put("Blueprint", blueprint.toNbt());
+            nbt.put("Blueprint", blueprint.toNbt(registries));
 
         nbt.putBoolean("HasBlueprint", this.hasBlueprint());
     }

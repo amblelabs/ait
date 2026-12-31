@@ -1,6 +1,7 @@
 package dev.amble.ait.core.tardis.comms;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -10,15 +11,17 @@ import dev.amble.ait.core.blockentities.RotaryPhoneBlockEntity;
 import dev.amble.ait.core.item.PhoneItem;
 import dev.amble.ait.core.tardis.ServerTardis;
 import dev.amble.ait.core.world.TardisServerWorld;
+import dev.amble.ait.networking.payloads.CopyNumberPayload;
+import dev.amble.ait.networking.payloads.DialPhonePayload;
+import dev.amble.ait.networking.payloads.OpenDialPayload;
+import dev.amble.ait.networking.payloads.RemoveRecentPayload;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -29,14 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class RotaryPhones {
-
-    public static final Identifier OPEN = AITMod.id("rotary_phone_open");
-    public static final Identifier DIAL = AITMod.id("rotary_phone_dial");
-    public static final Identifier COPY = AITMod.id("rotary_phone_copy");
-    public static final Identifier REMOVE_RECENT = AITMod.id("rotary_phone_remove_recent");
-
     public static final int CALL_COOLDOWN = 200;
-
     private static final double REACH = 8;
 
     private static final Object2LongMap<UUID> LAST_CALL = new Object2LongOpenHashMap<>();
@@ -48,22 +44,15 @@ public final class RotaryPhones {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(RotaryPhones::tick);
 
-        ServerPlayNetworking.registerGlobalReceiver(DIAL, (server, player, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            String number = buf.readString(32);
+        ServerPlayNetworking.registerGlobalReceiver(DialPhonePayload.ID,
+                (payload, context) -> dial(context.player(), payload.pos(), payload.number()));
 
-            server.execute(() -> dial(player, pos, number));
-        });
+        ServerPlayNetworking.registerGlobalReceiver(RemoveRecentPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
 
-        ServerPlayNetworking.registerGlobalReceiver(REMOVE_RECENT, (server, player, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            String number = buf.readString(32);
-
-            server.execute(() -> {
-                if (player.squaredDistanceTo(Vec3d.ofCenter(pos)) <= REACH * REACH
-                        && player.getServerWorld().getBlockEntity(pos) instanceof RotaryPhoneBlockEntity phone)
-                    phone.removeRecent(number);
-            });
+            if (player.squaredDistanceTo(Vec3d.ofCenter(payload.pos())) <= REACH * REACH
+                    && player.getServerWorld().getBlockEntity(payload.pos()) instanceof RotaryPhoneBlockEntity phone)
+                phone.removeRecent(payload.number());
         });
     }
 
@@ -76,11 +65,9 @@ public final class RotaryPhones {
         PhoneDirectory.Entry entry = lineFor(world, phone);
 
         if (player.isSneaking()) {
-            if (ServerPlayNetworking.canSend(player, COPY)) {
-                PacketByteBuf buf = PacketByteBufs.create();
-                buf.writeString(PhoneDirectory.format(entry.number()));
-                ServerPlayNetworking.send(player, COPY, buf);
-            }
+            if (ServerPlayNetworking.canSend(player, CopyNumberPayload.ID))
+                ServerPlayNetworking.send(player, new CopyNumberPayload(PhoneDirectory.format(entry.number())));
+
 
             CommsMessages.actionBar(player, Text.translatable("tardis.message.phone.copied",
                     PhoneDirectory.format(entry.number())).formatted(Formatting.GOLD));
@@ -171,20 +158,8 @@ public final class RotaryPhones {
     }
 
     private static void open(ServerPlayerEntity player, RotaryPhoneBlockEntity phone, PhoneDirectory.Entry entry) {
-        PacketByteBuf buf = PacketByteBufs.create();
-
-        buf.writeBlockPos(phone.getPos());
-        buf.writeString(entry.number());
-        buf.writeVarInt(cooldown(player.getServer(), entry.id()));
-        buf.writeVarInt(phone.recents().size());
-
-        for (RotaryPhoneBlockEntity.Recent recent : phone.recents()) {
-            buf.writeString(recent.number());
-            buf.writeString(recent.label());
-            buf.writeBoolean(recent.outgoing());
-        }
-
-        ServerPlayNetworking.send(player, OPEN, buf);
+        ServerPlayNetworking.send(player, new OpenDialPayload(phone.getPos(), entry.number(),
+                cooldown(player.getServer(), entry.id()), List.copyOf(phone.recents())));
     }
 
     private static void dial(ServerPlayerEntity player, BlockPos pos, String input) {

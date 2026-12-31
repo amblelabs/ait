@@ -25,10 +25,12 @@ import dev.amble.ait.data.schema.console.variant.steam.*;
 import dev.amble.ait.data.schema.console.variant.toyota.ToyotaBlueVariant;
 import dev.amble.ait.data.schema.console.variant.toyota.ToyotaLegacyVariant;
 import dev.amble.ait.data.schema.console.variant.toyota.ToyotaVariant;
+import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.minecraft.network.packet.CustomPayload;
 import org.joml.Vector3f;
 
 import net.minecraft.network.PacketByteBuf;
@@ -40,7 +42,7 @@ public class ConsoleVariantRegistry extends UnlockableRegistry<ConsoleVariantSch
     private static ConsoleVariantRegistry INSTANCE;
 
     protected ConsoleVariantRegistry() {
-        super(DatapackConsole::fromInputStream, null, "console_variants", "console", true, AITMod.MOD_ID);
+        super(DatapackConsole::fromInputStream, DatapackConsole.CODEC.xmap(console -> (ConsoleVariantSchema) console, ConsoleVariantRegistry::toDatapack), "console_variants", "console", true, AITMod.MOD_ID);
     }
 
     public static ConsoleVariantSchema registerStatic(ConsoleVariantSchema schema) {
@@ -54,20 +56,27 @@ public class ConsoleVariantRegistry extends UnlockableRegistry<ConsoleVariantSch
 
     @Override
     public void syncToClient(ServerPlayerEntity player) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeInt(REGISTRY.size());
+        List<ConsoleVariantSchema> values = new ArrayList<>(REGISTRY.size());
 
         for (ConsoleVariantSchema schema : REGISTRY.values()) {
             if (schema instanceof DatapackConsole variant) {
-                buf.encodeAsJson(DatapackConsole.CODEC, variant);
+                values.add(variant);
                 continue;
             }
 
-            buf.encodeAsJson(DatapackConsole.CODEC, new DatapackConsole(schema.id(), Optional.of(schema.parent().id()),
-                    DatapackExterior.DEFAULT_TEXTURE, DatapackExterior.DEFAULT_TEXTURE, List.of(), new Vector3f(), List.of(), new Vector3f(), Optional.empty(), Vec3d.ZERO, Vec3d.ZERO, null, Optional.empty(), false));
+            values.add(new DatapackConsole(schema.id(), Optional.of(schema.parent().id()), DatapackExterior.DEFAULT_TEXTURE, DatapackExterior.DEFAULT_TEXTURE, List.of(), new Vector3f(), List.of(), new Vector3f(), Optional.empty(), Vec3d.ZERO, Vec3d.ZERO, null, Optional.empty(), false));
         }
 
-        ServerPlayNetworking.send(player, this.packet, buf);
+        ServerPlayNetworking.send(player, new SimpleDatapackRegistry.SyncPayload<>(new CustomPayload.Id<>(this.packet), values));
+    }
+
+    private static DatapackConsole toDatapack(ConsoleVariantSchema schema) {
+        if (schema instanceof DatapackConsole variant)
+            return variant;
+
+        return new DatapackConsole(schema.id(), Optional.of(schema.parent().id()),
+                DatapackExterior.DEFAULT_TEXTURE, DatapackExterior.DEFAULT_TEXTURE, List.of(), new Vector3f(),
+                List.of(), new Vector3f(), Optional.empty(), Vec3d.ZERO, Vec3d.ZERO, null, Optional.empty(), false);
     }
 
     @Override
@@ -78,24 +87,17 @@ public class ConsoleVariantRegistry extends UnlockableRegistry<ConsoleVariantSch
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        PacketByteBuf copy = PacketByteBufs.copy(buf);
-        ClientConsoleVariantRegistry.getInstance().readFromServer(copy);
-
-        REGISTRY.clear();
-
+    public void readFromServer(List<ConsoleVariantSchema> values) {
+        this.clearCache();
         this.defaults();
-        int size = buf.readInt();
 
-        for (int i = 0; i < size; i++) {
-            DatapackConsole variant = buf.decodeAsJson(DatapackConsole.CODEC);
-            if (!variant.wasDatapack())
-                continue;
-
-            this.register(variant);
+        for (ConsoleVariantSchema schema : values) {
+            if (schema instanceof DatapackConsole variant && variant.wasDatapack())
+                this.register(variant);
         }
 
-        AITMod.LOGGER.info("Read {} console variants from server", size);
+        ClientConsoleVariantRegistry.syncDatapacks(values);
+        AITMod.LOGGER.info("Read {} console variants from server", values.size());
     }
 
     public static ConsoleVariantRegistry getInstance() {

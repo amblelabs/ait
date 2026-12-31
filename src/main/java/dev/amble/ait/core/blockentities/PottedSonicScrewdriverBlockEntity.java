@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 
 public class PottedSonicScrewdriverBlockEntity extends BlockEntity {
@@ -61,33 +62,33 @@ public class PottedSonicScrewdriverBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         NbtList list = new NbtList();
         for (ItemStack stack : this.sonics)
-            list.add(stack.writeNbt(new NbtCompound()));
+            list.add(stack.encode(registries));
 
         nbt.put("Sonics", list);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         this.sonics.clear();
         NbtList list = nbt.getList("Sonics", NbtElement.COMPOUND_TYPE);
         for (int i = 0; i < list.size() && this.sonics.size() < PottedSonicScrewdriverBlock.MAX_SONICS; i++) {
-            ItemStack stack = ItemStack.fromNbt(list.getCompound(i));
-            if (!stack.isEmpty())
-                this.sonics.add(stack.copyWithCount(1));
+            ItemStack.fromNbt(registries, list.getCompound(i))
+                    .ifPresent(stack -> this.sonics.add(stack.copyWithCount(1)));
         }
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return this.createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return this.createNbt(registries);
     }
+
 
     @Override
     public Packet<ClientPlayPacketListener> toUpdatePacket() {

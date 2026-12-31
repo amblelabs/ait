@@ -40,10 +40,9 @@ public class DatapackSonic extends SonicSchema {
     public static SonicSchema fromJson(JsonObject json) {
         AtomicReference<SonicSchema> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(sonic -> created.set(sonic.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack sonic: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(sonic -> created.set(sonic.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack sonic: {}", err.message()));
 
         return created.get();
     }

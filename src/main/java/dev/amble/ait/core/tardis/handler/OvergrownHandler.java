@@ -61,7 +61,7 @@ public class OvergrownHandler extends KeyedTardisComponent implements TardisTick
 
         // FIXME what the fuck
         if (baseTexture.getPath().contains("police_box")) {
-            return new Identifier("ait", "textures/blockentities/exteriors/police_box/overgrown.png");
+            return Identifier.of("ait", "textures/blockentities/exteriors/police_box/overgrown.png");
         }
 
         return baseTexture.withSuffixedPath("_overgrown");

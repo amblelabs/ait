@@ -12,22 +12,22 @@ import net.minecraft.util.Identifier;
 
 public class SpaceSkyRenderer {
     private static final int FACES_COUNT = 6;
-    private final Identifier[] faces = new Identifier[6];
+    private final Identifier[] faces = new Identifier[FACES_COUNT];
 
     public SpaceSkyRenderer(Identifier faces) {
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < FACES_COUNT; ++i) {
             this.faces[i] = faces.withPath(faces.getPath() + "_" + i + ".png");
         }
     }
 
-    public void draw(Tessellator tessellator, BufferBuilder bufferBuilder, MatrixStack matrixStack) {
+    public void draw(Tessellator tessellator, MatrixStack matrixStack) {
         RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.disableDepthTest();
 
-        for (int k = 0; k < 6; ++k) {
+        for (int k = 0; k < FACES_COUNT; ++k) {
             matrixStack.push();
             Quaternionf rot = LOOKUP[k];
 
@@ -38,26 +38,18 @@ public class SpaceSkyRenderer {
             Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
 
             RenderSystem.setShaderTexture(0, this.faces[k]);
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-            int l = 255;
-            bufferBuilder.vertex(matrix4f,-100.0f, -100.0f, -100.0f).texture(0.0f, 0.0f).color(255, 255, 255, l).next();
-            bufferBuilder.vertex(matrix4f,-100.0f, -100.0f, 100.0f).texture(0.0f, 1.0f).color(255, 255, 255, l).next();
-            bufferBuilder.vertex(matrix4f,100.0f, -100.0f, 100.0f).texture(1.0f, 1.0f).color(255, 255, 255, l).next();
-            bufferBuilder.vertex(matrix4f,100.0f, -100.0f, -100.0f).texture(1.0f, 0.0f).color(255, 255, 255, l).next();
-            tessellator.draw();
+            BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(matrix4f, -100, -100, -100).texture(0, 0).color(255, 255, 255, 255);
+            bufferBuilder.vertex(matrix4f, -100, -100, 100).texture(0, 1).color(255, 255, 255, 255);
+            bufferBuilder.vertex(matrix4f, 100, -100, 100).texture(1, 1).color(255, 255, 255, 255);
+            bufferBuilder.vertex(matrix4f, 100, -100, -100).texture(1, 0).color(255, 255, 255, 255);
+            BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
             matrixStack.pop();
         }
+
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
     }
-
-    /*public CompletableFuture<Void> loadTexturesAsync(TextureManager textureManager, Executor executor) {
-        CompletableFuture[] completableFutures = new CompletableFuture[6];
-        for (int i = 0; i < completableFutures.length; ++i) {
-            completableFutures[i] = textureManager.loadTextureAsync(this.faces[i], executor);
-        }
-        return CompletableFuture.allOf(completableFutures);
-    }*/
 }

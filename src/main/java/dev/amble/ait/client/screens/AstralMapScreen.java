@@ -3,14 +3,14 @@ package dev.amble.ait.client.screens;
 import java.util.*;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.client.screens.widget.CallbackCheckboxWidget;
 import dev.amble.ait.core.blocks.AstralMapBlock;
 import dev.amble.ait.core.util.WorldUtil;
+import dev.amble.ait.networking.payloads.RequestSearchPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.widget.CheckboxWidget;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -30,7 +30,7 @@ import net.minecraft.util.math.BlockPos;
 @Environment(EnvType.CLIENT)
 public class AstralMapScreen extends Screen {
 
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/astral_map.png");
     private static final Text SEARCH_TEXT = Text.translatable("gui.socialInteractions.search_hint")
             .formatted(Formatting.ITALIC).formatted(Formatting.GRAY);
@@ -41,8 +41,8 @@ public class AstralMapScreen extends Screen {
     private final BlockPos pos;
     private TextFieldWidget searchBox;
     private AstralMapListWidget entryList;
-    private CallbackCheckboxWidget showStructuresCheckbox;
-    private CallbackCheckboxWidget showBiomesCheckbox;
+    private CheckboxWidget showStructuresCheckbox;
+    private CheckboxWidget showBiomesCheckbox;
 
     private static final Text SHOW_STRUCTURES_MESSAGE = Text.translatable("screen.ait.astral_map.show_structures");
     private static final Text SHOW_BIOMES_MESSAGE = Text.translatable("screen.ait.astral_map.show_biomes");
@@ -71,6 +71,10 @@ public class AstralMapScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    }
+
+    @Override
     protected void init() {
         this.top = (this.height - this.bgHeight) / 2; // this means everything's centered and scaling, same for below
         this.left = (this.width - this.bgWidth) / 2;
@@ -81,13 +85,14 @@ public class AstralMapScreen extends Screen {
         this.searchBox.setPlaceholder(SEARCH_TEXT);
         this.searchBox.setChangedListener(this::onSearchChange);
 
-        this.showStructuresCheckbox = new CallbackCheckboxWidget(this.left + 11, this.top + 33,
-                20, 20, SHOW_STRUCTURES_MESSAGE, true, this::onShowStructuresChecked);
-        this.showBiomesCheckbox = new CallbackCheckboxWidget(
-                this.left + this.client.textRenderer.getWidth(SHOW_STRUCTURES_MESSAGE) + 38, this.top + 33,
-                20, 20, SHOW_BIOMES_MESSAGE, true, this::onShowBiomesChecked);
-        this.entryList = new AstralMapListWidget(width, height, top + 63,
-                (height + bgHeight) / 2 - 9, 13);
+        this.showStructuresCheckbox = CheckboxWidget.builder(SHOW_STRUCTURES_MESSAGE, this.client.textRenderer)
+                .pos(this.left + 11, this.top + 33).checked(true)
+                .callback((checkbox, checked) -> this.onShowStructuresChecked(checkbox)).build();
+
+        this.showBiomesCheckbox = CheckboxWidget.builder(SHOW_BIOMES_MESSAGE, this.client.textRenderer)
+                .pos(this.left + this.client.textRenderer.getWidth(SHOW_STRUCTURES_MESSAGE) + 38, this.top + 33).checked(true)
+                .callback((checkbox, checked) -> this.onShowBiomesChecked(checkbox)).build();
+        this.entryList = new AstralMapListWidget(width, this.bgHeight - 63 - 9, top + 63, 13);
 
         this.addSelectableChild(searchBox);
         this.addDrawableChild(showStructuresCheckbox);
@@ -100,12 +105,12 @@ public class AstralMapScreen extends Screen {
         this.entryList.setCurrentSearch(currentSearch);
     }
 
-    private void onShowStructuresChecked(CallbackCheckboxWidget checkbox) {
+    private void onShowStructuresChecked(CheckboxWidget checkbox) {
         this.showBiomesCheckbox.active = checkbox.isChecked() || !this.showBiomesCheckbox.isChecked();
         this.entryList.toggleCategory(Category.STRUCTURES);
     }
 
-    private void onShowBiomesChecked(CallbackCheckboxWidget checkbox) {
+    private void onShowBiomesChecked(CheckboxWidget checkbox) {
         this.showStructuresCheckbox.active = checkbox.isChecked() || !this.showStructuresCheckbox.isChecked();
         this.entryList.toggleCategory(Category.BIOMES);
     }
@@ -126,17 +131,14 @@ public class AstralMapScreen extends Screen {
     }
 
     private void exit(AstralMapListWidget.Entry entry) {
-        var packetByteBuf = PacketByteBufs.create().writeIdentifier(entry.identifier);
-        packetByteBuf.writeEnumConstant(entry.category);
-        packetByteBuf.writeBlockPos(this.pos);
-        ClientPlayNetworking.send(AstralMapBlock.REQUEST_SEARCH, packetByteBuf);
+        ClientPlayNetworking.send(new RequestSearchPayload(entry.identifier, entry.category, this.pos));
+
         this.client.setScreen(null);
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.searchBox.tick();
     }
 
     @Override
@@ -168,14 +170,21 @@ public class AstralMapScreen extends Screen {
         private int lastMouseX, lastMouseY;
         private boolean shouldHover;
 
-        public AstralMapListWidget(int width, int height, int top, int bottom, int elementHeight) {
-            super(AstralMapScreen.this.client, width, height, top, bottom, elementHeight);
-            this.setRenderHorizontalShadows(false);
-            this.setRenderBackground(false);
+        public AstralMapListWidget(int width, int height, int top, int elementHeight) {
+            super(AstralMapScreen.this.client, width, height, top, elementHeight);
 
             this.refreshEntries();
             this.replaceEntries(this.entries);
             this.setFocused(this.getFirst());
+
+        }
+
+        @Override
+        protected void drawHeaderAndFooterSeparators(DrawContext context) {
+        }
+
+        @Override
+        protected void drawMenuListBackground(DrawContext context) {
         }
 
         public String getModName(String modId) {
@@ -237,22 +246,20 @@ public class AstralMapScreen extends Screen {
         }
 
         @Override
-        protected int getScrollbarPositionX() {
+        protected int getScrollbarX() {
             return (this.width + bgWidth) / 2 - 18;
         }
 
         @Override
-        public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-            // Adjust for scrollbar width
-            this.left = this.getMaxScroll() > 0 ? -5 : 0;
-
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             if (this.lastMouseX == 0 && this.lastMouseY == 0) {
                 this.lastMouseX = mouseX;
                 this.lastMouseY = mouseY;
             }
-            super.render(context, mouseX, mouseY, delta);
-            // Avoid the mouse switching focus when searching if it isn't moving
-            this.shouldHover = (mouseX != this.lastMouseX || mouseY != this.lastMouseY);
+
+            super.renderWidget(context, mouseX, mouseY, delta);
+            this.shouldHover = mouseX != this.lastMouseX || mouseY != this.lastMouseY;
+
             this.lastMouseX = mouseX;
             this.lastMouseY = mouseY;
         }

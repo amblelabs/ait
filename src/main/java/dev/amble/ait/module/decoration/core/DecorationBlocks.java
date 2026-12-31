@@ -9,8 +9,6 @@ import net.minecraft.item.Item;
 
 public class DecorationBlocks extends BlockContainer {
 
-
-
     @Override
     public Item.Settings createBlockItemSettings(Block block) {
         return new AItemSettings().group(DecorationModule.instance().getItemGroup());

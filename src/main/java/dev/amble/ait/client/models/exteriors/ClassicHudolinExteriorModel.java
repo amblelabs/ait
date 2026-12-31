@@ -113,9 +113,8 @@ public class ClassicHudolinExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        classic.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        classic.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -125,19 +124,19 @@ public class ClassicHudolinExteriorModel extends SimpleExteriorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(0.64F, 0.64F, 0.64F);
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         float maxRot = 90f;
 
         DoorHandler door = tardis.door();
@@ -148,14 +147,14 @@ public class ClassicHudolinExteriorModel extends SimpleExteriorModel {
             matrices.push();
             matrices.scale(0.64F, 0.64F, 0.64F);
             matrices.translate(0, -0.06f, 0);
-            this.classic.getChild("Doors").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+            this.classic.getChild("Doors").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         ClientTardis tardis = falling.tardis().get().asClient();
 
         float maxRot = 90f;
@@ -168,7 +167,7 @@ public class ClassicHudolinExteriorModel extends SimpleExteriorModel {
         matrices.scale(0.64F, 0.64F, 0.64F);
         matrices.translate(0, -1.5f, 0);
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
 
         matrices.pop();
     }

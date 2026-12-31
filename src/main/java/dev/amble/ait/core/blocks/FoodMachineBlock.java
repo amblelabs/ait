@@ -1,5 +1,6 @@
 package dev.amble.ait.core.blocks;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.AITSounds;
@@ -59,11 +60,16 @@ public class FoodMachineBlock extends BlockWithEntity implements BlockEntityProv
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(FoodMachineBlock::new);
+    }
+
+    @Override
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         BlockEntity be = world.getBlockEntity(pos);
         if (!(be instanceof FoodMachineBlockEntity machine)) return ActionResult.SUCCESS;
         if (!machine.isPoweredOn()) return ActionResult.PASS;
-        ItemStack stack = player.getStackInHand(hand);
+        ItemStack stack = player.getMainHandStack();
 
         // cycle through different modes
         if (player.isSneaking() && stack.isEmpty()) {

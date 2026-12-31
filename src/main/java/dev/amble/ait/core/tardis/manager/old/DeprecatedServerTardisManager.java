@@ -28,6 +28,7 @@ import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.TardisMap;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.TardisPayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.drtheo.multidim.MultiDim;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -109,7 +110,7 @@ public abstract class DeprecatedServerTardisManager extends TardisManager<Server
     }
 
     protected void sendTardisRemoval(ServerPlayerEntity player, PacketByteBuf data) {
-        ServerPlayNetworking.send(player, REMOVE, data);
+        //ServerPlayNetworking.send(player, REMOVE, data);
     }
 
     public abstract void markComponentDirty(TardisComponent component);
@@ -236,16 +237,15 @@ public abstract class DeprecatedServerTardisManager extends TardisManager<Server
         return tardis;
     }
 
-    public static ServerPlayNetworking.PlayChannelHandler receiveTardis(Receiver receiver) {
-        return (server, player, handler, buf, responseSender) -> {
-            ServerTardisManager.getInstance().getTardis(server, buf.readUuid(),
-                    tardis -> receiver.receive(tardis, server, player, handler, buf, responseSender));
+    public static <T extends TardisPayload> ServerPlayNetworking.PlayPayloadHandler<T> receiveTardis(Receiver<T> receiver) {
+        return (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            ServerTardisManager.getInstance().getTardis(player.getServer(), payload.tardis(), tardis -> receiver.receive(tardis, player, payload));
         };
     }
 
     @FunctionalInterface
-    public interface Receiver {
-        void receive(ServerTardis tardis, MinecraftServer server, ServerPlayerEntity player,
-                ServerPlayNetworkHandler handler, PacketByteBuf buf, PacketSender responseSender);
+    public interface Receiver<T extends TardisPayload> {
+        void receive(ServerTardis tardis, ServerPlayerEntity player, T payload);
     }
 }

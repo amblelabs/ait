@@ -4,6 +4,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.client.data.ClientLandingManager;
 import dev.amble.ait.core.tardis.util.TardisUtil;
 import dev.amble.ait.data.landing.LandingPadRegion;
+import dev.amble.ait.networking.payloads.LandingCodePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
@@ -21,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 
 public class LandingPadScreen extends Screen {
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/landing_marker_gui.png");
     private final BlockPos pos;
     private final LandingPadRegion landingRegion;
@@ -83,13 +84,8 @@ public class LandingPadScreen extends Screen {
     }
 
     private void updateLandingCode() {
-        PacketByteBuf buf = PacketByteBufs.create();
         if (this.pos == null) return;
-
-        buf.writeBlockPos(this.pos);
-        buf.writeString(this.landingCodeInput.getText());
-
-        ClientPlayNetworking.send(TardisUtil.REGION_LANDING_CODE, buf);
+        ClientPlayNetworking.send(new LandingCodePayload(this.pos, this.landingCodeInput.getText()));
     }
 
     private <T extends ClickableWidget> void addButton(T button) {
@@ -110,5 +106,9 @@ public class LandingPadScreen extends Screen {
         this.landingCodeInput.setEditableColor(this.landingCodeInput.isSelected() || !this.landingCodeInput.getText().isBlank() ? 0xffffff: 0x545454);
 
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
     }
 }

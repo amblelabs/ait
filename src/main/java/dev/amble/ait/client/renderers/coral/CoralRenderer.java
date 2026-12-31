@@ -17,7 +17,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class CoralRenderer<T extends CoralBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier CORAL_GROWTH_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier CORAL_GROWTH_TEXTURE = AITMod.id(
             "textures/blockentities/coral/coral_growth.png");
 
     private final CoralGrowthModel coralModel;
@@ -38,7 +38,7 @@ public class CoralRenderer<T extends CoralBlockEntity> implements BlockEntityRen
         ModelPart currentAgeModel = getCurrentAge(blockState.get(CoralPlantBlock.AGE), this.coralModel);
         currentAgeModel.render(matrices,
                 vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(CORAL_GROWTH_TEXTURE, true)), light,
-                overlay, 1, 1, 1, 1);
+                overlay);
         matrices.pop();
     }
 

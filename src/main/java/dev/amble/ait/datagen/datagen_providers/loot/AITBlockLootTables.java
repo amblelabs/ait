@@ -8,6 +8,7 @@ import dev.amble.ait.module.planet.core.PlanetBlocks;
 import dev.amble.lib.datagen.loot.AmbleBlockLootTable;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.Items;
 import net.minecraft.loot.condition.MatchToolLootCondition;
@@ -16,11 +17,17 @@ import net.minecraft.loot.function.ApplyBonusLootFunction;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.predicate.item.ItemPredicate;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
+
+import java.util.concurrent.CompletableFuture;
 
 public class AITBlockLootTables extends AmbleBlockLootTable {
 
-    public AITBlockLootTables(FabricDataOutput output) {
-        super(output);
+
+    public AITBlockLootTables(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+        super(dataOutput, registryLookup);
     }
 
     @Override
@@ -30,10 +37,12 @@ public class AITBlockLootTables extends AmbleBlockLootTable {
 
         super.generate();
 
+        RegistryEntry<Enchantment> fortune = this.registryLookup.getWrapperOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+
         this.addDrop(AITBlocks.ZEITON_CLUSTER,
                 (block) -> dropsWithSilkTouch(block, ItemEntry.builder(AITItems.ZEITON_SHARD)
                         .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(4.0F)))
-                        .apply(ApplyBonusLootFunction.oreDrops(Enchantments.FORTUNE))
+                        .apply(ApplyBonusLootFunction.oreDrops(fortune))
                         .conditionally(MatchToolLootCondition
                                 .builder(ItemPredicate.Builder.create().tag(AITTags.Items.CLUSTER_MAX_HARVESTABLES)))
                         .alternatively(this.applyExplosionDecay(block, ItemEntry.builder(AITItems.ZEITON_SHARD)

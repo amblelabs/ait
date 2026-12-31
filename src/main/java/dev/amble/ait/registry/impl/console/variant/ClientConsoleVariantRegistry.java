@@ -31,6 +31,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
+import java.util.List;
+
 public class ClientConsoleVariantRegistry extends DatapackRegistry<ClientConsoleVariantSchema> {
     private static ClientConsoleVariantRegistry INSTANCE;
 
@@ -85,14 +87,15 @@ public class ClientConsoleVariantRegistry extends DatapackRegistry<ClientConsole
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        int size = buf.readInt();
+    public void readFromServer(List<ClientConsoleVariantSchema> values) {
 
-        for (int i = 0; i < size; i++) {
-            this.register(convertDatapack(buf.decodeAsJson(DatapackConsole.CODEC)));
+    }
+
+    public static void syncDatapacks(List<ConsoleVariantSchema> values) {
+        for (ConsoleVariantSchema schema : values) {
+            if (schema instanceof DatapackConsole variant && variant.wasDatapack())
+                getInstance().register(convertDatapack(variant));
         }
-
-        AITMod.LOGGER.info("Read {} client console variants from server", size);
     }
 
     public static ClientConsoleVariantSchema convertDatapack(DatapackConsole variant) {

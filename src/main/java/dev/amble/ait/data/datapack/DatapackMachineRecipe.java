@@ -38,12 +38,9 @@ public class DatapackMachineRecipe extends MachineRecipeSchema {
     public static MachineRecipeSchema fromJson(JsonObject json) {
         AtomicReference<MachineRecipeSchema> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(recipe -> {
-            created.set(recipe.getFirst());
-        }).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack machine recipe: " + err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(recipe -> created.set(recipe.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack machine recipe: {}", err.message()));
 
         return created.get();
     }

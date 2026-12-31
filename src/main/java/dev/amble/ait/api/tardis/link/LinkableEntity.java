@@ -64,8 +64,8 @@ public abstract class LinkableEntity extends Entity {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(TARDIS_ID, Optional.empty());
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(TARDIS_ID, Optional.empty());
     }
 
     @Override

@@ -90,7 +90,7 @@ public class CompassYawWidget extends ClickableWidget {
     }
 
     @Override
-    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
         int cx = centerX();
         int cy = centerY();
         int radius = this.getWidth() / 2 - 4;

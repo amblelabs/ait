@@ -21,7 +21,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class PlaqueRenderer<T extends PlaqueBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier PLAQUE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier PLAQUE_TEXTURE = AITMod.id(
             ("textures/blockentities/decoration/plaque.png"));
     private final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     private final PlaqueModel plaqueModel;
@@ -45,8 +45,7 @@ public class PlaqueRenderer<T extends PlaqueBlockEntity> implements BlockEntityR
 
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
 
-        this.plaqueModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(PLAQUE_TEXTURE)),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.plaqueModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(PLAQUE_TEXTURE)), light, overlay);
 
         matrices.pop();
 

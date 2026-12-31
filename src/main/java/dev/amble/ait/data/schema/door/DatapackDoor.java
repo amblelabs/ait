@@ -128,12 +128,9 @@ public class DatapackDoor extends DoorSchema implements AnimatedDoor {
     public static DatapackDoor fromJson(JsonObject json) {
         AtomicReference<DatapackDoor> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(recipe -> {
-            created.set(recipe.getFirst());
-        }).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack door type: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(recipe -> created.set(recipe.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack door type: {}", err.message()));
 
         return created.get();
     }

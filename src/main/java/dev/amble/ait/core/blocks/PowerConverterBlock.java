@@ -11,10 +11,14 @@ import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.advancement.TardisCriterions;
 import dev.amble.ait.core.engine.link.block.FluidLinkBlockEntity;
 import dev.amble.ait.core.engine.link.block.HorizontalFluidLinkBlock;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.*;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -64,34 +68,29 @@ public class PowerConverterBlock extends HorizontalFluidLinkBlock implements Con
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack stack = player.getStackInHand(hand);
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        ItemStack stack = player.getMainHandStack();
 
         if (world.getBlockEntity(pos) instanceof FluidLinkBlockEntity be) {
             if (world.isClient()) return ActionResult.SUCCESS;
-            if (!(be.isPowered())) return ActionResult.FAIL;
-            if (!stack.isIn(AITTags.Items.IS_TARDIS_FUEL) && !stack.getItem().isFood()) return ActionResult.FAIL;
+            if (!be.isPowered()) return ActionResult.FAIL;
 
-            if (!player.isSneaking()) {
-                be.source().addLevel(175);
-                stack.decrement(1);
-            } else {
-                int count = stack.getCount();
+            boolean isFood = stack.contains(DataComponentTypes.FOOD);
+            if (!stack.isIn(AITTags.Items.IS_TARDIS_FUEL) && !isFood) return ActionResult.FAIL;
 
-                be.source().addLevel(175 * count);
-                stack.decrement(count);
-            }
+            int count = player.isSneaking() ? stack.getCount() : 1;
+            be.source().addLevel(175 * count);
+            stack.decrement(count);
 
-            if (stack.getItem().isFood()) {
+            if (isFood) {
                 TardisCriterions.FEED_POWER_CONVERTER.trigger((ServerPlayerEntity) player);
             }
 
             world.playSound(null, pos, AITSounds.POWER_CONVERT, SoundCategory.BLOCKS, 1.0F, 1.0F);
-
             return ActionResult.SUCCESS;
         }
 
-        return super.onUse(state, world, pos, player, hand, hit);
+        return super.onUse(state, world, pos, player, hit);
     }
 
     @Override
@@ -132,13 +131,16 @@ public class PowerConverterBlock extends HorizontalFluidLinkBlock implements Con
         public BlockEntity(BlockPos pos, BlockState state) {
             super(AITBlockEntityTypes.POWER_CONVERTER_BLOCK_TYPE, pos, state);
         }
+
+        @Override
+        public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+
+        }
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-        super.appendTooltip(stack, world, tooltip, options);
-
-
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
+        super.appendTooltip(stack, context, tooltip, options);
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             tooltip.add(Text.translatable("tooltip.ait.power_converter").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
         });

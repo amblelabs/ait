@@ -2,6 +2,7 @@ package dev.amble.ait.client.screens.svc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import dev.amble.ait.AITMod;
@@ -9,6 +10,7 @@ import dev.amble.ait.client.screens.TardisScreen;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.compat.svc.CommsHandler;
 import dev.amble.ait.core.tardis.comms.TardisComms;
+import dev.amble.ait.networking.payloads.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import org.jetbrains.annotations.Nullable;
@@ -88,37 +90,23 @@ public class CommScreen extends TardisScreen {
     }
 
     public static void registerClient() {
-        ClientPlayNetworking.registerGlobalReceiver(TardisComms.STATE, (client, handler, buf, responseSender) -> {
-            State state = read(buf);
+        ClientPlayNetworking.registerGlobalReceiver(CommsStatePayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                latest = new State(
+                        payload.status(), payload.other(), payload.handset(), payload.number(),
+                        payload.contacts().stream().map(contact -> new Contact(contact.id(), contact.name())).toList(),
+                        payload.messages().stream().map(message -> new Message(message.id(), message.from(), message.time(), message.seconds())).toList()
+                );
 
-            client.execute(() -> {
-                latest = state;
-
-                if (client.currentScreen instanceof CommScreen screen)
+                if (context.client().currentScreen instanceof CommScreen screen) {
                     screen.rebuild();
+                }
             });
         });
     }
 
-    private static State read(PacketByteBuf buf) {
-        TardisComms.Status status = buf.readEnumConstant(TardisComms.Status.class);
-        String other = buf.readString();
-        boolean handset = buf.readBoolean();
-        String number = buf.readString();
-
-        int contactCount = buf.readVarInt();
-        List<Contact> contacts = new ArrayList<>(contactCount);
-
-        for (int i = 0; i < contactCount; i++)
-            contacts.add(new Contact(buf.readUuid(), buf.readString()));
-
-        int messageCount = buf.readVarInt();
-        List<Message> messages = new ArrayList<>(messageCount);
-
-        for (int i = 0; i < messageCount; i++)
-            messages.add(new Message(buf.readUuid(), buf.readString(), buf.readLong(), buf.readVarInt()));
-
-        return new State(status, other, handset, number, contacts, messages);
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
     }
 
     @Override
@@ -245,14 +233,8 @@ public class CommScreen extends TardisScreen {
     }
 
     private void dial(String number) {
-        if (this.tardis() == null)
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(this.tardis().getUuid());
-        buf.writeString(number);
-        ClientPlayNetworking.send(TardisComms.DIAL, buf);
-
+        if (this.tardis() == null) return;
+        ClientPlayNetworking.send(new CommsDialPayload(tardis().getUuid(), number));
         this.keypad.clear();
     }
 
@@ -326,31 +308,17 @@ public class CommScreen extends TardisScreen {
     @Override
     public void removed() {
         super.removed();
-        ClientPlayNetworking.send(TardisComms.CLOSE, PacketByteBufs.create());
+        ClientPlayNetworking.send(new CommsClosePayload());
     }
 
     private void request() {
-        if (this.tardis() == null)
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(this.tardis().getUuid());
-        ClientPlayNetworking.send(TardisComms.REQUEST, buf);
+        if (this.tardis() == null) return;
+        ClientPlayNetworking.send(new CommsRequestPayload(tardis().getUuid()));
     }
 
     private void action(TardisComms.Action action, @Nullable UUID argument) {
-        if (this.tardis() == null)
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(this.tardis().getUuid());
-        buf.writeEnumConstant(action);
-        buf.writeBoolean(argument != null);
-
-        if (argument != null)
-            buf.writeUuid(argument);
-
-        ClientPlayNetworking.send(TardisComms.ACTION, buf);
+        if (this.tardis() == null) return;
+        ClientPlayNetworking.send(new CommsActionPayload(tardis().getUuid(), action, Optional.ofNullable(argument)));
     }
 
     private void broadcast() {
@@ -360,7 +328,7 @@ public class CommScreen extends TardisScreen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
 
         int left = this.left();
         int top = this.top();
@@ -449,7 +417,7 @@ public class CommScreen extends TardisScreen {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int x = this.getX();
             int y = this.getY();
 
@@ -475,7 +443,7 @@ public class CommScreen extends TardisScreen {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int v = this.active && this.isSelected() ? SPRITE_HOVER_V : SPRITE_V;
             int x = this.getX();
             int y = this.getY();

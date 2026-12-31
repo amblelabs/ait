@@ -21,6 +21,10 @@ import dev.amble.ait.data.properties.dbl.DoubleValue;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -67,12 +71,16 @@ public class FuelHandler extends KeyedTardisComponent implements ArtronHolder, T
             }
 
             // if holding an axe then break open the door RAHHH
-            if (stack.getItem() instanceof AxeItem axeItem && axeItem.getAttackDamage() >= 8 && stack.getItem() != Items.STONE_AXE) {
+            if (stack.getItem() instanceof AxeItem && stack.getItem() != Items.STONE_AXE
+                    && stack.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT).modifiers().stream()
+                    .filter(entry -> entry.attribute().equals(EntityAttributes.GENERIC_ATTACK_DAMAGE))
+                    .mapToDouble(entry -> entry.modifier().value()).sum() >= 8) { //LONG LIST OF CODE GO!!!
+
                 if (tardis.siege().isActive())
                     return DoorHandler.InteractionResult.CANCEL;
 
                 player.swingHand(Hand.MAIN_HAND);
-                stack.damage(5, player, p -> p.sendToolBreakStatus(Hand.MAIN_HAND));
+                stack.damage(5, player, EquipmentSlot.MAINHAND);
 
                 if (pos != null)
                     world.playSound(null, pos, SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.BLOCKS, 1f,

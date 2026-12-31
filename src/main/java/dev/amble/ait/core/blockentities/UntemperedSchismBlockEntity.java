@@ -16,6 +16,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -35,8 +36,7 @@ public class UntemperedSchismBlockEntity extends FluidLinkBlockEntity implements
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         nbt.putDouble("artronAmount", this.artronAmount);
         nbt.putBoolean("hasCreatedRift", this.hasCreatedRift);
         if (this.riftRef != null) {
@@ -45,14 +45,14 @@ public class UntemperedSchismBlockEntity extends FluidLinkBlockEntity implements
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         if (nbt.contains("artronAmount"))
             this.setCurrentFuel(nbt.getDouble("artronAmount"));
         if (nbt.contains("hasCreatedRift"))
             this.hasCreatedRift = nbt.getBoolean("hasCreatedRift");
         if (nbt.contains("riftId"))
             this.riftRef = new EntityRef<>(null, nbt.getUuid("riftId"));
-        super.readNbt(nbt);
+        super.readNbt(nbt, registryLookup);
     }
 
     @Override
@@ -72,8 +72,8 @@ public class UntemperedSchismBlockEntity extends FluidLinkBlockEntity implements
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        NbtCompound nbtCompound = super.toInitialChunkDataNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        NbtCompound nbtCompound = super.toInitialChunkDataNbt(registries);
         nbtCompound.putDouble("artronAmount", this.artronAmount);
         return nbtCompound;
     }

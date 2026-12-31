@@ -67,7 +67,7 @@ public abstract class ExteriorCategorySchema extends BasicSchema {
             Identifier id;
 
             try {
-                id = new Identifier(json.getAsJsonPrimitive().getAsString());
+                id = Identifier.of(json.getAsJsonPrimitive().getAsString());
             } catch (InvalidIdentifierException e) {
                 id = CapsuleCategory.REFERENCE;
             }

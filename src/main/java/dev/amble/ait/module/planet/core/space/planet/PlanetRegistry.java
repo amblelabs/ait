@@ -4,6 +4,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionTypes;
@@ -37,6 +38,8 @@ public class PlanetRegistry extends SimpleDatapackRegistry<Planet> {
     public Planet fallback() {
         return OVERWORLD;
     }
+
+    
 
     /**
      * @implNote O(N) - worst scenario (cache miss), O(1) otherwise.

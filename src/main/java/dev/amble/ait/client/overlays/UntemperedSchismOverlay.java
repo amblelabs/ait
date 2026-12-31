@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.BlockHitResult;
@@ -18,7 +19,7 @@ import net.minecraft.util.hit.HitResult;
 public class UntemperedSchismOverlay implements HudRenderCallback {
 
     @Override
-    public void onHudRender(DrawContext drawContext, float delta) {
+    public void onHudRender(DrawContext drawContext, RenderTickCounter delta) {
         MinecraftClient mc = MinecraftClient.getInstance();
         MatrixStack stack = drawContext.getMatrices();
 

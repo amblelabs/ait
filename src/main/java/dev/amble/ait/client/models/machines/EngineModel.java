@@ -630,16 +630,14 @@ public class EngineModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
     }
 
-    public void render(Tardis tardis, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
+    public void render(Tardis tardis, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         ModelPart modelPart = getModelPartBasedOnSubsystems(tardis);
         if (modelPart != base)
-            modelPart.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
-        base.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+            modelPart.render(matrices, vertexConsumer, light, overlay, color);
+        base.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     private ModelPart getModelPartBasedOnSubsystems(Tardis tardis) {

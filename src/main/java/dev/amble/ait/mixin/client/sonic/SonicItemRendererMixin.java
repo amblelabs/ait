@@ -44,13 +44,8 @@ public class SonicItemRendererMixin {
     }
 
     @Unique private BakedModel getOrMissing(Identifier id) {
-        BakedModel model = this.models.getModelManager().getModel(
-                id
-        );
-
-        if (model == null)
-            return this.models.getModelManager().getMissingModel();
-
+        BakedModel model = this.models.getModelManager().getModel(id);
+        if (model == null) return this.models.getModelManager().getMissingModel();
         return model;
     }
 }

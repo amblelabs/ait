@@ -56,9 +56,8 @@ public abstract class SubSystemBlock extends FluidLinkBlock {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
-        ItemStack stack = player.getStackInHand(hand);
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        ItemStack stack = player.getMainHandStack();
         if (stack.getItem() instanceof RepairToolItem)
             return ActionResult.PASS;
 

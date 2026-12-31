@@ -25,7 +25,7 @@ public class SantaHatFeatureRenderer<T extends LivingEntity, M extends PlayerEnt
         extends
             FeatureRenderer<T, M> {
 
-    private static final Identifier SANTA_HAT = new Identifier(AITMod.MOD_ID,
+    private static final Identifier SANTA_HAT = AITMod.id(
             "textures/entity/wearables/santa_hat.png");
     private final SantaHatModel model;
 
@@ -53,7 +53,7 @@ public class SantaHatFeatureRenderer<T extends LivingEntity, M extends PlayerEnt
         this.model.setAngles(livingEntity, f, g, j, k, l);
 
         VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySmoothCutout(SANTA_HAT));
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
 
         matrixStack.pop();
     }

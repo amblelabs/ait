@@ -17,6 +17,7 @@ import dev.drtheo.scheduler.api.common.TaskStage;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
@@ -33,8 +34,8 @@ public abstract class ControlBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         if (this.getControl() != null)
             nbt.putString(ControlBlockItem.CONTROL_ID_KEY, this.getControl().id().toString());
@@ -44,14 +45,14 @@ public abstract class ControlBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         if (nbt.contains(ControlBlockItem.CONTROL_ID_KEY))
-            this.setControlId(new Identifier(nbt.getString(ControlBlockItem.CONTROL_ID_KEY)));
+            this.setControlId(Identifier.of(nbt.getString(ControlBlockItem.CONTROL_ID_KEY)));
 
         if (nbt.contains(ControlBlockItem.CONSOLE_TYPE_ID_KEY))
-            this.setConsoleId(new Identifier(nbt.getString(ControlBlockItem.CONSOLE_TYPE_ID_KEY)));
+            this.setConsoleId(Identifier.of(nbt.getString(ControlBlockItem.CONSOLE_TYPE_ID_KEY)));
     }
 
     /**

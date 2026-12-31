@@ -100,11 +100,11 @@ public class TrenzalorePaintingModel extends SinglePartEntityModel {
         return TexturedModelData.of(modelData, 1024, 1024);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.translate(0.5, 1, 5.5);
         painting.getChild("plane").visible = false;
-        painting.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        painting.render(matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 

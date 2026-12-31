@@ -5,7 +5,9 @@ import com.mojang.serialization.Dynamic;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.blocks.MatrixEnergizerBlock;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.minecraft.block.Block;
@@ -50,24 +52,25 @@ public class MatrixEnergizerBlockEntity
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
         this.lastVibrationFrequency = nbt.getInt("last_vibration_frequency");
         if (nbt.contains("listener", NbtElement.COMPOUND_TYPE)) {
-            Vibrations.ListenerData.CODEC.parse(new Dynamic<>(
-                    NbtOps.INSTANCE, nbt.getCompound("listener")))
-                    .resultOrPartial(LOGGER::error).ifPresent(listener -> {
-                this.listenerData = listener;
-            });
+            Vibrations.ListenerData.CODEC
+                    .parse(registries.getOps(NbtOps.INSTANCE), nbt.getCompound("listener"))
+                    .resultOrPartial(LOGGER::error)
+                    .ifPresent(data -> this.listenerData = data);
         }
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
         nbt.putInt("last_vibration_frequency", this.lastVibrationFrequency);
-        Vibrations.ListenerData.CODEC.encodeStart(NbtOps.INSTANCE, this.listenerData)
-                .resultOrPartial(LOGGER::error).ifPresent(listenerNbt -> nbt.put("listener", listenerNbt));
+        Vibrations.ListenerData.CODEC
+                .encodeStart(registries.getOps(NbtOps.INSTANCE), this.listenerData)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(data -> nbt.put("listener", data));
     }
 
     @Override
@@ -119,7 +122,7 @@ public class MatrixEnergizerBlockEntity
         }
 
         @Override
-        public boolean accepts(ServerWorld world, BlockPos pos, GameEvent event, @Nullable GameEvent.Emitter emitter) {
+        public boolean accepts(ServerWorld world, BlockPos pos, RegistryEntry<GameEvent> event, GameEvent.Emitter emitter) {
             if (pos.equals(this.pos) && (event == GameEvent.BLOCK_DESTROY || event == GameEvent.BLOCK_PLACE)) {
                 return false;
             }
@@ -132,7 +135,7 @@ public class MatrixEnergizerBlockEntity
         }
 
         @Override
-        public void accept(ServerWorld world, BlockPos pos, GameEvent event, @Nullable Entity sourceEntity, @Nullable Entity entity, float distance) {
+        public void accept(ServerWorld world, BlockPos pos, RegistryEntry<GameEvent> event, @Nullable Entity sourceEntity, @Nullable Entity entity, float distance) {
             BlockState blockState = MatrixEnergizerBlockEntity.this.getCachedState();
             if (MatrixEnergizerBlock.isInactive(blockState)) {
                 MatrixEnergizerBlockEntity.this.setLastVibrationFrequency(Vibrations.getFrequency(event));

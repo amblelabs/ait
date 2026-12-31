@@ -1,5 +1,6 @@
 package dev.amble.ait.core.blocks;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.blockentities.RotaryPhoneBlockEntity;
 import dev.amble.ait.core.tardis.comms.RotaryPhones;
@@ -46,6 +47,11 @@ public class RotaryPhoneBlock extends BlockWithEntity {
         this.setDefaultState(this.getDefaultState().with(ROTATION, 0));
     }
 
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(RotaryPhoneBlock::new);
+    }
+
     public static float degrees(BlockState state) {
         return RotationPropertyHelper.toDegrees(state.get(ROTATION));
     }
@@ -83,10 +89,7 @@ public class RotaryPhoneBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND)
-            return ActionResult.PASS;
-
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient())
             return ActionResult.SUCCESS;
 
@@ -112,6 +115,6 @@ public class RotaryPhoneBlock extends BlockWithEntity {
 
     @Nullable @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() || world instanceof TardisServerWorld ? checkType(type, AITBlockEntityTypes.ROTARY_PHONE_BLOCK_ENTITY_TYPE, RotaryPhoneBlockEntity::tick) : null;
+        return world.isClient() || world instanceof TardisServerWorld ? validateTicker(type, AITBlockEntityTypes.ROTARY_PHONE_BLOCK_ENTITY_TYPE, RotaryPhoneBlockEntity::tick) : null;
     }
 }

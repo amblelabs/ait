@@ -319,6 +319,6 @@ public class WorldUtil {
         player.addExperience(0);
 
         player.getStatusEffects().forEach(effect -> player.networkHandler.sendPacket(
-                new EntityStatusEffectS2CPacket(player.getId(), effect)));
+                new EntityStatusEffectS2CPacket(player.getId(), effect, false)));
     }
 }

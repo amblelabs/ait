@@ -13,15 +13,14 @@ import dev.amble.ait.data.enummap.EnumSet;
 import dev.amble.ait.data.enummap.Ordered;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Instrument;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -69,54 +68,52 @@ public class TardisGoatHorn extends LinkableItem {
         tardis.getDesktop().playSoundAtEveryConsole(AITSounds.CLOISTER);
     }
 
+    @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        Optional<? extends RegistryEntry<Instrument>> optional = this.getInstrument(itemStack);
-        if (optional.isPresent()) {
-            Instrument instrument = (Instrument)((RegistryEntry<?>) optional.get()).value();
-            user.setCurrentHand(hand);
-            playSound(world, user.getBlockPos(), instrument.soundEvent().value());
-            user.getItemCooldownManager().set(this, instrument.useDuration());
-            user.incrementStat(Stats.USED.getOrCreateStat(this));
+        Optional<RegistryEntry<Instrument>> optional = this.getInstrument(itemStack);
 
-            Tardis tardis = TardisGoatHorn.getTardisStatic(world, user.getStackInHand(hand));
-            if (tardis == null || tardis.travel() == null) return TypedActionResult.fail(itemStack);
-            CachedDirectedGlobalPos abpd = tardis.travel().destination();
-            BlockPos abpdPos = abpd.getPos();
-            Text message = Text.translatable("message.ait.tardis_goat_horn.destination", abpdPos.getX(),
-                    abpdPos.getY(), abpdPos.getZ(), WorldUtil.worldText(abpd.getDimension(), false))
-                    .formatted(Formatting.GRAY);
-
-            user.sendMessage(message, true);
-
-            return TypedActionResult.consume(itemStack);
-        } else {
+        if (optional.isEmpty())
             return TypedActionResult.fail(itemStack);
-        }
+
+        Instrument instrument = optional.get().value();
+        user.setCurrentHand(hand);
+        playSound(world, user.getBlockPos(), instrument.soundEvent().value());
+        user.getItemCooldownManager().set(this, instrument.useDuration());
+        user.incrementStat(Stats.USED.getOrCreateStat(this));
+
+        Tardis tardis = TardisGoatHorn.getTardisStatic(world, itemStack);
+
+        if (tardis == null || tardis.travel() == null)
+            return TypedActionResult.fail(itemStack);
+
+        CachedDirectedGlobalPos destination = tardis.travel().destination();
+        BlockPos pos = destination.getPos();
+        Text message = Text.translatable("message.ait.tardis_goat_horn.destination", pos.getX(),
+                        pos.getY(), pos.getZ(), WorldUtil.worldText(destination.getDimension(), false))
+                .formatted(Formatting.GRAY);
+
+        user.sendMessage(message, true);
+
+        return TypedActionResult.consume(itemStack);
     }
 
-    public int getMaxUseTime(ItemStack stack) {
-        Optional<? extends RegistryEntry<Instrument>> optional = this.getInstrument(stack);
-        return optional.map((instrument) -> instrument.value().useDuration()).orElse(0);
+    @Override
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
+        return this.getInstrument(stack).map(entry -> entry.value().useDuration()).orElse(0);
     }
 
     private Optional<RegistryEntry<Instrument>> getInstrument(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getNbt();
-        if (nbtCompound != null && nbtCompound.contains("instrument", 8)) {
-            Identifier identifier = Identifier.tryParse(nbtCompound.getString("instrument"));
-            if (identifier != null) {
-                // Cast the reference to the expected type
-                return Registries.INSTRUMENT.getEntry(
-                        RegistryKey.of(RegistryKeys.INSTRUMENT, identifier)
-                ).map(entryRef -> entryRef);
-            }
-        }
+        RegistryEntry<Instrument> instrument = stack.get(DataComponentTypes.INSTRUMENT);
+
+        if (instrument != null)
+            return Optional.of(instrument);
 
         Iterator<RegistryEntry<Instrument>> iterator = Registries.INSTRUMENT.iterateEntries(this.instrumentTag).iterator();
         return iterator.hasNext() ? Optional.of(iterator.next()) : Optional.empty();
     }
 
-
+    @Override
     public UseAction getUseAction(ItemStack stack) {
         return UseAction.TOOT_HORN;
     }

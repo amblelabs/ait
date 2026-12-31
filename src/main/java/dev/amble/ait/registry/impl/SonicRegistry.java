@@ -13,6 +13,7 @@ import dev.amble.ait.data.schema.sonic.BuiltinSonic;
 import dev.amble.ait.data.schema.sonic.SonicSchema;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 public class SonicRegistry extends UnlockableRegistry<SonicSchema> {

@@ -168,10 +168,9 @@ public class DatapackConsole extends ConsoleVariantSchema implements TravelAnima
     public static DatapackConsole fromJson(JsonObject json) {
         AtomicReference<DatapackConsole> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> created.set(var.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack console variant: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(variant -> created.set(variant.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack console variant: {}", err.message()));
 
         return created.get();
     }

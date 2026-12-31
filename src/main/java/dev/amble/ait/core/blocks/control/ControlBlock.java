@@ -53,7 +53,7 @@ public abstract class ControlBlock extends HorizontalDirectionalBlock implements
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
             BlockHitResult hit) {
         if (world.isClient())
             return ActionResult.SUCCESS;

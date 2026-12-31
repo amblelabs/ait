@@ -67,7 +67,7 @@ public sealed interface CrashableTardisTravel permits TravelHandler {
             ServerWorld world = tardis.asServer().world();
 
             tardis.getDesktop().getConsolePos().forEach(console -> {
-                TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
+                TardisDesktop.playSoundAtConsole(world, console, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS, 3f, 1f);
             });
 
             Random random = AITMod.RANDOM;

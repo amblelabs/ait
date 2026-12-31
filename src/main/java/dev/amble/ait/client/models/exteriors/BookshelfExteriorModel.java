@@ -140,9 +140,8 @@ public class BookshelfExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        bookshelf.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        bookshelf.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -152,21 +151,21 @@ public class BookshelfExteriorModel extends SimpleExteriorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.scale(1F, 1F, 1F);
         matrices.translate(0, -1.5f, 0);
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
 
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         if (!falling.isLinked())
             return;
 
@@ -178,12 +177,12 @@ public class BookshelfExteriorModel extends SimpleExteriorModel {
         this.bookshelf.getChild("left_door").yaw = -(float) Math.toRadians(maxRot * leftRot(falling.tardis().get().door()));
         this.bookshelf.getChild("right_door").yaw = (float) Math.toRadians(maxRot * rightRot(falling.tardis().get().door()));
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         DoorHandler door = tardis.door();
 
         float maxRot = 90f;
@@ -195,8 +194,8 @@ public class BookshelfExteriorModel extends SimpleExteriorModel {
             matrices.scale(1F, 1F, 1F);
            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
            matrices.translate(0.04f, -1.28f, -0.10f);
-           this.bookshelf.getChild("left_door").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
-           this.bookshelf.getChild("right_door").render(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+           this.bookshelf.getChild("left_door").render(matrices, vertices, light, overlay, color);
+           this.bookshelf.getChild("right_door").render(matrices, vertices, light, overlay, color);
             matrices.pop();
         }
     }

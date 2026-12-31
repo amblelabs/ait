@@ -17,6 +17,7 @@ import dev.drtheo.multidim.api.MultiDimServerWorld;
 import dev.drtheo.multidim.api.WorldBlueprint;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.world.spawner.SpecialSpawner;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.world.ClientWorld;
@@ -34,7 +35,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.level.ServerWorldProperties;
 import net.minecraft.world.level.storage.LevelStorage;
-import net.minecraft.world.spawner.Spawner;
 
 public class TardisServerWorld extends MultiDimServerWorld {
 
@@ -45,7 +45,7 @@ public class TardisServerWorld extends MultiDimServerWorld {
     private final Set<BlockPos> phoneExtensions = new HashSet<>();
     private Set<BlockPos> ringingExtensions = Set.of();
 
-    public TardisServerWorld(WorldBlueprint blueprint, MinecraftServer server, Executor workerExecutor, LevelStorage.Session session, ServerWorldProperties properties, RegistryKey<World> worldKey, DimensionOptions dimensionOptions, WorldGenerationProgressListener worldGenerationProgressListener, List<Spawner> spawners, @Nullable RandomSequencesState randomSequencesState, boolean created) {
+    public TardisServerWorld(WorldBlueprint blueprint, MinecraftServer server, Executor workerExecutor, LevelStorage.Session session, ServerWorldProperties properties, RegistryKey<World> worldKey, DimensionOptions dimensionOptions, WorldGenerationProgressListener worldGenerationProgressListener, List<SpecialSpawner> spawners, @Nullable RandomSequencesState randomSequencesState, boolean created) {
         super(blueprint, server, workerExecutor, session, properties, worldKey, dimensionOptions, worldGenerationProgressListener, spawners, randomSequencesState, created);
         this.setMobSpawnOptions(false, false);
     }
@@ -190,7 +190,7 @@ public class TardisServerWorld extends MultiDimServerWorld {
     }
 
     private static Identifier idForTardis(ServerTardis tardis) {
-        return new Identifier(NAMESPACE, tardis.getUuid().toString());
+        return Identifier.of(NAMESPACE, tardis.getUuid().toString());
     }
 
     public static boolean isTardisDimension(RegistryKey<World> key) {

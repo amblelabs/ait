@@ -30,8 +30,8 @@ public class FlagModel extends SinglePartEntityModel {
         return TexturedModelData.of(modelData, 64, 64);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        flag.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        flag.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override

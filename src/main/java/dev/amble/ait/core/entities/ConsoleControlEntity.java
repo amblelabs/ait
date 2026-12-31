@@ -29,6 +29,8 @@ import dev.drtheo.scheduler.api.TimeUnit;
 import dev.drtheo.scheduler.api.common.Scheduler;
 import dev.drtheo.scheduler.api.common.TaskStage;
 import io.netty.handler.codec.EncoderException;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -110,19 +112,19 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
     }
 
     @Override
-    public void initDataTracker() {
-        super.initDataTracker();
+    public void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
 
-        this.dataTracker.startTracking(WIDTH, 0.125f);
-        this.dataTracker.startTracking(HEIGHT, 0.125f);
-        this.dataTracker.startTracking(OFFSET, new Vector3f(0));
-        this.dataTracker.startTracking(PART_OF_SEQUENCE, false);
-        this.dataTracker.startTracking(SEQUENCE_INDEX, 0);
-        this.dataTracker.startTracking(SEQUENCE_LENGTH, 0);
-        this.dataTracker.startTracking(WAS_SEQUENCED, false);
-        this.dataTracker.startTracking(ON_DELAY, false);
-        this.dataTracker.startTracking(CONSOLE_BLOCK_POS, BlockPos.ORIGIN);
-        this.dataTracker.startTracking(CONTROL_ID, "");
+        builder.add(WIDTH, 0.125f);
+        builder.add(HEIGHT, 0.125f);
+        builder.add(OFFSET, new Vector3f(0));
+        builder.add(PART_OF_SEQUENCE, false);
+        builder.add(SEQUENCE_INDEX, 0);
+        builder.add(SEQUENCE_LENGTH, 0);
+        builder.add(WAS_SEQUENCED, false);
+        builder.add(ON_DELAY, false);
+        builder.add(CONSOLE_BLOCK_POS, BlockPos.ORIGIN);
+        builder.add(CONTROL_ID, "");
     }
 
     @Override
@@ -150,7 +152,7 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
         NbtCompound console = nbt.getCompound("console");
 
         if (nbt.contains("console")) {
-            this.setConsolePos(NbtHelper.toBlockPos(console));
+            NbtHelper.toBlockPos(nbt, "console").ifPresent(this::setConsolePos);
         }
 
         if (nbt.contains("width") && nbt.contains("height")) {
@@ -205,10 +207,11 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
         }
 
         if (handStack.isOf(AITBlocks.REDSTONE_CONTROL_BLOCK.asItem()) && this.getControl() != null) {
-            NbtCompound nbt = handStack.getOrCreateNbt();
-            nbt.putString(ControlBlockItem.CONTROL_ID_KEY, this.getControl().id().toString());
             ConsoleBlockEntity consoleBlockEntity = this.getConsole();
-            nbt.putString(ControlBlockItem.CONSOLE_TYPE_ID_KEY, consoleBlockEntity.getTypeSchema().id().toString());
+            NbtComponent.set(DataComponentTypes.CUSTOM_DATA, handStack, nbt -> {
+                nbt.putString(ControlBlockItem.CONTROL_ID_KEY, this.getControl().id().toString());
+                nbt.putString(ControlBlockItem.CONSOLE_TYPE_ID_KEY, consoleBlockEntity.getTypeSchema().id().toString());
+            });
             return ActionResult.SUCCESS;
         }
 
@@ -256,7 +259,7 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
 
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
-        if (this.getDataTracker().containsKey(WIDTH) && this.getDataTracker().containsKey(HEIGHT))
+        if (this.dataTracker != null)
             return EntityDimensions.changing(this.getControlWidth(), this.getControlHeight());
 
         return super.getDimensions(pose);
@@ -578,8 +581,8 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
         super.setCustomName(this.control.getName(this.tardis().get()));
 
         if (consoleType != null) {
-            this.setControlWidth(type.getScale().width);
-            this.setControlHeight(type.getScale().height);
+            this.setControlWidth(type.getScale().width());
+            this.setControlHeight(type.getScale().height());
             this.setOffset(type.getOffset());
             this.setDurability(durability);
             this.setSticky(sticky);
@@ -595,7 +598,7 @@ public class ConsoleControlEntity extends LinkableDummyEntity {
 
             ControlTypes type = new ControlTypes(entity.getControl(), entity.getDimensions(EntityPose.STANDING), entity.getOffset());
             DataResult<JsonElement> dataResult = ControlTypes.CODEC.encodeStart(JsonOps.INSTANCE, type);
-            JsonElement typeData = Util.getResult(dataResult, error -> new EncoderException("Failed to encode: " + error + " " + type));
+            JsonElement typeData = dataResult.getOrThrow(error -> new EncoderException("Failed to encode: " + error + " " + type));
 
             root.add(typeData);
         }

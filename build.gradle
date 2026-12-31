@@ -45,6 +45,14 @@ repositories {
         }
     }
 
+    maven {
+        url "https://jitpack.io"
+
+        content {
+            includeGroupByRegex "com\\.github\\..*"
+        }
+    }
+
     // LambDynamicLights
     maven {
         url "https://maven.gegy.dev"
@@ -54,6 +62,16 @@ repositories {
             includeGroup "dev.lambdaurora"
             includeGroup "io.github.queerbric"
         }
+    }
+
+    // Gravity
+    maven {
+        url "https://cursemaven.com"
+    }
+
+    maven {
+        name = 'Ladysnake Mods'
+        url = 'https://maven.ladysnake.org/releases'
     }
 
     // Dependency for GravityAPI
@@ -116,14 +134,15 @@ dependencies {
     // MC libraries
     modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
 
-    modCompileOnly("com.github.iPortalTeam.ImmersivePortalsMod:imm_ptl_core:${project.immersive_portals_version}") {
-        exclude(group: "net.fabricmc.fabric-api")
-    }
-    modCompileOnly("com.github.iPortalTeam.ImmersivePortalsMod:q_misc_util:${project.immersive_portals_version}") {
-        exclude(group: "net.fabricmc.fabric-api")
+    modCompileOnly("maven.modrinth:immersiveportals:${project.immersive_portals_version}") {
+        transitive = false
     }
 
     modApi("dev.amblelabs:modkit:${project.amblekit_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+    }
+
+    modApi("com.github.iPortalTeam:DimLib:${project.dimlib_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
 
@@ -132,7 +151,6 @@ dependencies {
 
     modImplementation("maven.modrinth:simple-voice-chat:${project.svc_version}")
 
-    modCompileOnly "maven.modrinth:k9-mod:${project.k9_version}"
     modCompileOnly "maven.modrinth:iris:1.7.0+1.20.1"
     modCompileOnly "maven.modrinth:ledger:${project.ledger_version}"
     modImplementation("mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}")
@@ -140,9 +158,14 @@ dependencies {
     // Using Modrinth maven because JEI's official maven crashed with Yarn mappings
     modRuntimeOnly("maven.modrinth:jei:${project.jei_version}")
 
-    modCompileOnly("com.github.qouteall:GravityChanger:${project.gravity_version}") {
+    // https://www.curseforge.com/minecraft/mc-mods/gravity-changer-unofficial-port/files/6657687
+    modCompileOnly("curse.maven:gravity-changer-unofficial-port-1287640:6657687") {
         exclude(group: "net.fabricmc.fabric-api")
     }
+
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.1"
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.1"
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-world:6.1.1"
 
     modCompileOnly "me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"
 
@@ -175,14 +198,14 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
+    it.options.release = 21
 }
 
 java {
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 sourcesJar {

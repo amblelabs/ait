@@ -11,20 +11,20 @@ import dev.amble.ait.core.blockentities.ArtronCollectorBlockEntity;
 import dev.amble.ait.core.item.sonic.SonicMode;
 import dev.amble.ait.data.schema.sonic.SonicSchema;
 import dev.amble.ait.registry.impl.SonicRegistry;
-import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.*;
 import net.minecraft.world.World;
-
 
 public class SonicItem extends LinkableItem implements ArtronHolderItem {
 
@@ -39,13 +39,14 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
     @Override
     public ItemStack getDefaultStack() {
         ItemStack stack = new ItemStack(this);
-        NbtCompound nbt = stack.getOrCreateNbt();
 
-        nbt.putInt(MODE_KEY, -1);
-        nbt.putDouble(FUEL_KEY, getMaxFuel(stack));
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> {
+            nbt.putInt(MODE_KEY, -1);
+            nbt.putDouble(FUEL_KEY, getMaxFuel(stack));
 
-        if (SonicRegistry.DEFAULT != null)
-            nbt.putString(SONIC_TYPE, SonicRegistry.DEFAULT.id().toString());
+            if (SonicRegistry.DEFAULT != null)
+                nbt.putString(SONIC_TYPE, SonicRegistry.DEFAULT.id().toString());
+        });
 
         return stack;
     }
@@ -58,10 +59,11 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         // Charge the sonic with the artron collector block
-        if (context.getWorld().getBlockEntity(context.getBlockPos()) instanceof ArtronCollectorBlockEntity artronCollectorBlockEntity) {
-            double remainder = this.addFuel(artronCollectorBlockEntity.getCurrentFuel(), context.getStack());
-            artronCollectorBlockEntity.setCurrentFuel(remainder);
+        if (context.getWorld().getBlockEntity(context.getBlockPos()) instanceof ArtronCollectorBlockEntity collector) {
+            double remainder = this.addFuel(collector.getCurrentFuel(), context.getStack());
+            collector.setCurrentFuel(remainder);
         }
+
         return super.useOnBlock(context);
     }
 
@@ -70,10 +72,7 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
         ItemStack stack = user.getStackInHand(hand);
         SonicMode mode = mode(stack);
 
-        if (mode == null)
-            return TypedActionResult.fail(stack);
-
-        if (!this.checkFuel(stack))
+        if (mode == null || !this.checkFuel(stack))
             return TypedActionResult.fail(stack);
 
         if (user.isSneaking()) {
@@ -144,17 +143,13 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return mode(stack).maxTime();
     }
 
     private boolean checkFuel(ItemStack stack) {
-        SonicMode mode = mode(stack);
-
-        if (this.isOutOfFuel(stack) && mode != SonicMode.Modes.INACTIVE) {
-            mode = SonicMode.Modes.INACTIVE;
-
-            setMode(stack, mode);
+        if (this.isOutOfFuel(stack) && mode(stack) != SonicMode.Modes.INACTIVE) {
+            setMode(stack, SonicMode.Modes.INACTIVE);
             return false;
         }
 
@@ -166,7 +161,7 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
     private static final Text TEXT_CASING = Text.translatable("message.ait.sonic.currenttype").formatted(Formatting.DARK_GRAY, Formatting.ITALIC);
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(TEXT_MODE.copy().append(mode(stack).text()));
 
         int fuel = (int) Math.round(this.getCurrentFuel(stack));
@@ -176,35 +171,26 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
                 .formatted(acceptableFuel ? Formatting.GREEN : Formatting.RED)));
 
         tooltip.add(TEXT_CASING.copy().append(schema(stack).name()));
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, type);
     }
 
     public static SonicMode mode(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getOrCreateNbt();
-        return SonicMode.Modes.getAndWrap(nbtCompound.getInt(MODE_KEY));
+        return SonicMode.Modes.getAndWrap(getData(stack).getInt(MODE_KEY));
     }
 
     public static void setMode(ItemStack stack, SonicMode mode) {
-        NbtCompound nbtCompound = stack.getOrCreateNbt();
-        nbtCompound.putInt(MODE_KEY, mode.index());
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putInt(MODE_KEY, mode.index()));
     }
 
     public static SonicSchema schema(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        String rawId = nbt.getString(SONIC_TYPE);
-
-        if (rawId == null)
-            return SonicRegistry.DEFAULT;
-
-        Identifier id = Identifier.tryParse(rawId);
+        Identifier id = Identifier.tryParse(getData(stack).getString(SONIC_TYPE));
         SonicSchema schema = SonicRegistry.getInstance().get(id);
 
         return schema == null ? SonicRegistry.DEFAULT : schema;
     }
 
     public static void setSchema(ItemStack stack, Identifier id) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putString(SONIC_TYPE, id.toString());
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putString(SONIC_TYPE, id.toString()));
     }
 
     public static void setSchema(ItemStack stack, SonicSchema schema) {
@@ -218,5 +204,9 @@ public class SonicItem extends LinkableItem implements ArtronHolderItem {
 
     public static boolean isBeingUsed(PlayerEntity player, ItemStack stack) {
         return player.isUsingItem() && player.getActiveItem() == stack;
+    }
+
+    private static NbtCompound getData(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
     }
 }

@@ -26,13 +26,13 @@ public class PaintingFrameModel extends SinglePartEntityModel {
         return TexturedModelData.of(modelData, 128, 128);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         frame.getChild("plane").visible = false;
-        frame.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        frame.render(matrices, vertexConsumer, light, overlay, color);
     }
 
-    public void renderWithFbo(MatrixStack matrices, VertexConsumerProvider vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha, Identifier frameTex) {
-        frame.getChild("plane").render(matrices, vertexConsumer.getBuffer(RenderLayer.getEntityTranslucentCull(frameTex)), light, overlay, red, green, blue, alpha);
+    public void renderWithFbo(MatrixStack matrices, VertexConsumerProvider vertexConsumer, int light, int overlay, int color, Identifier frameTex) {
+        frame.getChild("plane").render(matrices, vertexConsumer.getBuffer(RenderLayer.getEntityTranslucentCull(frameTex)), light, overlay, color);
     }
 
     @Override

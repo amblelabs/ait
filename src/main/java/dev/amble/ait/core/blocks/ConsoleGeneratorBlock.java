@@ -41,8 +41,7 @@ public class ConsoleGeneratorBlock extends FluidLinkBlock implements BlockEntity
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 
         if (world.getBlockEntity(pos) instanceof ConsoleGeneratorBlockEntity be)
             be.useOn(world, player.isSneaking(), false, player);

@@ -8,6 +8,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.ServerWorldAccess;
 
 public class QueuedTardisStructureTemplate extends QueuedStructureTemplate {
 
@@ -19,7 +20,7 @@ public class QueuedTardisStructureTemplate extends QueuedStructureTemplate {
     }
 
     @Override
-    protected void readNbt(BlockEntity blockEntity, NbtCompound nbt, Random random) {
+    protected void readNbt(ServerWorldAccess world, BlockEntity blockEntity, NbtCompound nbt, Random random) {
         if (blockEntity instanceof InteriorLinkableBlockEntity linkable) {
             /*
              It's faster to remove the tardis from the nbt
@@ -28,7 +29,6 @@ public class QueuedTardisStructureTemplate extends QueuedStructureTemplate {
             nbt.remove("tardis");
             linkable.link(tardis);
         }
-
-        super.readNbt(blockEntity, nbt, random);
+        super.readNbt(world, blockEntity, nbt, random);
     }
 }

@@ -34,10 +34,9 @@ public class DatapackDesktop extends TardisDesktopSchema {
     public static TardisDesktopSchema fromJson(JsonObject json) {
         AtomicReference<TardisDesktopSchema> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(desktop -> created.set(desktop.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack desktop: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(desktop -> created.set(desktop.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack desktop: {}", err.message()));
 
         return created.get();
     }

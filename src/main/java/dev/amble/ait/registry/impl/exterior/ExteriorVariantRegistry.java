@@ -45,12 +45,14 @@ import dev.amble.ait.data.schema.exterior.variant.tardim.TardimDefaultVariant;
 import dev.amble.ait.data.schema.exterior.variant.tardim.TardimFireVariant;
 import dev.amble.ait.data.schema.exterior.variant.tardim.TardimSoulVariant;
 import dev.amble.lib.register.datapack.DatapackRegistry;
+import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -58,7 +60,7 @@ public class ExteriorVariantRegistry extends UnlockableRegistry<ExteriorVariantS
     private static ExteriorVariantRegistry INSTANCE;
 
     protected ExteriorVariantRegistry() {
-        super(DatapackExterior::fromInputStream, null, "exterior", true);
+        super(DatapackExterior::fromInputStream, DatapackExterior.CODEC.xmap(exterior -> (ExteriorVariantSchema) exterior, schema -> (DatapackExterior) schema), "exterior", true);
     }
 
     @Override
@@ -75,41 +77,22 @@ public class ExteriorVariantRegistry extends UnlockableRegistry<ExteriorVariantS
 
     @Override
     public void syncToClient(ServerPlayerEntity player) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        PacketByteBuf secondary = PacketByteBufs.create();
+        List<ExteriorVariantSchema> datapacks = this.toList().stream()
+                .filter(schema -> schema instanceof DatapackExterior)
+                .toList();
 
-        int counter = 0;
-        for (ExteriorVariantSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackExterior type)) continue;
-
-            counter++;
-            secondary.encodeAsJson(DatapackExterior.CODEC, type);
-        }
-
-        buf.writeInt(counter);
-        buf.writeBytes(secondary);
-
-        ServerPlayNetworking.send(player, this.packet, buf);
+        ServerPlayNetworking.send(player,
+                new SimpleDatapackRegistry.SyncPayload<>(new CustomPayload.Id<>(this.packet), datapacks));
     }
 
+    
+
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        PacketByteBuf copy = PacketByteBufs.copy(buf);
+    public void readFromServer(List<ExteriorVariantSchema> values) {
+        this.REGISTRY.values().removeIf(schema -> schema instanceof DatapackExterior);
+        values.forEach(this::register);
 
-        for (ExteriorVariantSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackExterior type)) continue;
-
-            this.REGISTRY.remove(type.id());
-        }
-
-        int size = buf.readInt();
-
-        for (int i = 0; i < size; i++) {
-            DatapackExterior type = buf.decodeAsJson(DatapackExterior.CODEC);
-            this.register(type);
-        }
-
-        ClientExteriorVariantRegistry.getInstance().readFromServer(copy);
+        ClientExteriorVariantRegistry.syncDatapacks();
     }
 
     public static ExteriorVariantRegistry getInstance() {

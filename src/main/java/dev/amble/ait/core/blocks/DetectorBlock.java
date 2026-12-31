@@ -2,19 +2,20 @@ package dev.amble.ait.core.blocks;
 
 import java.util.function.Function;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
 import dev.amble.ait.core.blockentities.DetectorBlockEntity;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.handler.TardisCrashHandler;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
+import net.minecraft.block.enums.BlockFace;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.enums.WallMountLocation;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -53,7 +54,12 @@ public class DetectorBlock extends WallMountedBlock implements BlockEntityProvid
         super(settings.emissiveLighting((state, world, pos) -> state.get(POWERED))
                 .luminance(value -> value.get(POWERED) ? 9 : 3));
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWER, 0)
-                .with(POWERED, false).with(FACE, WallMountLocation.WALL).with(TYPE, Type.POWER));
+                .with(POWERED, false).with(FACE, BlockFace.WALL).with(TYPE, Type.POWER));
+    }
+
+    @Override
+    protected MapCodec<? extends WallMountedBlock> getCodec() {
+        return createCodec(DetectorBlock::new);
     }
 
     @Override
@@ -71,10 +77,9 @@ public class DetectorBlock extends WallMountedBlock implements BlockEntityProvid
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!player.canModifyBlocks())
-            return super.onUse(state, world, pos, player, hand, hit);
+            return super.onUse(state, world, pos, player, hit);
 
         if (world.isClient())
             return ActionResult.SUCCESS;

@@ -14,9 +14,9 @@ import net.minecraft.util.Identifier;
 public abstract class ClientRenegadeVariant extends ClientExteriorVariantSchema {
     private final String name;
     protected static final String CATEGORY_PATH = "textures/blockentities/exteriors/renegade";
-    protected static final Identifier CATEGORY_IDENTIFIER = new Identifier(AITMod.MOD_ID,
+    protected static final Identifier CATEGORY_IDENTIFIER = AITMod.id(
             CATEGORY_PATH + "/renegade.png");
-    protected static final Identifier BIOME_IDENTIFIER = new Identifier(AITMod.MOD_ID, CATEGORY_PATH + "/biome" + "/renegade.png");
+    protected static final Identifier BIOME_IDENTIFIER = AITMod.id( CATEGORY_PATH + "/biome" + "/renegade.png");
     protected static final String TEXTURE_PATH = CATEGORY_PATH + "/renegade_";
 
     protected static final BiomeOverrides OVERRIDES = BiomeOverrides.builder()

@@ -76,12 +76,9 @@ public class DatapackAnimation extends TardisAnimation {
     public static DatapackAnimation fromJson(JsonObject json) {
         AtomicReference<DatapackAnimation> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> {
-            created.set((DatapackAnimation) var.getFirst());
-        }).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack animation: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(result -> created.set((DatapackAnimation) result.getFirst()))
+                .ifError(err -> {created.set(null);AITMod.LOGGER.error("Error decoding datapack animation: {}", err.message());});
 
         return created.get();
     }

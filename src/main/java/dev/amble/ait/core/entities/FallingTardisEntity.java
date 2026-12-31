@@ -18,8 +18,10 @@ import dev.amble.ait.core.tardis.util.TardisUtil;
 import dev.amble.ait.module.planet.core.space.planet.Planet;
 import dev.amble.ait.module.planet.core.space.planet.PlanetRegistry;
 import dev.amble.ait.module.planet.core.util.ISpaceImmune;
+import dev.amble.ait.networking.payloads.TardisImpactPayload;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.EntityTrackerEntry;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.Block;
@@ -56,8 +58,6 @@ public class FallingTardisEntity extends LinkableDummyEntity implements ISpaceIm
 
     private static final int HURT_MAX = 100;
     private static final float HURT_AMOUNT = 40f;
-
-    public static final Identifier IMPACT = AITMod.id("tardis_impact");
 
     private static final double LIGHT_IMPACT = 0.3;
     private static final double HARD_IMPACT = 0.8;
@@ -186,7 +186,7 @@ public class FallingTardisEntity extends LinkableDummyEntity implements ISpaceIm
 
         if (tardis.asServer().hasWorld()) {
             tardis.asServer().world().getPlayers().forEach(player -> {
-                SoundEvent sound = isCrashing ? SoundEvents.ENTITY_GENERIC_EXPLODE : AITSounds.LAND_CRASH;
+                SoundEvent sound = isCrashing ? SoundEvents.ENTITY_GENERIC_EXPLODE.value() : AITSounds.LAND_CRASH;
                 float volume = isCrashing ? 1.0F : 3.0F;
 
                 player.playSound(sound, volume, 1.0f);
@@ -252,13 +252,10 @@ public class FallingTardisEntity extends LinkableDummyEntity implements ISpaceIm
     }
 
     private static void sendImpact(ServerPlayerEntity player, float strength, int ticks) {
-        if (!ServerPlayNetworking.canSend(player, IMPACT))
+        if (!ServerPlayNetworking.canSend(player, TardisImpactPayload.ID))
             return;
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeFloat(strength);
-        buf.writeVarInt(ticks);
-        ServerPlayNetworking.send(player, IMPACT, buf);
+        ServerPlayNetworking.send(player, new TardisImpactPayload(strength, ticks));
     }
 
     @Override
@@ -328,8 +325,8 @@ public class FallingTardisEntity extends LinkableDummyEntity implements ISpaceIm
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this, Block.getRawIdFromState(this.getBlockState()));
+    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
+        return new EntitySpawnS2CPacket(this, entityTrackerEntry, Block.getRawIdFromState(this.getBlockState()));
     }
 
     @Override

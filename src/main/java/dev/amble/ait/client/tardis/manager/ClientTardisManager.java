@@ -15,6 +15,10 @@ import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.TardisManager;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.TardisMap;
+import dev.amble.ait.networking.payloads.RemoveTardisPayload;
+import dev.amble.ait.networking.payloads.SendBulkTardisPayload;
+import dev.amble.ait.networking.payloads.SendComponentPayload;
+import dev.amble.ait.networking.payloads.SendTardisPayload;
 import dev.amble.ait.registry.impl.TardisComponentRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -43,14 +47,10 @@ public class ClientTardisManager extends TardisManager<ClientTardis, MinecraftCl
     }
 
     private ClientTardisManager() {
-        ClientPlayNetworking.registerGlobalReceiver(SEND, (client, handler, buf, responseSender) -> this.syncTardis(buf));
-
-        ClientPlayNetworking.registerGlobalReceiver(SEND_BULK,
-                (client, handler, buf, responseSender) -> this.syncBulk(buf));
-
-        ClientPlayNetworking.registerGlobalReceiver(REMOVE, (client, handler, buf, responseSender) -> this.remove(buf));
-
-        ClientPlayNetworking.registerGlobalReceiver(SEND_COMPONENT, (client, handler, buf, responseSender) -> this.syncDelta(buf));
+        ClientPlayNetworking.registerGlobalReceiver(SendTardisPayload.ID, (payload, context) -> this.syncTardis(payload.tardisId(), payload.json()));
+        ClientPlayNetworking.registerGlobalReceiver(SendBulkTardisPayload.ID, (payload, context) -> payload.entries().forEach(entry -> this.syncTardis(entry.tardisId(), entry.json())));
+        ClientPlayNetworking.registerGlobalReceiver(RemoveTardisPayload.ID, (payload, context) -> this.lookup.remove(payload.tardisId()));
+        ClientPlayNetworking.registerGlobalReceiver(SendComponentPayload.ID, (payload, context) -> this.syncDelta(payload));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null)
@@ -137,37 +137,24 @@ public class ClientTardisManager extends TardisManager<ClientTardis, MinecraftCl
         });
     }
 
-    private void syncDelta(PacketByteBuf buf) {
-        UUID id = buf.readUuid();
-        int count = buf.readShort();
+    private void syncDelta(SendComponentPayload payload) {
+        ClientTardis tardis = this.demandTardis(payload.tardisId());
 
-        String[] rawIds = new String[count];
-        String[] jsons = new String[count];
+        if (tardis == null)
+            return;
 
-        for (int i = 0; i < count; i++) {
-            rawIds[i] = buf.readString();
-            jsons[i] = buf.readString();
-        }
+        for (SendComponentPayload.Entry entry : payload.components()) {
+            TardisComponent.IdLike idLike = TardisComponentRegistry.getInstance().get(entry.id());
+            TardisComponent component = this.networkGson.fromJson(entry.json(), idLike.clazz());
 
-        MinecraftClient.getInstance().execute(() -> {
-            ClientTardis tardis = this.demandTardis(id);
-
-            if (tardis == null)
-                return;
-
-            for (int i = 0; i < count; i++) {
-                TardisComponent.IdLike idLike = TardisComponentRegistry.getInstance().get(rawIds[i]);
-                TardisComponent component = this.networkGson.fromJson(jsons[i], idLike.clazz());
-
-                if (component == null) {
-                    AITMod.LOGGER.error("Received null component for id {} in TARDIS {}", rawIds[i], tardis.getUuid());
-                    continue;
-                }
-
-                TardisComponent.init(component, tardis, TardisComponent.InitContext.deserialize());
-                idLike.set(tardis, component);
+            if (component == null) {
+                AITMod.LOGGER.error("Received null component for id {} in TARDIS {}", entry.id(), tardis.getUuid());
+                continue;
             }
-        });
+
+            TardisComponent.init(component, tardis, TardisComponent.InitContext.deserialize());
+            idLike.set(tardis, component);
+        }
     }
 
     @Override

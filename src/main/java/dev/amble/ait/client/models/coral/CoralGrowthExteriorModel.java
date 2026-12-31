@@ -564,13 +564,12 @@ public class CoralGrowthExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
     }
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         boolean isNotLanded = tardis.interiorChangingHandler().queued().get() || tardis.travel().getState() != TravelHandlerBase.State.LANDED;
         boolean hasCage = tardis.interiorChangingHandler().hasCage();
         seven.getChild("corallybits").visible = !hasCage && tardis.interiorChangingHandler().plasmicMaterialAmount() == 0;
@@ -578,12 +577,9 @@ public class CoralGrowthExteriorModel extends SimpleExteriorModel {
 
         door.visible = isNotLanded;
 
-        float alpha = ((float) tardis.interiorChangingHandler().plasmicMaterialAmount() / 8f);
-
-        super.renderWithAnimations(tardis, exterior, isNotLanded ? six : seven, matrices, vertices, light, overlay, red, green, blue, pAlpha);
-        if (hasCage) super.renderWithAnimations(tardis, exterior, cage, matrices, vertices, light, overlay, red, green, blue, pAlpha);
-        super.renderWithAnimations(tardis, exterior, perimeter, matrices, vertices, light, overlay, red, green, blue,
-                alpha >= 1 ? pAlpha : alpha);
+        super.renderWithAnimations(tardis, exterior, isNotLanded ? six : seven, matrices, vertices, light, overlay, color);
+        if (hasCage) super.renderWithAnimations(tardis, exterior, cage, matrices, vertices, light, overlay, color);
+        super.renderWithAnimations(tardis, exterior, perimeter, matrices, vertices, light, overlay, color);
     }
 
     @Override
@@ -597,7 +593,7 @@ public class CoralGrowthExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
 
     }
 }

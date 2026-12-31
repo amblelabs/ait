@@ -1,19 +1,20 @@
 package dev.amble.ait.registry.impl.console;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.data.datapack.DatapackConsole;
 import dev.amble.ait.data.schema.console.ConsoleTypeSchema;
 import dev.amble.ait.data.schema.console.type.*;
+import dev.amble.ait.networking.payloads.SyncPayload;
 import dev.amble.lib.register.datapack.DatapackRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConsoleRegistry extends DatapackRegistry<ConsoleTypeSchema> {
     private static final ConsoleRegistry INSTANCE = new ConsoleRegistry();
@@ -29,45 +30,35 @@ public class ConsoleRegistry extends DatapackRegistry<ConsoleTypeSchema> {
 
     @Override
     public void syncToClient(ServerPlayerEntity player) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        PacketByteBuf secondary = PacketByteBufs.create();
+        List<DatapackConsole.SimpleType> types = new ArrayList<>();
 
-        int counter = 0;
         for (ConsoleTypeSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackConsole.SimpleType type)) continue;
-
-            counter++;
-            secondary.encodeAsJson(DatapackConsole.SimpleType.CODEC, type);
+            if (schema instanceof DatapackConsole.SimpleType type) types.add(type);
         }
 
-        buf.writeInt(counter);
-        buf.writeBytes(secondary);
-
-        ServerPlayNetworking.send(player, AITMod.id("sync_console_type"), buf);
+        ServerPlayNetworking.send(player, new SyncPayload(types));
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        for (ConsoleTypeSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackConsole.SimpleType type)) continue;
-
-            this.REGISTRY.remove(type.id());
-        }
-
-        int size = buf.readInt();
-
-        for (int i = 0; i < size; i++) {
-            DatapackConsole.SimpleType type = buf.decodeAsJson(DatapackConsole.SimpleType.CODEC);
-            this.register(type);
-        }
+    public void readFromServer(List<ConsoleTypeSchema> types) {
+        this.REGISTRY.values().removeIf(schema -> schema instanceof DatapackConsole.SimpleType);
+        types.forEach(this::register);
     }
-
 
     @Override
     @Environment(EnvType.CLIENT)
     public void onClientInit() {
-        ClientPlayNetworking.registerGlobalReceiver(AITMod.id("sync_console_type"),
-                (client, handler, buf, responseSender) -> this.readFromServer(buf));
+        ClientPlayNetworking.registerGlobalReceiver(SyncPayload.ID, (payload, context) -> this.readFromServer(new ArrayList<>(payload.types())));
+    }
+
+    @Override
+    public void onServerInit() {
+        super.onServerInit();
+    }
+
+    @Override
+    public void register() {
+        super.register();
     }
 
     public static ConsoleTypeSchema CORAL;

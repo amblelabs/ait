@@ -26,6 +26,7 @@ import dev.amble.ait.core.world.QueuedTardisStructureTemplate;
 import dev.amble.ait.data.Corners;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.schema.desktop.TardisDesktopSchema;
+import dev.amble.ait.networking.payloads.CacheConsolePayload;
 import dev.amble.ait.registry.impl.DesktopRegistry;
 import dev.amble.lib.data.DirectedBlockPos;
 import dev.drtheo.queue.api.ActionQueue;
@@ -55,11 +56,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.ChunkSerializer;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.ChunkType;
 
 public class TardisDesktop extends TardisComponent {
 
     private static final StructurePlacementData SETTINGS = new StructurePlacementData().setUpdateNeighbors(false);
-    public static final Identifier CACHE_CONSOLE = AITMod.id("cache_console");
     private TardisDesktopSchema schema;
     private DirectedBlockPos doorPos;
     private double doorShiftX;
@@ -75,27 +76,23 @@ public class TardisDesktop extends TardisComponent {
         BlockPos first = new BlockPos(RADIUS, 0, RADIUS);
         CORNERS = new Corners(first.multiply(-1), first);
 
-        ServerPlayNetworking.registerGlobalReceiver(TardisDesktop.CACHE_CONSOLE,
-                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    BlockPos console = buf.readBlockPos();
+        ServerPlayNetworking.registerGlobalReceiver(CacheConsolePayload.ID,
+                ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+                    BlockPos console = payload.console();
 
-                    server.execute(() -> {
-                        if (!player.getWorld().isChunkLoaded(console)) return;
+                    if (!player.getWorld().isChunkLoaded(console)) return;
+                    if (!(player.getWorld().getBlockEntity(console) instanceof ConsoleBlockEntity consoleBlockEntity)) return;
+                    if (tardis == null) return;
 
-                        if (!(player.getWorld().getBlockEntity(console) instanceof ConsoleBlockEntity consoleBlockEntity)) return;
+                    if (consoleBlockEntity.isLinked() && consoleBlockEntity.getSonicScrewdriver() != null
+                            && !consoleBlockEntity.getSonicScrewdriver().isEmpty()) {
+                        player.getWorld().playSound(null, player.getBlockPos(), AITSounds.BWEEP,
+                                SoundCategory.PLAYERS, 1f, 1f);
+                        player.sendMessage(Text.translatable("tardis.message.console.has_sonic_in_port"), true);
+                        return;
+                    }
 
-                        if (tardis == null)
-                            return;
-
-                        if (consoleBlockEntity.isLinked() && consoleBlockEntity.getSonicScrewdriver() != null && !consoleBlockEntity.getSonicScrewdriver().isEmpty()) {
-                            player.getWorld().playSound(null, player.getBlockPos(), AITSounds.BWEEP,
-                                    SoundCategory.PLAYERS, 1f, 1f);
-                            player.sendMessage(Text.translatable("tardis.message.console.has_sonic_in_port"), true);
-                            return;
-                        }
-
-                        tardis.getDesktop().cacheConsole(console);
-                    });
+                    tardis.getDesktop().cacheConsole(console);
                 })));
     }
 
@@ -260,8 +257,8 @@ public class TardisDesktop extends TardisComponent {
                         continue;
                     }
 
-                    reads.add(chunks.threadedAnvilChunkStorage.getNbt(pos).thenAccept(nbt -> nbt
-                            .filter(chunk -> ChunkSerializer.getChunkType(chunk) == ChunkStatus.ChunkType.LEVELCHUNK)
+                    reads.add(chunks.chunkLoadingManager.getNbt(pos).thenAccept(nbt -> nbt
+                            .filter(chunk -> ChunkSerializer.getChunkType(chunk) == ChunkType.LEVELCHUNK)
                             .ifPresent(chunk -> include(bounds, pos))));
                 }
             }

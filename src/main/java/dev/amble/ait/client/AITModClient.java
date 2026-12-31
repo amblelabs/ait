@@ -4,6 +4,7 @@ import static dev.amble.ait.AITMod.*;
 import static dev.amble.ait.core.AITItems.isUnlockedOnThisDay;
 import static dev.amble.ait.core.item.TardisMatrixItem.colorToInt;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
@@ -71,6 +72,7 @@ import dev.amble.ait.data.schema.console.ConsoleTypeSchema;
 import dev.amble.ait.data.schema.exterior.ClientExteriorVariantSchema;
 import dev.amble.ait.module.ModuleRegistry;
 import dev.amble.ait.module.gun.core.item.BaseGunItem;
+import dev.amble.ait.networking.payloads.*;
 import dev.amble.ait.registry.impl.SonicRegistry;
 import dev.amble.ait.registry.impl.console.ConsoleRegistry;
 import dev.amble.ait.registry.impl.console.variant.ClientConsoleVariantRegistry;
@@ -91,6 +93,10 @@ import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.*;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -110,10 +116,6 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.RotationPropertyHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -217,20 +219,15 @@ public class AITModClient implements ClientModInitializer {
         });
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
-            ClientPlayNetworking.registerGlobalReceiver(AITMod.PROFILE_CLIENT, (client, handler, buf, responseSender) ->
-                    client.execute(() -> {
-                        // toggleDebugProfiler is what F3+L calls. The recorder stops itself after 10s and hands
-                        // the dump path to this consumer, which is the only way to learn it without a keyboard.
-                        boolean started = client.toggleDebugProfiler(
-                                text -> PROFILE_LOGGER.info(text.getString()));
-
-                        PROFILE_LOGGER.info(started ? "started" : "stopped an active recording");
-                    }));
+            ClientPlayNetworking.registerGlobalReceiver(ProfileClientPayload.ID, (payload, context) -> {
+                MinecraftClient client = context.client();
+                boolean started = client.toggleDebugProfiler(text -> PROFILE_LOGGER.info(text.getString()));
+                PROFILE_LOGGER.info(started ? "started" : "stopped an active recording");
+            });
         }
 
-        ClientPlayNetworking.registerGlobalReceiver(OPEN_SCREEN, (client, handler, buf, responseSender) -> {
-            int id = buf.readInt();
-            Screen screen = screenFromId(id);
+        ClientPlayNetworking.registerGlobalReceiver(OpenScreenPayload.ID, (payload, context) -> {
+            Screen screen = screenFromId(payload.screen());
 
             if (screen == null)
                 return;
@@ -238,9 +235,9 @@ public class AITModClient implements ClientModInitializer {
             client.execute(() -> client.setScreenAndRender(screen));
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(OPEN_SCREEN_TARDIS, (client, handler, buf, responseSender) -> {
-            int id = buf.readInt();
-            UUID uuid = buf.readUuid();
+        ClientPlayNetworking.registerGlobalReceiver(OpenTardisScreenPayload.ID, (payload, context) -> {
+            int id = payload.screen();
+            UUID uuid = payload.tardis();
 
             ClientTardisManager.getInstance().getTardis(uuid, tardis -> {
                 Screen screen = screenFromId(id, tardis);
@@ -252,10 +249,10 @@ public class AITModClient implements ClientModInitializer {
             });
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(OPEN_SCREEN_CONSOLE, (client, handler, buf, responseSender) -> {
-            int id = buf.readInt();
-            UUID uuid = buf.readUuid();
-            BlockPos console = buf.readBlockPos();
+        ClientPlayNetworking.registerGlobalReceiver(OpenConsoleScreenPayload.ID, (payload, context) -> {
+            int id = payload.screen();
+            UUID uuid = payload.tardis();
+            BlockPos console = payload.console();
 
             ClientTardisManager.getInstance().getTardis(uuid, tardis -> {
                 Screen screen = screenFromId(id, tardis, console);
@@ -267,11 +264,11 @@ public class AITModClient implements ClientModInitializer {
             });
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(OPEN_SCREEN_PROJECTOR, (client, handler, buf, responseSender) -> {
-            int id = buf.readInt();
-            BlockPos projector = buf.readBlockPos();
+        ClientPlayNetworking.registerGlobalReceiver(OpenProjectorScreenPayload.ID, (payload, context) -> {
+            int id = payload.screen();
+            BlockPos projector = payload.pos();
 
-            List<RegistryKey<World>> worldKeys = buf.readList(b -> b.readRegistryKey(RegistryKeys.WORLD));
+            List<RegistryKey<World>> worldKeys = payload.worlds().stream().map(world -> RegistryKey.of(RegistryKeys.WORLD, world)).toList();
 
             client.execute(() -> {
                 ClientTardis tardis = ClientTardisUtil.getCurrentTardis();
@@ -287,30 +284,23 @@ public class AITModClient implements ClientModInitializer {
             });
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(ConsoleGeneratorBlockEntity.SYNC_TYPE,
-                (client, handler, buf, responseSender) -> {
-                    if (client.world == null)
-                        return;
+        ClientPlayNetworking.registerGlobalReceiver(SyncGenTypePayload.ID, (payload, context) -> {
+            if (client.world == null)
+                return;
 
-                    String id = buf.readString();
-                    ConsoleTypeSchema type = ConsoleRegistry.getInstance().get(Identifier.tryParse(id));
-                    BlockPos consolePos = buf.readBlockPos();
+            ConsoleTypeSchema type = ConsoleRegistry.getInstance().get(payload.type());
 
-                    if (client.world.getBlockEntity(consolePos) instanceof ConsoleGeneratorBlockEntity console)
-                        console.setConsoleSchema(type.id());
-                });
+            if (client.world.getBlockEntity(payload.pos()) instanceof ConsoleGeneratorBlockEntity console)
+                console.setConsoleSchema(type.id());
+        });
 
-        ClientPlayNetworking.registerGlobalReceiver(ConsoleGeneratorBlockEntity.SYNC_VARIANT,
-                (client, handler, buf, responseSender) -> {
-                    if (client.world == null)
-                        return;
+        ClientPlayNetworking.registerGlobalReceiver(SyncGenVariantPayload.ID, (payload, context) -> {
+            if (client.world == null)
+                return;
 
-                    Identifier id = Identifier.tryParse(buf.readString());
-                    BlockPos consolePos = buf.readBlockPos();
-
-                    if (client.world.getBlockEntity(consolePos) instanceof ConsoleGeneratorBlockEntity console)
-                        console.setVariant(id);
-                });
+            if (client.world.getBlockEntity(payload.pos()) instanceof ConsoleGeneratorBlockEntity console)
+                console.setVariant(payload.variant());
+        });
 
         ClientTardisUtil.init();
 
@@ -319,9 +309,9 @@ public class AITModClient implements ClientModInitializer {
 
         SonicModelLoader.init();
 
-        ClientPlayNetworking.registerGlobalReceiver(AstralMapBlock.OPEN_ASTRAL_MAP, (client, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            List<Identifier> ids = buf.readList(PacketByteBuf::readIdentifier);
+        ClientPlayNetworking.registerGlobalReceiver(OpenAstralMapPayload.ID, (payload, context) -> {
+            BlockPos pos = payload.pos();
+            List<Identifier> ids = payload.structures();
             client.execute(() -> {
                 AstralMapBlock.structureIds = ids;
                 client.setScreen(new AstralMapScreen(pos));
@@ -350,7 +340,7 @@ public class AITModClient implements ClientModInitializer {
     }
 
     public void chargedZeitonCrystalPredicate() {
-        ModelPredicateProviderRegistry.register(AITItems.CHARGED_ZEITON_CRYSTAL, new Identifier("fuel"),
+        ModelPredicateProviderRegistry.register(AITItems.CHARGED_ZEITON_CRYSTAL, Identifier.of("fuel"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (livingEntity == null)
                         return 0.0F;
@@ -370,13 +360,15 @@ public class AITModClient implements ClientModInitializer {
     }
 
     public static void waypointPredicate() {
-        ModelPredicateProviderRegistry.register(AITItems.WAYPOINT_CARTRIDGE, new Identifier("type"),
-                (stack, clientWorld, livingEntity, integer) ->
-                        stack.getOrCreateNbt().contains(WaypointItem.POS_KEY) ? 1 : 0);
+        ModelPredicateProviderRegistry.register(AITItems.WAYPOINT_CARTRIDGE, Identifier.of("type"), (stack, clientWorld, livingEntity, seed) -> {
+                    NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+                    return nbt.contains(WaypointItem.POS_KEY) ? 1.0F : 0.0F;
+                }
+        );
     }
 
     public static void hammerPredicate() {
-        ModelPredicateProviderRegistry.register(AITItems.HAMMER, new Identifier("toymakered"),
+        ModelPredicateProviderRegistry.register(AITItems.HAMMER, Identifier.of("toymakered"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof HammerItem) {
                         if (itemStack.getName().getString().equalsIgnoreCase("Toymaker Hammer"))
@@ -389,17 +381,16 @@ public class AITModClient implements ClientModInitializer {
     }
 
     public static void siegeItemPredicate() {
-        ModelPredicateProviderRegistry.register(AITItems.HAMMER, new Identifier("bricked"),
-                (itemStack, clientWorld, livingEntity, integer) -> {
-                    if (itemStack.getOrCreateNbt().contains(SiegeTardisItem.CURRENT_TEXTURE_KEY)) {
-                        return itemStack.getOrCreateNbt().getInt(SiegeTardisItem.CURRENT_TEXTURE_KEY);
-                    }
+        ModelPredicateProviderRegistry.register(AITItems.HAMMER, Identifier.of("bricked"), (itemStack, clientWorld, livingEntity, seed) -> {
+            NbtCompound nbt = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+                    if (nbt.contains(SiegeTardisItem.CURRENT_TEXTURE_KEY)) return nbt.getInt(SiegeTardisItem.CURRENT_TEXTURE_KEY);
                     return 0.0f;
-                });
+                }
+        );
     }
 
     public static void adventItemPredicates() {
-        ModelPredicateProviderRegistry.register(AITItems.HYPERCUBE, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.HYPERCUBE, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof HypercubeItem) {
                         return isUnlockedOnThisDay(Calendar.JANUARY, 1) ? 1.0F : 0.0F;
@@ -407,7 +398,7 @@ public class AITModClient implements ClientModInitializer {
                     return 0.0F;
                 });
 
-        ModelPredicateProviderRegistry.register(AITItems.HAZANDRA, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.HAZANDRA, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof InteriorTeleporterItem) {
                         return isUnlockedOnThisDay(Calendar.DECEMBER, 28) ? 1.0F : 0.0F;
@@ -415,7 +406,7 @@ public class AITModClient implements ClientModInitializer {
                     return 0.0F;
                 });
 
-        ModelPredicateProviderRegistry.register(AITItems.IRON_KEY, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.IRON_KEY, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof KeyItem) {
                         return isUnlockedOnThisDay(Calendar.DECEMBER, 26) ? 1.0F : 0.0F;
@@ -423,7 +414,7 @@ public class AITModClient implements ClientModInitializer {
                     return 0.0F;
                 });
 
-        ModelPredicateProviderRegistry.register(AITItems.GOLD_KEY, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.GOLD_KEY, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof KeyItem) {
                         return isUnlockedOnThisDay(Calendar.DECEMBER, 26) ? 1.0F : 0.0F;
@@ -431,7 +422,7 @@ public class AITModClient implements ClientModInitializer {
                     return 0.0F;
                 });
 
-        ModelPredicateProviderRegistry.register(AITItems.NETHERITE_KEY, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.NETHERITE_KEY, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof KeyItem) {
                         return isUnlockedOnThisDay(Calendar.DECEMBER, 26) ? 1.0F : 0.0F;
@@ -439,7 +430,7 @@ public class AITModClient implements ClientModInitializer {
                     return 0.0F;
                 });
 
-        ModelPredicateProviderRegistry.register(AITItems.CLASSIC_KEY, new Identifier("advent"),
+        ModelPredicateProviderRegistry.register(AITItems.CLASSIC_KEY, Identifier.of("advent"),
                 (itemStack, clientWorld, livingEntity, integer) -> {
                     if (itemStack.getItem() instanceof KeyItem) {
                         return isUnlockedOnThisDay(Calendar.DECEMBER, 26) ? 1.0F : 0.0F;
@@ -526,13 +517,11 @@ public class AITModClient implements ClientModInitializer {
 
     public void registerItemColors() {
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
-                    if (tintIndex != 0)
-                        return -1;
-
-                    TardisMatrixItem tardisMatrixItem = (TardisMatrixItem) stack.getItem();
-                    int[] integers = tardisMatrixItem.getColor(stack);
-                    return colorToInt(integers[0], integers[1], integers[2]);
-                }, AITItems.TARDIS_MATRIX);
+            if (tintIndex != 0)
+                return -1;
+            TardisMatrixItem matrix = (TardisMatrixItem) stack.getItem();
+            return matrix.getColor(stack);
+        }, AITItems.TARDIS_MATRIX);
 
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex > 0 ? -1 :
                 DrinkUtil.getColor(stack), AITItems.MUG);
@@ -660,7 +649,7 @@ public class AITModClient implements ClientModInitializer {
                 profiler.visit("ait_model_build");
                 TardisDoorBOTI.renderInteriorDoorBoti(tardis, door, variant, stack, context.consumers(),
                         AITMod.id("textures/environment/tardis_sky.png"), model,
-                        BotiPortalModel.getTexturedModelData().createModel(), light, context.tickDelta());
+                        BotiPortalModel.getTexturedModelData().createModel(), light, context.tickCounter().getTickDelta(false));
             } else {
                 profiler.visit("ait_boti_door_culled");
             }
@@ -712,7 +701,7 @@ public class AITModClient implements ClientModInitializer {
             stack.translate(0, -0.5f, 0.5);
             profiler.visit("ait_model_build");
             PaintingFrameModel frame = new PaintingFrameModel(PaintingFrameModel.getTexturedModelData().createModel());
-            BlockPos blockPos = BlockPos.ofFloored(painting.getClientCameraPosVec(client.getTickDelta()));
+            BlockPos blockPos = BlockPos.ofFloored(painting.getClientCameraPosVec(client.getRenderTickCounter().getTickDelta(false)));
             PaintingBOTI.renderBOTIPainting(stack, frame,
                     LightmapTextureManager.pack(world.getLightLevel(LightType.BLOCK, blockPos),
                             world.getLightLevel(LightType.SKY, blockPos)), contents, frameTex, contentsTex);
@@ -761,7 +750,7 @@ public class AITModClient implements ClientModInitializer {
             stack.translate(0, -0.5f, 0.5);
             profiler.visit("ait_model_build");
             PaintingFrameModel frame = new PaintingFrameModel(PaintingFrameModel.getTexturedModelData().createModel());
-            BlockPos blockPos = BlockPos.ofFloored(painting.getClientCameraPosVec(client.getTickDelta()));
+            BlockPos blockPos = BlockPos.ofFloored(painting.getClientCameraPosVec(client.getRenderTickCounter().getTickDelta(false)));
             PaintingBOTI.renderBOTIPainting(stack, frame,
                     LightmapTextureManager.pack(world.getLightLevel(LightType.BLOCK, blockPos),
                             world.getLightLevel(LightType.SKY, blockPos)), contents, frameTex, contentsTex);
@@ -804,7 +793,7 @@ public class AITModClient implements ClientModInitializer {
             stack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rift.getPitch()));
             profiler.visit("ait_model_build");
             RiftModel riftModel = new RiftModel(RiftModel.getTexturedModelData().createModel());
-            BlockPos blockPos = BlockPos.ofFloored(rift.getClientCameraPosVec(client.getTickDelta()));
+            BlockPos blockPos = BlockPos.ofFloored(rift.getClientCameraPosVec(client.getRenderTickCounter().getTickDelta(false)));
             RiftBOTI.renderRiftBoti(stack, riftModel, LightmapTextureManager.pack(world.getLightLevel(LightType.BLOCK, blockPos), world.getLightLevel(LightType.SKY, blockPos)));
             stack.pop();
         }

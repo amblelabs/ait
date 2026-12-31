@@ -66,10 +66,9 @@ public record VortexReference(Identifier id, Identifier texture, String name, Op
     public static VortexReference fromJson(JsonObject json) {
         AtomicReference<VortexReference> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(planet -> created.set(planet.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack vortex: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(planet -> created.set(planet.getFirst()))
+                .ifError(err -> {created.set(null);AITMod.LOGGER.error("Error decoding datapack vortex: {}", err.message());});
 
         return created.get();
     }

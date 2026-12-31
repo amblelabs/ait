@@ -12,13 +12,16 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
+
+import java.util.List;
 
 public class DoorRegistry extends SimpleDatapackRegistry<DoorSchema> {
     private static DoorRegistry INSTANCE;
 
     private DoorRegistry() {
-        super(DatapackDoor::fromInputStream, null, "door", true, AITMod.MOD_ID);
+        super(DatapackDoor::fromInputStream, DatapackDoor.CODEC.xmap(door -> (DoorSchema) door, schema -> (DatapackDoor) schema), "door", true, AITMod.MOD_ID);
     }
 
     public static DoorRegistry getInstance() {
@@ -64,41 +67,20 @@ public class DoorRegistry extends SimpleDatapackRegistry<DoorSchema> {
 
     @Override
     public void syncToClient(ServerPlayerEntity player) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        PacketByteBuf secondary = PacketByteBufs.create();
+        List<DoorSchema> datapacks = this.toList().stream()
+                .filter(schema -> schema instanceof DatapackDoor)
+                .toList();
 
-        int counter = 0;
-        for (DoorSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackDoor type)) continue;
-
-            counter++;
-            secondary.encodeAsJson(DatapackDoor.CODEC, type);
-        }
-
-        buf.writeInt(counter);
-        buf.writeBytes(secondary);
-
-        ServerPlayNetworking.send(player, this.packet, buf);
+        ServerPlayNetworking.send(player,
+                new SimpleDatapackRegistry.SyncPayload<>(new CustomPayload.Id<>(this.packet), datapacks));
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        PacketByteBuf copy = PacketByteBufs.copy(buf);
+    public void readFromServer(List<DoorSchema> values) {
+        this.REGISTRY.values().removeIf(schema -> schema instanceof DatapackDoor);
+        values.forEach(this::register);
 
-        for (DoorSchema schema : this.toList()) {
-            if (!(schema instanceof DatapackDoor type)) continue;
-
-            this.REGISTRY.remove(type.id());
-        }
-
-        int size = buf.readInt();
-
-        for (int i = 0; i < size; i++) {
-            DatapackDoor type = buf.decodeAsJson(DatapackDoor.CODEC);
-            this.register(type);
-        }
-
-        ClientDoorRegistry.getInstance().readFromServer(copy);
+        ClientDoorRegistry.syncDatapacks();
     }
 
     @Override

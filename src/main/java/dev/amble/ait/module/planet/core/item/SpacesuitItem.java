@@ -6,65 +6,62 @@ import dev.amble.ait.core.item.RenderableArmorItem;
 import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.module.planet.core.space.planet.Planet;
 import dev.amble.ait.module.planet.core.space.planet.PlanetRegistry;
-import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
-
 
 public class SpacesuitItem extends RenderableArmorItem {
     public static final String OXYGEN_KEY = "oxygen";
     public static final double MAX_OXYGEN = 5.2D;
 
-    public SpacesuitItem(ArmorMaterial material, Type type, Settings settings, boolean hasCustomRendering) {
+    public SpacesuitItem(RegistryEntry<ArmorMaterial> material, Type type, Settings settings, boolean hasCustomRendering) {
         super(material, type, settings, hasCustomRendering);
+    }
+
+    private static double getOxygen(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt().getDouble(OXYGEN_KEY);
+    }
+
+    private static void setOxygen(ItemStack stack, double amount) {
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(OXYGEN_KEY, amount));
     }
 
     @Override
     public ItemStack getDefaultStack() {
-        if (this.type != Type.CHESTPLATE) {
-            return super.getDefaultStack();
-        }
-        ItemStack stack = new ItemStack(this);
-        NbtCompound compound = stack.getOrCreateNbt();
-        compound.putDouble(OXYGEN_KEY, MAX_OXYGEN);
+        ItemStack stack = super.getDefaultStack();
+        if (this.type == Type.CHESTPLATE) setOxygen(stack, MAX_OXYGEN);
         return stack;
     }
 
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (this.type != Type.CHESTPLATE) return;
-        NbtCompound compound = stack.getOrCreateNbt();
-
-        if (world == null || world.getServer() == null) return;
-
-        if (world.getServer().getTicks() % 20 != 0) {
-            return;
-        }
+        if (this.type != Type.CHESTPLATE || world.getServer() == null) return;
+        if (world.getServer().getTicks() % 20 != 0) return;
 
         Planet planet = PlanetRegistry.getInstance().get(world);
+        double oxygen = getOxygen(stack);
 
-        if ((TardisServerWorld.isTardisDimension(world) || (planet != null && planet.hasOxygen()))) {
-            compound.putDouble(OXYGEN_KEY, Math.min(MAX_OXYGEN, compound.getDouble(OXYGEN_KEY) + 0.2D));
-        } else if (compound.getDouble(OXYGEN_KEY) > 0.0D) {
-            compound.putDouble(OXYGEN_KEY, Math.max(0.0D, compound.getDouble(OXYGEN_KEY) - 0.0035D));
+        if (TardisServerWorld.isTardisDimension(world) || (planet != null && planet.hasOxygen())) {
+            setOxygen(stack, Math.min(MAX_OXYGEN, oxygen + 0.2D));
+        } else if (oxygen > 0.0D) {
+            setOxygen(stack, Math.max(0.0D, oxygen - 0.0035D));
         }
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
         if (this.type != Type.CHESTPLATE) return;
 
-        double oxygenLevel = stack.getOrCreateNbt().getDouble(OXYGEN_KEY);
-        String oxygenFormatted = String.format("%.1f", oxygenLevel) + "L / " + MAX_OXYGEN + "L";
-
-        tooltip.add(Text.translatable("message.ait.oxygen", oxygenFormatted).formatted(Formatting.BOLD, Formatting.BLUE));
+        String oxygen = String.format("%.1f", getOxygen(stack)) + "L / " + MAX_OXYGEN + "L";
+        tooltip.add(Text.translatable("message.ait.oxygen", oxygen).formatted(Formatting.BOLD, Formatting.BLUE));
     }
 }

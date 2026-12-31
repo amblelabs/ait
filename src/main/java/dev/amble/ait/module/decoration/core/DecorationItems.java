@@ -5,5 +5,4 @@ import dev.amble.lib.container.impl.ItemContainer;
 
 public class DecorationItems extends ItemContainer {
 
-
 }

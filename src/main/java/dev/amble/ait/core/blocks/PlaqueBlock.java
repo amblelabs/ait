@@ -43,9 +43,9 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements BlockEnti
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient && world.getBlockEntity(pos) instanceof PlaqueBlockEntity plaque) {
-            if (plaque.onUse((ServerPlayerEntity) player, hand)) {
+            if (plaque.onUse((ServerPlayerEntity) player, Hand.MAIN_HAND)) {
                 return ActionResult.SUCCESS;
             }
         }

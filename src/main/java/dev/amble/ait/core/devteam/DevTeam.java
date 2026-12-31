@@ -60,7 +60,7 @@ public class DevTeam {
         public static Text TEXT_TOOLTIP = Text.translatable("text.ait.beta.play.tooltip");
         public static Text TEXT_BROWSER = Text.translatable("text.ait.beta.play.browser");
 
-        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getProfile().getId();
+        private static final Supplier<UUID> SELF_ID = () -> MinecraftClient.getInstance().getSession().getUuidOrNull();
 
         private String branch;
 

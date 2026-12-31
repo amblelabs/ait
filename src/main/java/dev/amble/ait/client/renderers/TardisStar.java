@@ -7,6 +7,7 @@ import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.world.TardisServerWorld;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.util.math.ColorHelper;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.MinecraftClient;
@@ -20,7 +21,7 @@ import net.minecraft.util.profiler.Profiler;
 
 public class TardisStar {
 
-    public static final Identifier TARDIS_STAR_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TARDIS_STAR_TEXTURE = AITMod.id(
             "textures/environment/eye_of_harmony.png");
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0) / 2.0);
 
@@ -53,25 +54,23 @@ public class TardisStar {
         Vec3d diff = targetPos.subtract(cameraPos);
 
         MatrixStack matrixStack = new MatrixStack();
-        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw() + 180.0F));
         matrixStack.translate(0, diff.y, 0);
         matrixStack.scale(40f, 40f, 40f);
 
-        float delta = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + MinecraftClient.getInstance().player.age;
         matrixStack.multiply(RotationAxis.POSITIVE_Y
                 .rotationDegrees(delta));
 
         TardisStarModel.getTexturedModelData().createModel().render(matrixStack,
                 provider.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(TARDIS_STAR_TEXTURE)),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, tardis.isGrowth() ? 0.1f : 1,
-                tardis.isGrowth() ? 0.1f : 1, tardis.isGrowth() ? 0.1f : 1, 0.5f);
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                ColorHelper.Argb.getArgb(127, tardis.isGrowth() ? 25 : 255, tardis.isGrowth() ? 25 : 255, tardis.isGrowth() ? 25 : 255));
 
         matrixStack.scale(0.9f, 0.9f, 0.9f);
         TardisStarModel.getTexturedModelData().createModel().render(matrixStack,
                 provider.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(TARDIS_STAR_TEXTURE)),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1, tardis.isGrowth() ? 0.2f : 1,
-                tardis.isGrowth() ? 0f : 1, 1f);
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                ColorHelper.Argb.getArgb(255, 255, tardis.isGrowth() ? 51 : 255, tardis.isGrowth() ? 0 : 255));
 
         profiler.pop();
     }
@@ -94,8 +93,8 @@ public class TardisStar {
 
         Vec3d diff = targetPos.subtract(cameraPos);
 
-        float l = (MinecraftClient.getInstance().getTickDelta() / 50120L);
-        float delta = MinecraftClient.getInstance().getTickDelta() + MinecraftClient.getInstance().player.age;
+        float l = (MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) / 50120L);
+        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + MinecraftClient.getInstance().player.age;
         float sinFunc = (float) Math.sin((delta * (tardis.travel().speed() + 1)) * 0.2f + 0.2f);
         Random random = Random.create(432L);
         VertexConsumer vertexConsumer4 = provider.getBuffer(AITRenderLayers.getLightning());
@@ -146,23 +145,23 @@ public class TardisStar {
     }
 
     public static void putDeathLightSourceVertex(Tardis tardis, VertexConsumer buffer, Matrix4f matrix, int alpha) {
-        buffer.vertex(matrix, 0.0f, 0.0f, 0.0f).color(255, 255, 255, alpha).next();
+        buffer.vertex(matrix, 0.0f, 0.0f, 0.0f).color(255, 255, 255, alpha);
     }
 
     public static void putDeathLightNegativeXTerminalVertex(Tardis tardis, VertexConsumer buffer, Matrix4f matrix,
                                                             float radius, float width) {
         buffer.vertex(matrix, -HALF_SQRT_3 * width, radius, -0.5f * width)
-                .color(255, tardis.isGrowth() ? 30 : 154, 0, 0).next();
+                .color(255, tardis.isGrowth() ? 30 : 154, 0, 0);
     }
 
     public static void putDeathLightPositiveXTerminalVertex(Tardis tardis, VertexConsumer buffer, Matrix4f matrix,
                                                             float radius, float width) {
         buffer.vertex(matrix, HALF_SQRT_3 * width, radius, -0.5f * width).color(255, tardis.isGrowth() ? 30 : 154, 0, 0)
-                .next();
+                ;
     }
 
     public static void putDeathLightPositiveZTerminalVertex(Tardis tardis, VertexConsumer buffer, Matrix4f matrix,
                                                             float radius, float width) {
-        buffer.vertex(matrix, 0.0f, radius, width).color(255, tardis.isGrowth() ? 30 : 154, 0, 0).next();
+        buffer.vertex(matrix, 0.0f, radius, width).color(255, tardis.isGrowth() ? 30 : 154, 0, 0);
     }
 }

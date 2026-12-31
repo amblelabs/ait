@@ -16,12 +16,9 @@ import net.minecraft.entity.decoration.ArmorStandEntity;
 
 
 @Mixin(ArmorStandEntityRenderer.class)
-public abstract class ArmorStandEntityRendererMixin
-        extends
-            LivingEntityRenderer<ArmorStandEntity, ArmorStandArmorEntityModel> {
+public abstract class ArmorStandEntityRendererMixin extends LivingEntityRenderer<ArmorStandEntity, ArmorStandArmorEntityModel> {
 
-    public ArmorStandEntityRendererMixin(EntityRendererFactory.Context ctx, ArmorStandEntityModel model,
-                                         float shadowRadius) {
+    public ArmorStandEntityRendererMixin(EntityRendererFactory.Context ctx, ArmorStandEntityModel model, float shadowRadius) {
         super(ctx, model, shadowRadius);
     }
 

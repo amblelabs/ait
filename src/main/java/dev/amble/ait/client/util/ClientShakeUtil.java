@@ -2,10 +2,10 @@ package dev.amble.ait.client.util;
 
 
 import dev.amble.ait.client.AITModClient;
-import dev.amble.ait.core.entities.FallingTardisEntity;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandler;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
+import dev.amble.ait.networking.payloads.TardisImpactPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -20,12 +20,8 @@ public class ClientShakeUtil {
     private static int impactDuration;
 
     public static void init() {
-        ClientPlayNetworking.registerGlobalReceiver(FallingTardisEntity.IMPACT, (client, handler, buf, responseSender) -> {
-            float strength = buf.readFloat();
-            int ticks = buf.readVarInt();
-
-            client.execute(() -> impact(strength, ticks));
-        });
+        ClientPlayNetworking.registerGlobalReceiver(TardisImpactPayload.ID,
+                (payload, context) -> impact(payload.strength(), payload.ticks()));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> tickImpact());
     }
