@@ -11,8 +11,8 @@ import dev.amble.lib.datagen.util.PickaxeMineable;
 import dev.amble.lib.datagen.util.ShovelMineable;
 import dev.amble.lib.item.AItemSettings;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
-
 import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
+
 import net.minecraft.block.*;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.Item;

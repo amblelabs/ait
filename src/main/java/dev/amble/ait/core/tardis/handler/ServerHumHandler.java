@@ -8,10 +8,8 @@ import dev.amble.ait.data.hum.Hum;
 import dev.amble.ait.networking.payloads.SendHumPayload;
 import dev.amble.ait.networking.payloads.SetHumPayload;
 import dev.amble.ait.registry.impl.HumRegistry;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 

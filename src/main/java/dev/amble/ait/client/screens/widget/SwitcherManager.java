@@ -2,7 +2,6 @@ package dev.amble.ait.client.screens.widget;
 
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 import dev.amble.ait.api.Nameable;
@@ -17,8 +16,6 @@ import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.animation.v2.TardisAnimation;
 import dev.amble.ait.core.tardis.animation.v2.datapack.TardisAnimationRegistry;
 import dev.amble.ait.core.tardis.handler.ServerHumHandler;
-import dev.amble.ait.core.tardis.handler.StatsHandler;
-import dev.amble.ait.core.tardis.handler.travel.TravelHandler;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReference;
 import dev.amble.ait.core.tardis.vortex.reference.VortexReferenceRegistry;
@@ -29,10 +26,7 @@ import dev.amble.ait.networking.payloads.SetAnimationPayload;
 import dev.amble.ait.networking.payloads.VortexPayload;
 import dev.amble.ait.registry.impl.HumRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
 
 public class SwitcherManager<T extends Nameable, U> implements Nameable {
 

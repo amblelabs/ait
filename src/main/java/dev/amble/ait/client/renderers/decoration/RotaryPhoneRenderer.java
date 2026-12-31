@@ -2,7 +2,6 @@ package dev.amble.ait.client.renderers.decoration;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.decoration.RotaryPhoneModel;
-import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.core.blockentities.RotaryPhoneBlockEntity;
 import dev.amble.ait.core.blocks.RotaryPhoneBlock;
 

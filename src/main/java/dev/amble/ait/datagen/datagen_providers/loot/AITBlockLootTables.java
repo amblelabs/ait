@@ -1,5 +1,7 @@
 package dev.amble.ait.datagen.datagen_providers.loot;
 
+import java.util.concurrent.CompletableFuture;
+
 import dev.amble.ait.core.AITBlocks;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.AITTags;
@@ -20,8 +22,6 @@ import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
-
-import java.util.concurrent.CompletableFuture;
 
 public class AITBlockLootTables extends AmbleBlockLootTable {
 

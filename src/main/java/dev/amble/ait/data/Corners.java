@@ -5,7 +5,6 @@ import java.lang.reflect.Type;
 import com.google.gson.*;
 
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 

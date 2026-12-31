@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class ItemOpinionRegistry extends SimpleDatapackRegistry<ItemOpinion> {
@@ -39,7 +38,7 @@ public class ItemOpinionRegistry extends SimpleDatapackRegistry<ItemOpinion> {
         return LIKES_ENDER_EYE;
     }
 
-    
+
 
     public Optional<ItemOpinion> get(ItemStack stack) {
         return REGISTRY.values().stream().filter(opinion -> opinion.stack().equals(stack)).findFirst();

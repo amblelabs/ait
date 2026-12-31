@@ -5,7 +5,6 @@ import java.util.List;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.tardis.comms.PhoneDirectory;
-import dev.amble.ait.core.tardis.comms.RotaryPhones;
 import dev.amble.ait.networking.payloads.CopyNumberPayload;
 import dev.amble.ait.networking.payloads.DialPhonePayload;
 import dev.amble.ait.networking.payloads.OpenDialPayload;

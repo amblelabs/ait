@@ -2,12 +2,12 @@ package dev.amble.ait.module.decoration.core.block;
 
 import java.util.List;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;

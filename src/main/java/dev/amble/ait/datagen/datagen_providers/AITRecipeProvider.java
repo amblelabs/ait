@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 import dev.amble.ait.AITMod;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;

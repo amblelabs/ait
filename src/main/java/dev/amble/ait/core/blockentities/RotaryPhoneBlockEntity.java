@@ -7,7 +7,6 @@ import java.util.UUID;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.tardis.comms.RotaryPhones;
 import dev.amble.ait.core.world.TardisServerWorld;
-import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.BlockState;
@@ -19,6 +18,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 

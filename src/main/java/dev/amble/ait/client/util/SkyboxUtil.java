@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.renderers.VortexRender;
-import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.module.planet.client.renderers.CelestialBodyRenderer;

@@ -1,6 +1,7 @@
 package dev.amble.ait.networking.payloads;
 
 import dev.amble.ait.AITMod;
+
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;

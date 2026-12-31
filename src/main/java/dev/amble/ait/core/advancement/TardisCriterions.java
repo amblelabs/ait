@@ -11,12 +11,8 @@ import dev.drtheo.scheduler.api.common.Scheduler;
 import dev.drtheo.scheduler.api.common.TaskStage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
-import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementEntry;
-import net.minecraft.advancement.criterion.AbstractCriterion;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 
 public class TardisCriterions {

@@ -3,7 +3,6 @@ package dev.amble.ait.networking.payloads;
 import java.util.UUID;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.tardis.animation.v2.AnimationHolder;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 
 import net.minecraft.network.RegistryByteBuf;

@@ -18,11 +18,9 @@ import dev.amble.ait.networking.payloads.SendHumPayload;
 import dev.amble.ait.networking.payloads.SetHumPayload;
 import dev.amble.ait.registry.impl.HumRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;

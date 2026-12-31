@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.UUID;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.tardis.TardisManager;
 import io.netty.buffer.ByteBuf;
 
 import net.minecraft.network.codec.PacketCodec;

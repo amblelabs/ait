@@ -1,6 +1,5 @@
 package dev.amble.ait.client.util;
 
-import dev.amble.ait.core.tardis.util.TardisUtil;
 import dev.amble.ait.networking.payloads.DoorTransitionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 

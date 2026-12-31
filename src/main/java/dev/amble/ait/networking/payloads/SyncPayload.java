@@ -1,13 +1,14 @@
 package dev.amble.ait.networking.payloads;
 
+import java.util.List;
+
 import dev.amble.ait.AITMod;
 import dev.amble.ait.data.datapack.DatapackConsole;
+
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
-
-import java.util.List;
 
 public record SyncPayload(List<DatapackConsole.SimpleType> types) implements CustomPayload {
 

@@ -1,14 +1,14 @@
 package dev.amble.ait.networking.payloads;
 
+import java.util.UUID;
+
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.tardis.animation.v2.AnimationHolder;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
+
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
-
-import java.util.UUID;
 
 public record AnimationUpdatePayload(TravelHandlerBase.State state, Identifier animation, UUID tardisId) implements CustomPayload {
 

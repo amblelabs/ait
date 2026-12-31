@@ -1,12 +1,9 @@
 package dev.amble.ait.core.blockentities;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.blocks.MatrixEnergizerBlock;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -18,6 +15,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;

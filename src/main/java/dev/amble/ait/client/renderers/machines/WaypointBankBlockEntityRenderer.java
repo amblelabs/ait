@@ -1,6 +1,5 @@
 package dev.amble.ait.client.renderers.machines;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.client.util.ClientItemUtil;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.blockentities.WaypointBankBlockEntity;

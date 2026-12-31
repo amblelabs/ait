@@ -1,5 +1,7 @@
 package dev.amble.ait.core.util;
 
+import java.util.Optional;
+
 import dev.amble.ait.core.AITBlocks;
 import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.AITVillagers;
@@ -12,8 +14,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradedItem;
-
-import java.util.Optional;
 
 public class CustomTrades {
     public static void register() {

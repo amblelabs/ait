@@ -2,7 +2,6 @@ package dev.amble.ait.core.tardis.vortex.reference;
 
 import dev.amble.ait.AITMod;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
-import net.minecraft.network.PacketByteBuf;
 
 public class VortexReferenceRegistry extends UnlockableRegistry<VortexReference> {
     private static final VortexReferenceRegistry instance = new VortexReferenceRegistry();
@@ -25,7 +24,7 @@ public class VortexReferenceRegistry extends UnlockableRegistry<VortexReference>
         return TENNANT_BLUE;
     }
 
-    
+
 
     public static VortexReferenceRegistry getInstance() {
         return instance;

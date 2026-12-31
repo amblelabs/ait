@@ -2,7 +2,6 @@ package dev.amble.ait.core.tardis;
 
 import java.util.Optional;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisComponent;
 import dev.amble.ait.api.tardis.TardisEvents;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;

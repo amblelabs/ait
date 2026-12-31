@@ -1,5 +1,8 @@
 package dev.amble.ait.registry.impl.console;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.amble.ait.data.datapack.DatapackConsole;
 import dev.amble.ait.data.schema.console.ConsoleTypeSchema;
 import dev.amble.ait.data.schema.console.type.*;
@@ -12,9 +15,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.server.network.ServerPlayerEntity;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class ConsoleRegistry extends DatapackRegistry<ConsoleTypeSchema> {
     private static final ConsoleRegistry INSTANCE = new ConsoleRegistry();

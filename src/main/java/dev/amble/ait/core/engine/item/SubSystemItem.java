@@ -5,13 +5,12 @@ import static dev.amble.ait.client.util.TooltipUtil.addShiftHiddenTooltip;
 import java.util.List;
 
 import dev.amble.ait.core.engine.SubSystem;
-import net.minecraft.item.tooltip.TooltipType;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
 
 public class SubSystemItem extends Item {
     protected final SubSystem.IdLike id;

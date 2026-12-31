@@ -3,19 +3,16 @@ package dev.amble.ait.core.item.control;
 import java.util.List;
 import java.util.Optional;
 
+import net.minecraft.block.Block;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
-import net.minecraft.item.tooltip.TooltipType;
-import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 
 public abstract class ControlBlockItem extends BlockItem {
     public static final String CONTROL_ID_KEY = "controlId";

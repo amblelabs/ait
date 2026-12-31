@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import dev.amble.ait.mixin.client.rendering.VertexBufferWrapper;
 
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.render.*;

@@ -1,14 +1,14 @@
 package dev.amble.ait.networking.payloads;
 
+import java.util.List;
+
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.blockentities.RotaryPhoneBlockEntity;
-import dev.amble.ait.core.tardis.comms.RotaryPhones;
+
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.math.BlockPos;
-
-import java.util.List;
 
 public record OpenDialPayload(BlockPos pos, String number, int cooldown, List<RotaryPhoneBlockEntity.Recent> recents) implements CustomPayload {
     public static final Id<OpenDialPayload> ID = new Id<>(AITMod.id("rotary_phone_open"));

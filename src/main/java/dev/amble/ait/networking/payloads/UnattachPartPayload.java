@@ -1,7 +1,6 @@
 package dev.amble.ait.networking.payloads;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.item.component.AbstractTardisPart;
 import dev.amble.ait.core.item.link.AbstractLinkItem;
 
 import net.minecraft.item.ItemStack;

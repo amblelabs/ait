@@ -3,11 +3,10 @@ package dev.amble.ait.data.gson;
 import java.lang.reflect.Type;
 
 import com.google.gson.*;
-
 import com.mojang.serialization.JsonOps;
 import dev.amble.lib.util.ServerLifecycleHooks;
+
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryOps;
 
 public class ItemStackSerializer implements JsonSerializer<ItemStack>, JsonDeserializer<ItemStack> {

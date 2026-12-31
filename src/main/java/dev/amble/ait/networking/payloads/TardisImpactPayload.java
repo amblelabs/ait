@@ -1,7 +1,6 @@
 package dev.amble.ait.networking.payloads;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.entities.FallingTardisEntity;
 
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;

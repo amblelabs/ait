@@ -10,7 +10,6 @@ import dev.amble.ait.data.schema.MachineRecipeSchema;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 
 public class MachineRecipeRegistry extends SimpleDatapackRegistry<MachineRecipeSchema> {
 

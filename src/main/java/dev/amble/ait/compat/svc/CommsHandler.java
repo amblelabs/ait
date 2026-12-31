@@ -17,11 +17,8 @@ import dev.amble.ait.networking.payloads.compat.BroadcastPayload;
 import dev.amble.ait.networking.payloads.compat.CallTracingPayload;
 import dev.amble.ait.registry.impl.TardisComponentRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 public class CommsHandler extends KeyedTardisComponent {

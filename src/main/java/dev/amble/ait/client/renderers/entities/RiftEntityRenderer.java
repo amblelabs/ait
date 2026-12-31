@@ -9,7 +9,6 @@ import dev.amble.ait.compat.portal.PortalsAPI;
 import dev.amble.ait.core.entities.RiftEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.render.OverlayTexture;

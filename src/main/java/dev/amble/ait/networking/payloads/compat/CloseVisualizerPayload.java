@@ -2,6 +2,7 @@ package dev.amble.ait.networking.payloads.compat;
 
 import dev.amble.ait.AITMod;
 import io.netty.buffer.ByteBuf;
+
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 

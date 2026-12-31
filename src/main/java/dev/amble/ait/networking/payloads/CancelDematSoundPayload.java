@@ -1,13 +1,13 @@
 package dev.amble.ait.networking.payloads;
 
+import java.util.UUID;
+
 import dev.amble.ait.AITMod;
-import dev.amble.ait.core.tardis.handler.travel.TravelHandler;
+
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Uuids;
-
-import java.util.UUID;
 
 public record CancelDematSoundPayload(UUID tardis) implements CustomPayload {
 

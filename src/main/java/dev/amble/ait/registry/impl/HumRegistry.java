@@ -1,6 +1,8 @@
 package dev.amble.ait.registry.impl;
 
 
+import java.util.List;
+
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.sounds.ClientSoundManager;
 import dev.amble.ait.core.AITSounds;
@@ -10,11 +12,8 @@ import dev.amble.ait.data.hum.Hum;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.sound.SoundEvents;
-
-import java.util.List;
 
 public class HumRegistry extends UnlockableRegistry<Hum> {
     private static final HumRegistry instance = new HumRegistry();

@@ -1,6 +1,7 @@
 package dev.amble.ait.module.planet.core.effect;
 
 import dev.amble.ait.core.AITStatusEffects;
+
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;

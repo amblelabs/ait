@@ -2,7 +2,6 @@ package dev.amble.ait.module.planet.core.space.planet;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

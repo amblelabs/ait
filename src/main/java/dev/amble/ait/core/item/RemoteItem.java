@@ -1,6 +1,5 @@
 package dev.amble.ait.core.item;
 
-import static dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase.State.LANDED;
 
 import java.util.List;
 
@@ -15,12 +14,12 @@ import dev.amble.lib.data.CachedDirectedGlobalPos;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
+
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.tooltip.TooltipType;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;

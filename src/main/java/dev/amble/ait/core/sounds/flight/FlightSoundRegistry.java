@@ -5,7 +5,6 @@ import dev.amble.ait.core.AITSounds;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.ResourceType;
 
 public class FlightSoundRegistry extends UnlockableRegistry<FlightSound> {
@@ -39,5 +38,5 @@ public class FlightSoundRegistry extends UnlockableRegistry<FlightSound> {
         return DEFAULT;
     }
 
-    
+
 }

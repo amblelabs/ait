@@ -6,20 +6,15 @@ import java.util.function.Supplier;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisComponent;
-import dev.amble.ait.client.screens.widget.SwitcherManager;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.compat.svc.CommsHandler;
-import dev.amble.ait.core.tardis.handler.LandingPadHandler;
-import dev.amble.ait.core.tardis.handler.ServerAlarmHandler;
-import dev.amble.ait.core.tardis.handler.StatsHandler;
 import dev.amble.ait.core.tardis.handler.permissions.PermissionHandler;
-import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.data.Loyalty;
-
 import dev.amble.ait.networking.payloads.*;
 import dev.amble.ait.networking.payloads.compat.CallTracingPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;

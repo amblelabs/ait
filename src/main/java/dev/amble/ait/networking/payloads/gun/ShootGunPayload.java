@@ -1,7 +1,6 @@
 package dev.amble.ait.networking.payloads.gun;
 
 import dev.amble.ait.AITMod;
-import dev.amble.ait.module.gun.core.item.BaseGunItem;
 
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;

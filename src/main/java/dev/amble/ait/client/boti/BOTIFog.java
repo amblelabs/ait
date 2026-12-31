@@ -1,7 +1,6 @@
 package dev.amble.ait.client.boti;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import dev.amble.ait.client.renderers.exteriors.ExteriorRenderer;
 import dev.amble.ait.client.util.ColorUtil;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 

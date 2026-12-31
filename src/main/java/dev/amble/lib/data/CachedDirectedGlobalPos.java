@@ -4,7 +4,6 @@ package dev.amble.lib.data;
 import dev.amble.ait.data.Exclude;
 
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;

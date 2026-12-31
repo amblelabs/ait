@@ -1,6 +1,5 @@
 package dev.amble.ait.mixin.server;
 
-import java.util.Iterator;
 import java.util.List;
 
 import dev.amble.ait.core.entities.ConsoleControlEntity;

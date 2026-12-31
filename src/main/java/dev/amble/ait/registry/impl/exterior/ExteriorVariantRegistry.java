@@ -47,11 +47,9 @@ import dev.amble.ait.data.schema.exterior.variant.tardim.TardimSoulVariant;
 import dev.amble.lib.register.datapack.DatapackRegistry;
 import dev.amble.lib.register.datapack.SimpleDatapackRegistry;
 import dev.amble.lib.register.unlockable.UnlockableRegistry;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -85,7 +83,7 @@ public class ExteriorVariantRegistry extends UnlockableRegistry<ExteriorVariantS
                 new SimpleDatapackRegistry.SyncPayload<>(new CustomPayload.Id<>(this.packet), datapacks));
     }
 
-    
+
 
     @Override
     public void readFromServer(List<ExteriorVariantSchema> values) {

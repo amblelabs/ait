@@ -4,7 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.SequencedMap;
 
 import dev.amble.ait.client.renderers.AITRenderLayers;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
