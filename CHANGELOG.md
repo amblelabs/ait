@@ -1,3 +1,4 @@
 - fix: DOOM exterior has correct rotations | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
 - fix: exteriors that should not have BOTI portals no longer do | by [@Loqor](https://github.com/Loqor) ([#2361](https://github.com/amblelabs/ait/pull/2361))
 - fix: ledger crash because ait was built against version 1.2.8, whereas server has 1.3.18 | by [@Loqor](https://github.com/loqor)- feat: added rwf glass breaking to tardis griefing gamerule | by [@Addi3](https://github.com/Addi3) ([#2371](https://github.com/amblelabs/ait/pull/2371))
+- loqor should die | by [@MaketendoDev](https://github.com/MaketendoDev) ([#2373](https://github.com/amblelabs/ait/pull/2373))
