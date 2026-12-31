@@ -1,6 +1,7 @@
 package dev.amble.ait.client.boti;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import dev.amble.ait.client.util.ColorUtil;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 
 import net.minecraft.client.model.ModelPart;
@@ -70,8 +71,7 @@ public final class BOTIFog {
         if (density <= 0)
             return;
 
-        mask.render(stack, provider.getBuffer(RenderLayer.getDebugQuads()), 0, OverlayTexture.DEFAULT_UV,
-                color[0], color[1], color[2], density);
+        mask.render(stack, provider.getBuffer(RenderLayer.getDebugQuads()), 0, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(color[0], color[1], color[2], density));
         provider.draw();
     }
 

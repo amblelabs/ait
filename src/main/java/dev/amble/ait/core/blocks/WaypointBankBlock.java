@@ -18,7 +18,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.*;
 import net.minecraft.world.World;
@@ -78,8 +77,7 @@ public class WaypointBankBlock extends HorizontalDirectionalBlock implements Blo
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         Optional<Vec2f> hitPos = getHitPos(hit, state.get(HorizontalFacingBlock.FACING));
 
         if (hitPos.isEmpty())
@@ -92,7 +90,7 @@ public class WaypointBankBlock extends HorizontalDirectionalBlock implements Blo
             return ActionResult.PASS;
 
         int slot = getSlotForHitPos(hitPos.get(), state.get(HALF));
-        return bank.onUse(world, state, player, hand, slot);
+        return bank.onUse(world, state, player, slot);
     }
 
     @Override
@@ -151,11 +149,11 @@ public class WaypointBankBlock extends HorizontalDirectionalBlock implements Blo
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient() && player.isCreative())
             WorldUtil.onBreakHalfInCreative(world, pos, state, player);
 
-        super.onBreak(world, pos, state, player);
+        return state;
     }
 
     @Override

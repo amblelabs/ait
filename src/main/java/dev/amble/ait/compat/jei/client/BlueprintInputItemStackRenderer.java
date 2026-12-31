@@ -5,16 +5,16 @@ import java.util.List;
 import com.mojang.blaze3d.systems.RenderSystem;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 
 /**
@@ -48,6 +48,12 @@ public class BlueprintInputItemStackRenderer implements IIngredientRenderer<Item
         this.drawText(context, textRenderer, posX, posY);
 
         RenderSystem.disableBlend();
+    }
+
+    // Not depricated any more??????????? </3
+    @Override
+    public List<Text> getTooltip(ItemStack ingredient, TooltipType tooltipFlag) {
+        return List.of();
     }
 
     private static final int TEXT_COLOR = 16777215;
@@ -99,21 +105,12 @@ public class BlueprintInputItemStackRenderer implements IIngredientRenderer<Item
         matrixStack.pop();
     }
 
-    /**
-     * This is both required and deprecated for some reason so it has to be here
-     */
-    @SuppressWarnings("removal")
     @Override
-    public @NotNull List<Text> getTooltip(ItemStack ingredient, TooltipContext tooltipFlag) {
-        return List.of();
-    }
-
-
-    public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, TooltipContext tooltipFlag) {
+    public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, TooltipType tooltipFlag) {
         MinecraftClient minecraft = MinecraftClient.getInstance();
         PlayerEntity player = minecraft.player;
-        List<Text> components = ingredient.getTooltip(player, tooltipFlag);
+
+        List<Text> components = ingredient.getTooltip(Item.TooltipContext.DEFAULT, player, tooltipFlag);
         tooltip.addAll(components);
     }
-
 }

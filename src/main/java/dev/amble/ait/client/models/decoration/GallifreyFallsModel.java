@@ -89,8 +89,8 @@ public class GallifreyFallsModel extends SinglePartEntityModel {
         return TexturedModelData.of(modelData, 1024, 1024);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        painting.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        painting.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override

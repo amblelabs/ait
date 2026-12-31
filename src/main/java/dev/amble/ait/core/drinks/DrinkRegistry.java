@@ -34,6 +34,8 @@ public class DrinkRegistry extends SimpleDatapackRegistry<Drink> {
         return EMPTY_MUG;
     }
 
+
+
     public static DrinkRegistry getInstance() {
         return instance;
     }

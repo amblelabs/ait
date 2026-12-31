@@ -30,6 +30,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
 import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementFrame;
 import net.minecraft.advancement.criterion.ChangedDimensionCriterion;
 import net.minecraft.data.client.BlockStateModelGenerator;
@@ -222,7 +223,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.SMOOTH_ANORTHOSITE, 0.3f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE), conditionsFromItem(PlanetBlocks.ANORTHOSITE)),
-                new Identifier("ait", "smooth_anorthosite_from_anorthosite_smelted"));
+                Identifier.of("ait", "smooth_anorthosite_from_anorthosite_smelted"));
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.SMOOTH_ANORTHOSITE_SLAB, 6)
                         .pattern("###")
                         .input('#', PlanetBlocks.SMOOTH_ANORTHOSITE)
@@ -278,82 +279,82 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_BRICKS),
                                         RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_ANORTHOSITE_BRICKS, 0.7f, 200)
                                 .criterion(hasItem(PlanetBlocks.ANORTHOSITE_BRICKS), conditionsFromItem(PlanetBlocks.ANORTHOSITE_BRICKS)),
-                        new Identifier("ait", "cracked_anorthosite_bricks_from_anorthosite_bricks_smelted"));
+                        Identifier.of("ait", "cracked_anorthosite_bricks_from_anorthosite_bricks_smelted"));
 
                 // anorthosite ores
                 //coal
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_COAL_ORE),
                                 RecipeCategory.MISC, Items.COAL, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_COAL_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_COAL_ORE)),
-                new Identifier("ait", "coal_from_anorthosite_smelted"));
+                        Identifier.of("ait", "coal_from_anorthosite_smelted"));
 
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_COAL_ORE),
                                 RecipeCategory.MISC, Items.COAL, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_COAL_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_COAL_ORE)),
-                new Identifier("ait", "coal_from_anorthosite_blasted"));
+                        Identifier.of("ait", "coal_from_anorthosite_blasted"));
                 //copper
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_COPPER_ORE),
                                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_COPPER_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_COPPER_ORE)),
-                new Identifier("ait", "copper_from_anorthosite_smelted"));
+                        Identifier.of("ait", "copper_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_COPPER_ORE),
                                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_COPPER_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_COPPER_ORE)),
-                new Identifier("ait", "copper_from_anorthosite_blasted"));
+                        Identifier.of("ait", "copper_from_anorthosite_blasted"));
                 //iron
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_IRON_ORE),
                                 RecipeCategory.MISC, Items.IRON_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_IRON_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_IRON_ORE)),
-                new Identifier("ait", "iron_from_anorthosite_smelted"));
+                        Identifier.of("ait", "iron_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_IRON_ORE),
                                 RecipeCategory.MISC, Items.IRON_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_IRON_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_IRON_ORE)),
-                new Identifier("ait", "iron_from_anorthosite_blasted"));
+                        Identifier.of("ait", "iron_from_anorthosite_blasted"));
                 //gold
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_GOLD_ORE),
                                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_GOLD_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_GOLD_ORE)),
-                new Identifier("ait", "gold_from_anorthosite_smelted"));
+                        Identifier.of("ait", "gold_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_GOLD_ORE),
                                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_GOLD_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_GOLD_ORE)),
-                new Identifier("ait", "gold_from_anorthosite_blasted"));
+                Identifier.of("ait", "gold_from_anorthosite_blasted"));
                 //redstone
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE),
                                 RecipeCategory.MISC, Items.REDSTONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE)),
-                new Identifier("ait", "redstone_from_anorthosite_smelted"));
+                Identifier.of("ait", "redstone_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE),
                                 RecipeCategory.MISC, Items.REDSTONE, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_REDSTONE_ORE)),
-                new Identifier("ait", "redstone_from_anorthosite_blasted"));
+                Identifier.of("ait", "redstone_from_anorthosite_blasted"));
                 //lapis
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_LAPIS_ORE),
                                 RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_LAPIS_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_LAPIS_ORE)),
-                new Identifier("ait", "lapis_from_anorthosite_smelted"));
+                Identifier.of("ait", "lapis_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_LAPIS_ORE),
                                 RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_LAPIS_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_LAPIS_ORE)),
-                new Identifier("ait", "lapis_from_anorthosite_blasted"));
+                Identifier.of("ait", "lapis_from_anorthosite_blasted"));
                 //diamond
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE),
                                 RecipeCategory.MISC, Items.DIAMOND, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE)),
-                new Identifier("ait", "diamond_from_anorthosite_smelted"));
+                Identifier.of("ait", "diamond_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE),
                                 RecipeCategory.MISC, Items.DIAMOND, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_DIAMOND_ORE)),
-                new Identifier("ait", "diamond_from_anorthosite_blasted"));
+                Identifier.of("ait", "diamond_from_anorthosite_blasted"));
                 //emerald
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_EMERALD_ORE),
                                 RecipeCategory.MISC, Items.EMERALD, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_EMERALD_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_EMERALD_ORE)),
-                new Identifier("ait", "emerald_from_anorthosite_smelted"));
+                Identifier.of("ait", "emerald_from_anorthosite_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.ANORTHOSITE_EMERALD_ORE),
                                 RecipeCategory.MISC, Items.EMERALD, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.ANORTHOSITE_EMERALD_ORE), conditionsFromItem(PlanetBlocks.ANORTHOSITE_EMERALD_ORE)),
-                new Identifier("ait", "emerald_from_anorthosite_blasted"));
+                Identifier.of("ait", "emerald_from_anorthosite_blasted"));
 
                 // moon sandstone section
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.MOON_SANDSTONE_WALL, 6)
@@ -409,11 +410,11 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MOON_SANDSTONE_BRICKS),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_MOON_SANDSTONE_BRICKS, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MOON_SANDSTONE_BRICKS), conditionsFromItem(PlanetBlocks.MOON_SANDSTONE_BRICKS)),
-                new Identifier("ait", "cracked_moon_sandstone_bricks_from_moon_sandstone_bricks_smelted"));
+                Identifier.of("ait", "cracked_moon_sandstone_bricks_from_moon_sandstone_bricks_smelted"));
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MOON_SANDSTONE),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_MOON_SANDSTONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MOON_SANDSTONE), conditionsFromItem(PlanetBlocks.MOON_SANDSTONE)),
-                new Identifier("ait", "cracked_moon_sandstone_from_moon_sandstone_smelted"));
+                Identifier.of("ait", "cracked_moon_sandstone_from_moon_sandstone_smelted"));
 
                 // martian section
 
@@ -422,74 +423,74 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_COAL_ORE),
                                 RecipeCategory.MISC, Items.COAL, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_COAL_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_COAL_ORE)),
-                new Identifier("ait", "coal_from_martian_smelted"));
+                Identifier.of("ait", "coal_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_COAL_ORE),
                                 RecipeCategory.MISC, Items.COAL, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_COAL_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_COAL_ORE)),
-                new Identifier("ait", "coal_from_martian_blasted"));
+                Identifier.of("ait", "coal_from_martian_blasted"));
                 //copper
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_COPPER_ORE),
                                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_COPPER_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_COPPER_ORE)),
-                new Identifier("ait", "copper_from_martian_smelted"));
+                Identifier.of("ait", "copper_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_COPPER_ORE),
                                 RecipeCategory.MISC, Items.COPPER_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_COPPER_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_COPPER_ORE)),
-                new Identifier("ait", "copper_from_martian_blasted"));
+                Identifier.of("ait", "copper_from_martian_blasted"));
                 //iron
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_IRON_ORE),
                                 RecipeCategory.MISC, Items.IRON_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_IRON_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_IRON_ORE)),
-                new Identifier("ait", "iron_from_martian_smelted"));
+                Identifier.of("ait", "iron_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_IRON_ORE),
                                 RecipeCategory.MISC, Items.IRON_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_IRON_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_IRON_ORE)),
-                new Identifier("ait", "iron_from_martian_blasted"));
+                Identifier.of("ait", "iron_from_martian_blasted"));
                 //gold
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_GOLD_ORE),
                                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_GOLD_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_GOLD_ORE)),
-                new Identifier("ait", "gold_from_martian_smelted"));
+                Identifier.of("ait", "gold_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_GOLD_ORE),
                                 RecipeCategory.MISC, Items.GOLD_INGOT, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_GOLD_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_GOLD_ORE)),
-                new Identifier("ait", "gold_from_martian_blasted"));
+                Identifier.of("ait", "gold_from_martian_blasted"));
                 //redstone
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_REDSTONE_ORE),
                                 RecipeCategory.MISC, Items.REDSTONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_REDSTONE_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_REDSTONE_ORE)),
-                new Identifier("ait", "redstone_from_martian_smelted"));
+                Identifier.of("ait", "redstone_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_REDSTONE_ORE),
                                 RecipeCategory.MISC, Items.REDSTONE, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_REDSTONE_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_REDSTONE_ORE)),
-                new Identifier("ait", "redstone_from_martian_blasted"));
+                Identifier.of("ait", "redstone_from_martian_blasted"));
                 //lapis
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_LAPIS_ORE),
                                 RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_LAPIS_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_LAPIS_ORE)),
-                new Identifier("ait", "lapis_from_martian_smelted"));
+                Identifier.of("ait", "lapis_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_LAPIS_ORE),
                                 RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_LAPIS_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_LAPIS_ORE)),
-                new Identifier("ait", "lapis_from_martian_blasted"));
+                Identifier.of("ait", "lapis_from_martian_blasted"));
                 //diamond
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_DIAMOND_ORE),
                                 RecipeCategory.MISC, Items.DIAMOND, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_DIAMOND_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_DIAMOND_ORE)),
-                new Identifier("ait", "diamond_from_martian_smelted"));
+                Identifier.of("ait", "diamond_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_DIAMOND_ORE),
                                 RecipeCategory.MISC, Items.DIAMOND, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_DIAMOND_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_DIAMOND_ORE)),
-                new Identifier("ait", "diamond_from_martian_blasted"));
+                Identifier.of("ait", "diamond_from_martian_blasted"));
                 //emerald
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_EMERALD_ORE),
                                 RecipeCategory.MISC, Items.EMERALD, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_EMERALD_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_EMERALD_ORE)),
-                new Identifier("ait", "emerald_from_martian_smelted"));
+                Identifier.of("ait", "emerald_from_martian_smelted"));
                 provider.addBlastFurnaceRecipe(CookingRecipeJsonBuilder.createBlasting(Ingredient.ofItems(PlanetBlocks.MARTIAN_EMERALD_ORE),
                                 RecipeCategory.MISC, Items.EMERALD, 0.7f, 100)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_EMERALD_ORE), conditionsFromItem(PlanetBlocks.MARTIAN_EMERALD_ORE)),
-                new Identifier("ait", "emerald_from_martian_blasted"));
+                Identifier.of("ait", "emerald_from_martian_blasted"));
 
                 // martian stones
                 provider.addShapelessRecipe(ShapelessRecipeJsonBuilder.create(RecipeCategory.REDSTONE, PlanetBlocks.MARTIAN_STONE_BUTTON, 1)
@@ -502,7 +503,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_COBBLESTONE),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.MARTIAN_STONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_COBBLESTONE), conditionsFromItem(PlanetBlocks.MARTIAN_COBBLESTONE)),
-                new Identifier("ait", "martian_stone_from_martian_cobblestone_smelted"));
+                Identifier.of("ait", "martian_stone_from_martian_cobblestone_smelted"));
                 // martian cobblestones
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.MARTIAN_COBBLESTONE_WALL, 6)
                         .pattern("###")
@@ -539,7 +540,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_STONE),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.SMOOTH_MARTIAN_STONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_STONE), conditionsFromItem(PlanetBlocks.MARTIAN_STONE)),
-                new Identifier("ait", "smooth_martian_stone_from_martian_stone_smelted"));
+                Identifier.of("ait", "smooth_martian_stone_from_martian_stone_smelted"));
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.SMOOTH_MARTIAN_STONE_SLAB, 6)
                         .pattern("###")
                         .input('#', PlanetBlocks.SMOOTH_MARTIAN_STONE)
@@ -558,7 +559,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_SANDSTONE),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_MARTIAN_SANDSTONE, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_SANDSTONE), conditionsFromItem(PlanetBlocks.MARTIAN_SANDSTONE)),
-                new Identifier("ait", "cracked_martian_sandstone_from_martian_sandstone_smelted"));
+                Identifier.of("ait", "cracked_martian_sandstone_from_martian_sandstone_smelted"));
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.MARTIAN_SANDSTONE_WALL, 6)
                         .pattern("###")
                         .pattern("###")
@@ -603,7 +604,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_SANDSTONE_BRICKS),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_MARTIAN_SANDSTONE_BRICKS, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_SANDSTONE_BRICKS), conditionsFromItem(PlanetBlocks.MARTIAN_SANDSTONE_BRICKS)),
-                new Identifier("ait", "cracked_martian_sandstone_bricks_from_martian_sandstone_bricks_smelted"));
+                Identifier.of("ait", "cracked_martian_sandstone_bricks_from_martian_sandstone_bricks_smelted"));
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CHISELED_MARTIAN_SANDSTONE, 1)
                         .pattern("#")
                         .pattern("#")
@@ -633,7 +634,7 @@ public class PlanetModule extends Module {
                 provider.addFurnaceRecipe(CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItems(PlanetBlocks.MARTIAN_BRICKS),
                                 RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.CRACKED_MARTIAN_BRICKS, 0.7f, 200)
                         .criterion(hasItem(PlanetBlocks.MARTIAN_BRICKS), conditionsFromItem(PlanetBlocks.MARTIAN_BRICKS)),
-                new Identifier("ait", "cracked_martian_bricks_from_martian_bricks_smelted"));
+                Identifier.of("ait", "cracked_martian_bricks_from_martian_bricks_smelted"));
                 provider.addShapedRecipe(ShapedRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS, PlanetBlocks.MARTIAN_PILLAR, 1)
                         .pattern("#")
                         .pattern("#")
@@ -945,8 +946,8 @@ public class PlanetModule extends Module {
             }
 
             @Override
-            public void advancements(Consumer<Advancement> consumer) {
-                Advancement root = Advancement.Builder.create()
+            public void advancements(Consumer<AdvancementEntry> consumer) {
+                AdvancementEntry root = Advancement.Builder.create()
                         .display(
                                 PlanetItems.SPACESUIT_HELMET,
                                 Text.translatable("achievements.ait.title.planet_root"),
@@ -957,9 +958,10 @@ public class PlanetModule extends Module {
                                 false,
                                 false
                         )
-                        .criterion("enter_tardis", TardisCriterions.ENTER_TARDIS.conditions())
+                        .criterion("enter_tardis", TardisCriterions.ENTER_TARDIS.advancementCriterion())
                         .build(consumer, AITMod.MOD_ID + "/planet_root");
-                Advancement landOnMars = Advancement.Builder.create()
+
+                AdvancementEntry landOnMars = Advancement.Builder.create()
                         .parent(root)
                         .display(
                                 PlanetBlocks.MARTIAN_STONE,
@@ -971,17 +973,11 @@ public class PlanetModule extends Module {
                                 true,
                                 true
                         )
-                        .criterion(
-                                "enter_mars",
-                                ChangedDimensionCriterion.Conditions.to(
-                                        RegistryKey.of(
-                                                RegistryKeys.WORLD,
-                                                AITMod.id("mars")
-                                        )
-                                )
-                        )
+                        .criterion("enter_mars", ChangedDimensionCriterion.Conditions.to(
+                                RegistryKey.of(RegistryKeys.WORLD, AITMod.id("mars"))))
                         .build(consumer, AITMod.MOD_ID + "/enter_mars");
-                Advancement landOnMoon = Advancement.Builder.create()
+
+                AdvancementEntry landOnMoon = Advancement.Builder.create()
                         .parent(root)
                         .display(
                                 PlanetBlocks.ANORTHOSITE,
@@ -993,15 +989,8 @@ public class PlanetModule extends Module {
                                 true,
                                 true
                         )
-                        .criterion(
-                                "enter_moon",
-                                ChangedDimensionCriterion.Conditions.to(
-                                        RegistryKey.of(
-                                                RegistryKeys.WORLD,
-                                                AITMod.id("moon")
-                                        )
-                                )
-                        )
+                        .criterion("enter_moon", ChangedDimensionCriterion.Conditions.to(
+                                RegistryKey.of(RegistryKeys.WORLD, AITMod.id("moon"))))
                         .build(consumer, AITMod.MOD_ID + "/enter_moon");
 
                 // todo - idk how to do this

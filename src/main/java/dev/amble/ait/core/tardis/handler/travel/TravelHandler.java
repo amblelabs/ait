@@ -26,6 +26,8 @@ import dev.amble.ait.core.util.SafePosSearch;
 import dev.amble.ait.core.util.WorldUtil;
 import dev.amble.ait.core.world.RiftChunkManager;
 import dev.amble.ait.data.Exclude;
+import dev.amble.ait.networking.payloads.CancelDematSoundPayload;
+import dev.amble.ait.networking.payloads.SetAnimationPayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.drtheo.queue.api.ActionQueue;
 import dev.drtheo.scheduler.api.TimeUnit;
@@ -57,8 +59,6 @@ import net.minecraft.world.World;
 
 public final class TravelHandler extends AnimatedTravelHandler implements CrashableTardisTravel {
 
-    public static final Identifier ANIMATION_PACKET = AITMod.id("animation_packet");
-
     private static final HashMap<UUID, Boolean> ENGINE_OVERLOAD_ARMED = new HashMap<>();
     private static final HashMap<UUID, Task<?>> ENGINE_OVERLOAD_CONFIRMATION_TIMER = new HashMap<>();
     private static final long CONFIRMATION_TIME = 20 * 5;   //in ticks
@@ -71,8 +71,6 @@ public final class TravelHandler extends AnimatedTravelHandler implements Crasha
 
     @Exclude
     private EnumMap<State, ActionQueue> travelQueue;
-
-    public static final Identifier CANCEL_DEMAT_SOUND = AITMod.id("cancel_demat_sound");
 
     static {
         TardisEvents.SAVE.register((server, tardis, close) -> {
@@ -144,19 +142,11 @@ public final class TravelHandler extends AnimatedTravelHandler implements Crasha
             }
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(ANIMATION_PACKET, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            State state = buf.readEnumConstant(State.class);
-            Identifier id = buf.readIdentifier();
-
-            if (tardis == null || state == null || id == null)
-                return;
-
-            TardisAnimation animation = TardisAnimationRegistry.getInstance().get(id);
-
-            if (animation == null || animation.getExpectedState() != state || !tardis.isUnlocked(animation))
-                return;
-
-            server.execute(() -> tardis.travel().setAnimationFor(state, id));
+        ServerPlayNetworking.registerGlobalReceiver(SetAnimationPayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis == null) return;
+            TardisAnimation animation = TardisAnimationRegistry.getInstance().get(payload.animation());
+            if (animation != null && animation.getExpectedState() == payload.state() && tardis.isUnlocked(animation))
+                tardis.travel().setAnimationFor(payload.state(), payload.animation());
         })));
 
         if (EnvType.CLIENT == FabricLoader.getInstance().getEnvironmentType()) initializeClient();
@@ -164,18 +154,14 @@ public final class TravelHandler extends AnimatedTravelHandler implements Crasha
 
     @Environment(EnvType.CLIENT)
     private static void initializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(TravelHandler.CANCEL_DEMAT_SOUND, (client, handler, buf,
-                                                                                       responseSender) -> {
-            UUID id = buf.readUuid();
+        ClientPlayNetworking.registerGlobalReceiver(CancelDematSoundPayload.ID, (payload, context) ->
+                ClientTardisManager.getInstance().getTardis(payload.tardis(), tardis -> {
+                    if (tardis == null) return;
 
-            client.execute(() -> ClientTardisManager.getInstance().getTardis(id, (tardis) -> {
-                if (tardis == null) return;
-
-                TardisAnimationRegistry.getInstance().getOptional(tardis.travel().getAnimationIdFor(TravelHandlerBase.State.DEMAT)).ifPresent(animation -> {
-                    client.getSoundManager().stopSounds(animation.getSoundIdOrDefault(), SoundCategory.BLOCKS);
-                });
-            }));
-        });
+                    TardisAnimationRegistry.getInstance().getOptional(tardis.travel().getAnimationIdFor(TravelHandlerBase.State.DEMAT))
+                            .ifPresent(animation -> context.client().getSoundManager()
+                                    .stopSounds(animation.getSoundIdOrDefault(), SoundCategory.BLOCKS));
+                }));
     }
 
     public static void armEngineOverload(UUID tardisID, ServerWorld serverWorld) {
@@ -503,9 +489,8 @@ public final class TravelHandler extends AnimatedTravelHandler implements Crasha
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeUuid(this.tardis().getUuid());
 
-        NetworkUtil.getSubscribedPlayers(this.tardis.asServer()).forEach(player -> {
-            NetworkUtil.send(player, CANCEL_DEMAT_SOUND, buf);
-        });
+        CancelDematSoundPayload payload = new CancelDematSoundPayload(this.tardis().getUuid());
+        NetworkUtil.getSubscribedPlayers(this.tardis.asServer()).forEach(player -> NetworkUtil.send(player, payload));
     }
 
     public Optional<ActionQueue> rematerialize() {

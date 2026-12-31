@@ -53,10 +53,12 @@ public record BlueprintSchema(Identifier id, Text text, InputList inputs, ItemSt
     public static BlueprintSchema fromJson(JsonObject json) {
         AtomicReference<BlueprintSchema> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(planet -> created.set(planet.getFirst())).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack blueprint: {}", err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(planet -> created.set(planet.getFirst()))
+                .ifError(err -> {
+                    created.set(null);
+                    AITMod.LOGGER.error("Error decoding datapack blueprint: {}", err.message());
+                });
 
         return created.get();
     }

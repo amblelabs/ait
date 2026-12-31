@@ -25,7 +25,7 @@ public class InteriorTeleporterItem extends LinkableItem { // todo - new model +
     private static final ParticleEffect PARTICLE_FAIL = ParticleTypes.ELECTRIC_SPARK;
 
     public InteriorTeleporterItem(Settings settings) {
-        super(settings.maxCount(1).maxDamageIfAbsent(16), true);
+        super(settings.maxCount(1).maxDamage(16), true);
     }
 
     @Override

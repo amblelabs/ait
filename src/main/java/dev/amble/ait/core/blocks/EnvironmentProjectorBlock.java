@@ -15,10 +15,11 @@ import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -29,11 +30,9 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
@@ -75,15 +74,11 @@ public class EnvironmentProjectorBlock extends HorizontalDirectionalBlock implem
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient())
             return ActionResult.PASS;
 
-        if (hand != Hand.MAIN_HAND)
-            return ActionResult.PASS;
-
-        if(player.isSneaking()) {
+        if (player.isSneaking()) {
             if (world.getBlockEntity(pos) instanceof EnvironmentProjectorBlockEntity proj){
                 proj.onUse(state, world, pos, player);
             }
@@ -129,9 +124,8 @@ public class EnvironmentProjectorBlock extends HorizontalDirectionalBlock implem
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable BlockView world, List<Text> tooltip, TooltipContext options) {
-        super.appendTooltip(stack, world, tooltip, options);
-
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
+        super.appendTooltip(stack, context, tooltip, options);
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
             tooltip.add(Text.translatable("tooltip.ait.use_in_tardis").formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
         });

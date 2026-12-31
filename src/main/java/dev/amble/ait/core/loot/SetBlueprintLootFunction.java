@@ -1,12 +1,10 @@
-
 package dev.amble.ait.core.loot;
 
-import java.util.function.Supplier;
+import java.util.List;
+import java.util.Optional;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.amble.ait.core.item.blueprint.BlueprintItem;
 import dev.amble.ait.core.item.blueprint.BlueprintRegistry;
 import dev.amble.ait.core.item.blueprint.BlueprintSchema;
@@ -17,57 +15,43 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.ConditionalLootFunction;
 import net.minecraft.loot.function.LootFunctionType;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
 
 public class SetBlueprintLootFunction extends ConditionalLootFunction {
-    private final Supplier<BlueprintSchema> blueprint;
 
-    SetBlueprintLootFunction(LootCondition[] conditions, BlueprintSchema blueprint) {
-        this(conditions, () -> blueprint);
-    }
+    public static final MapCodec<SetBlueprintLootFunction> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            addConditionsField(instance)
+                    .and(Identifier.CODEC.optionalFieldOf("id").forGetter(function -> function.id))
+                    .apply(instance, SetBlueprintLootFunction::new));
 
-    SetBlueprintLootFunction(LootCondition[] conditions, Supplier<BlueprintSchema> blueprint) {
+    private final Optional<Identifier> id;
+
+    private SetBlueprintLootFunction(List<LootCondition> conditions, Optional<Identifier> id) {
         super(conditions);
-        this.blueprint = blueprint;
+        this.id = id;
     }
 
     @Override
-    public LootFunctionType getType() {
+    public LootFunctionType<SetBlueprintLootFunction> getType() {
         return BlueprintRegistry.BLUEPRINT_TYPE;
     }
 
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
-        BlueprintItem.setSchema(stack, this.blueprint.get());
+        BlueprintSchema blueprint = this.id
+                .flatMap(BlueprintRegistry.getInstance()::getOptional)
+                .orElseGet(() -> BlueprintRegistry.getInstance().getRandom());
+
+        BlueprintItem.setSchema(stack, blueprint);
         return stack;
     }
 
     public static ConditionalLootFunction.Builder<?> builder(BlueprintSchema blueprint) {
-        return SetBlueprintLootFunction
-                .builder((LootCondition[] conditions) -> new SetBlueprintLootFunction(conditions, blueprint));
+        return builder((List<LootCondition> conditions) ->
+                new SetBlueprintLootFunction(conditions, Optional.of(blueprint.id())));
     }
 
     public static ConditionalLootFunction.Builder<?> random() {
-        return SetBlueprintLootFunction
-                .builder((LootCondition[] conditions) -> new SetBlueprintLootFunction(conditions, () -> BlueprintRegistry.getInstance().getRandom()));
-    }
-
-    public static class Serializer extends ConditionalLootFunction.Serializer<SetBlueprintLootFunction> {
-        @Override
-        public void toJson(JsonObject jsonObject, SetBlueprintLootFunction setBlueprintLootFunction,
-                JsonSerializationContext jsonSerializationContext) {
-            super.toJson(jsonObject, setBlueprintLootFunction, jsonSerializationContext);
-            jsonObject.addProperty("id",
-                    setBlueprintLootFunction.blueprint.get().id().toString());
-        }
-
-        @Override
-        public SetBlueprintLootFunction fromJson(JsonObject jsonObject,
-                                                 JsonDeserializationContext jsonDeserializationContext, LootCondition[] lootConditions) {
-            String string = JsonHelper.getString(jsonObject, "id");
-            BlueprintSchema blueprint = BlueprintRegistry.getInstance().getOptional(Identifier.tryParse(string))
-                    .orElseThrow(() -> new JsonSyntaxException("Unknown blueprint '" + string + "'"));
-            return new SetBlueprintLootFunction(lootConditions, blueprint);
-        }
+        return builder((List<LootCondition> conditions) ->
+                new SetBlueprintLootFunction(conditions, Optional.empty()));
     }
 }

@@ -17,11 +17,10 @@ public class BotiPortalModel extends SinglePartEntityModel {
         ModelPartData BOTI = modelPartData.addChild("BOTI", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -32.0F, 0.0F, 16.0F, 16.0F, 0.0F, new Dilation(0.001F)), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
         return TexturedModelData.of(modelData, 32, 32);
     }
+
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        matrices.push();
-        BOTI.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
-        matrices.pop();
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        BOTI.render(matrices, vertices, light, overlay, color);
     }
 
     @Override

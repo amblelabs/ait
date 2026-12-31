@@ -1,12 +1,11 @@
 package dev.amble.ait.core.blocks;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.AITMod;
-import dev.amble.ait.client.screens.AstralMapScreen;
 import dev.amble.ait.core.AITBlockEntityTypes;
 import dev.amble.ait.core.blockentities.AstralMapBlockEntity;
 import dev.amble.ait.core.tardis.ServerTardis;
@@ -14,8 +13,9 @@ import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.control.impl.TelepathicControl;
 import dev.amble.ait.core.tardis.util.AsyncLocatorUtil;
 import dev.amble.ait.core.world.TardisServerWorld;
+import dev.amble.ait.networking.payloads.OpenAstralMapPayload;
+import dev.amble.ait.networking.payloads.RequestSearchPayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,13 +26,11 @@ import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -59,30 +57,26 @@ public class AstralMapBlock extends BlockWithEntity implements BlockEntityProvid
     public static List<Identifier> structureIds;
 
     static {
-        ServerPlayNetworking.registerGlobalReceiver(REQUEST_SEARCH, (server, player, handler, buf, responseSender) -> {
-            Identifier target = buf.readIdentifier();
-            AstralMapScreen.Category category = buf.readEnumConstant(AstralMapScreen.Category.class);
-            BlockPos pos = buf.readBlockPos();
+        ServerPlayNetworking.registerGlobalReceiver(RequestSearchPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
 
-            server.execute(() -> {
-                try {
-                    ServerWorld checkWorld = player.getServerWorld();
+            try {
+                ServerWorld checkWorld = player.getServerWorld();
 
-                    if (checkWorld instanceof TardisServerWorld tardisWorld && SecurityControl.cannotAccess(tardisWorld.getTardis(), player))
-                        return;
+                if (checkWorld instanceof TardisServerWorld tardisWorld && SecurityControl.cannotAccess(tardisWorld.getTardis(), player))
+                    return;
 
-                    if (player.getEyePos().squaredDistanceTo(pos.toCenterPos()) > ServerPlayNetworkHandler.MAX_BREAK_SQUARED_DISTANCE
-                            || !(checkWorld.getBlockState(pos).getBlock() instanceof AstralMapBlock))
-                        return;
+                if (!player.canInteractWithBlockAt(payload.pos(), 4.0)
+                        || !(checkWorld.getBlockState(payload.pos()).getBlock() instanceof AstralMapBlock))
+                    return;
 
-                    switch(category) {
-                        case BIOMES -> handleBiomeRequest(player, target);
-                        case STRUCTURES -> handleStructureRequest(player, target);
-                    }
-                } catch (Exception e) {
-                    AITMod.LOGGER.error("Error handling search request", e);
+                switch (payload.category()) {
+                    case BIOMES -> handleBiomeRequest(player, payload.target());
+                    case STRUCTURES -> handleStructureRequest(player, payload.target());
                 }
-            });
+            } catch (Exception e) {
+                AITMod.LOGGER.error("Error handling search request", e);
+            }
         });
     }
 
@@ -92,13 +86,17 @@ public class AstralMapBlock extends BlockWithEntity implements BlockEntityProvid
     }
 
     @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(AstralMapBlock::new);
+    }
+
+    @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return AITBlockEntityTypes.ASTRAL_MAP.instantiate(pos, state);
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                              BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
 
         if (blockEntity instanceof AstralMapBlockEntity && !world.isClient()) {
@@ -185,17 +183,10 @@ public class AstralMapBlock extends BlockWithEntity implements BlockEntityProvid
     private static void sendStructuresAndOpenScreen(ServerWorld world, ServerPlayerEntity target, BlockPos pos) {
         if (structureIds == null || structureIds.isEmpty()) {
             Registry<Structure> registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
-            List<Identifier> ids = new ArrayList<>(registry.size());
-            for (Structure entry : registry) {
-                ids.add(registry.getId(entry));
-            }
-            structureIds = ids;
+            structureIds = List.copyOf(registry.getIds());
         }
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBlockPos(pos);
-        buf.writeCollection(structureIds, PacketByteBuf::writeIdentifier);
-        ServerPlayNetworking.send(target, OPEN_ASTRAL_MAP, buf);
+        ServerPlayNetworking.send(target, new OpenAstralMapPayload(pos, structureIds));
     }
 
     @Override

@@ -59,9 +59,8 @@ public class ClassicDoorModel extends DoorModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        classic.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        classic.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
@@ -71,7 +70,7 @@ public class ClassicDoorModel extends DoorModel {
 
     @Override
     public void renderWithAnimations(ClientTardis tardis, AbstractLinkableBlockEntity doorEntity, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+                                     VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
         matrices.scale(0.64F, 0.64F, 0.64F);
         matrices.translate(0, -1.5, 0.35);
@@ -81,7 +80,7 @@ public class ClassicDoorModel extends DoorModel {
         this.classic.getChild("Doors").getChild("left_door").yaw = (float) Math.toRadians(maxRot*leftRot(tardis.door(), tickDelta));
         this.classic.getChild("Doors").getChild("right_door").yaw = (float) -Math.toRadians(maxRot*rightRot(tardis.door(), tickDelta));
 
-        super.renderWithAnimations(tardis, doorEntity, root, matrices, vertices, light, overlay, red, green, blue, pAlpha, tickDelta);
+        super.renderWithAnimations(tardis, doorEntity, root, matrices, vertices, light, overlay, color, tickDelta);
         matrices.pop();
     }
 }

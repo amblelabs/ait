@@ -6,6 +6,7 @@ import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.models.exteriors.ExteriorModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.tardis.ClientTardis;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
 import dev.amble.ait.core.tardis.handler.BiomeHandler;
 import dev.amble.ait.core.tardis.handler.StatsHandler;
@@ -27,6 +28,8 @@ import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.item.Items;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
@@ -55,7 +58,7 @@ public class TardisExteriorBOTI extends BOTI {
 
         BOTI_HANDLER.setupFramebuffer();
 
-        Vec3d skyColor = client.world.getSkyColor(client.player.getPos(), client.getTickDelta());
+        Vec3d skyColor = client.world.getSkyColor(client.player.getPos(), client.getRenderTickCounter().getTickDelta(false));
         if (AITModClient.CONFIG.greenScreenBOTI)
             BOTI.setFramebufferColor(BOTI_HANDLER.afbo, 0, 1, 0, 1);
         else
@@ -103,7 +106,7 @@ public class TardisExteriorBOTI extends BOTI {
         RenderLayer whichOne = AITModClient.CONFIG.greenScreenBOTI ?
                 RenderLayer.getDebugFilledBox() : RenderLayer.getEndGateway();
         float[] colorsForGreenScreen = AITModClient.CONFIG.greenScreenBOTI ? new float[]{0, 1, 0, 1} : new float[] {(float) skyColor.x, (float) skyColor.y, (float) skyColor.z};
-        mask.render(stack, botiProvider.getBuffer(whichOne), light, OverlayTexture.DEFAULT_UV, colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2], 1);
+        mask.render(stack, botiProvider.getBuffer(whichOne), light, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(colorsForGreenScreen[0], colorsForGreenScreen[1], colorsForGreenScreen[2]));
         botiProvider.draw();
 
         if (!AITModClient.CONFIG.greenScreenBOTI)
@@ -134,7 +137,7 @@ public class TardisExteriorBOTI extends BOTI {
         }
         stack.scale(scale.x(), scale.y(), scale.z());
 
-        frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, 1, 1F, 1.0F, 1.0F, true);
+        frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(variant.texture())), light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT, true);
         botiProvider.draw();
         profiler.visit("ait_boti_draw_flush");
         stack.pop();
@@ -155,7 +158,7 @@ public class TardisExteriorBOTI extends BOTI {
             if (biomeTexture != null)
                 frame.renderDoors(tardis, exterior, frame.getPart(), stack,
                         botiProvider.getBuffer(AITRenderLayers.getEntityTranslucentCull(biomeTexture)),
-                        light, OverlayTexture.DEFAULT_UV, 1, 1F, 1.0F, 1.0F, true);
+                        light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT, true);
         }
         botiProvider.draw();
         profiler.visit("ait_boti_draw_flush");
@@ -182,11 +185,11 @@ public class TardisExteriorBOTI extends BOTI {
                 int p = n % o;
                 int q = (n + 1) % o;
                 float r = ((float) (client.player.age % m)) / m;
-                float[] fs = SheepEntity.getRgbColor(DyeColor.byId(p));
-                float[] gs = SheepEntity.getRgbColor(DyeColor.byId(q));
-                s = fs[0] * (1f - r) + gs[0] * r;
-                t = fs[1] * (1f - r) + gs[1] * r;
-                u = fs[2] * (1f - r) + gs[2] * r;
+                int fs = SheepEntity.getRgbColor(DyeColor.byId(p));
+                int gs = SheepEntity.getRgbColor(DyeColor.byId(q));
+                s = MathHelper.lerp(r, ColorHelper.Argb.getRed(fs), ColorHelper.Argb.getRed(gs)) / 255f;
+                t = MathHelper.lerp(r, ColorHelper.Argb.getGreen(fs), ColorHelper.Argb.getGreen(gs)) / 255f;
+                u = MathHelper.lerp(r, ColorHelper.Argb.getBlue(fs), ColorHelper.Argb.getBlue(gs)) / 255f;
             }
 
             boolean power = tardis.fuel().hasPower();
@@ -197,7 +200,7 @@ public class TardisExteriorBOTI extends BOTI {
             float blue = power ? alarms ? 0.3f : u : 0;
 
             frame.renderDoors(tardis, exterior, frame.getPart(), stack, botiProvider.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(variant.emission())), LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                    OverlayTexture.DEFAULT_UV, red, green, blue, 1, true);
+                    OverlayTexture.DEFAULT_UV, ColorUtil.packColor(red, green, blue), true);
             botiProvider.draw();
             profiler.visit("ait_boti_draw_flush");
         }

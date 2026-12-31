@@ -20,7 +20,6 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import net.minecraft.particle.DustColorTransitionParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -30,17 +29,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class HammerItem extends SwordItem {
-
-    public HammerItem(int attackDamage, float attackSpeed, Settings settings) {
-        super(ToolMaterials.IRON, attackDamage, attackSpeed, settings);
-    }
-
-    public float getMiningSpeedMultiplier(ItemStack stack, BlockState state) {
-        if (state.isOf(Blocks.IRON_BLOCK)) {
-            return 15.0F;
-        } else {
-            return state.isIn(BlockTags.SWORD_EFFICIENT) ? 1.5F : 1.0F;
-        }
+    public HammerItem(Settings settings) {
+        super(ToolMaterials.IRON, settings);
     }
 
     @Override
@@ -141,7 +131,7 @@ public class HammerItem extends SwordItem {
         if (!world.isClient() && shouldCrashTardis(hammerUses)) {
             travel.crash();
         } else {
-            world.playSound(null, consoleBlockEntity.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS,
+            world.playSound(null, consoleBlockEntity.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS,
                     0.25f * hammerUses, 1.0f);
         }
 
@@ -175,7 +165,7 @@ public class HammerItem extends SwordItem {
     }
 
     @Override
-    public boolean isSuitableFor(BlockState state) {
+    public boolean isCorrectForDrops(ItemStack stack, BlockState state) {
         return state.isOf(Blocks.IRON_BLOCK);
     }
 }

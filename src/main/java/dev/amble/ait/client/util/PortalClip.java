@@ -15,6 +15,7 @@ import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public final class PortalClip {
@@ -74,6 +75,7 @@ public final class PortalClip {
         private final int[] outOverlay = new int[8];
         private final int[] outLight = new int[8];
 
+        private int set;
         private int count;
 
         private Clipper(VertexConsumer parent, Vector4f equation) {
@@ -82,11 +84,11 @@ public final class PortalClip {
         }
 
         @Override
-        public VertexConsumer vertex(double x, double y, double z) {
+        public VertexConsumer vertex(float x, float y, float z) {
             int base = this.count * STRIDE;
-            this.in[base] = (float) x;
-            this.in[base + 1] = (float) y;
-            this.in[base + 2] = (float) z;
+            this.in[base] = x;
+            this.in[base + 1] = y;
+            this.in[base + 2] = z;
             return this;
         }
 
@@ -97,7 +99,7 @@ public final class PortalClip {
             this.in[base + 4] = green / 255f;
             this.in[base + 5] = blue / 255f;
             this.in[base + 6] = alpha / 255f;
-            return this;
+            return mark(1);
         }
 
         @Override
@@ -105,19 +107,19 @@ public final class PortalClip {
             int base = this.count * STRIDE;
             this.in[base + 7] = u;
             this.in[base + 8] = v;
-            return this;
+            return mark(2);
         }
 
         @Override
         public VertexConsumer overlay(int u, int v) {
             this.inOverlay[this.count] = (u & 0xFFFF) | (v << 16);
-            return this;
+            return mark(4);
         }
 
         @Override
         public VertexConsumer light(int u, int v) {
             this.inLight[this.count] = (u & 0xFFFF) | (v << 16);
-            return this;
+            return mark(8);
         }
 
         @Override
@@ -126,47 +128,19 @@ public final class PortalClip {
             this.in[base + 9] = x;
             this.in[base + 10] = y;
             this.in[base + 11] = z;
+            return mark(6);
+        }
+
+        private VertexConsumer mark(int bit) {
+            this.set |= bit;
+            if (this.set == 31) {
+                this.set = 0;
+                if (++this.count == 4) {
+                    this.count = 0;
+                    this.flush();
+                }
+            }
             return this;
-        }
-
-        @Override
-        public void next() {
-            if (++this.count < 4)
-                return;
-
-            this.count = 0;
-            this.flush();
-        }
-
-        @Override
-        public void vertex(float x, float y, float z, float red, float green, float blue, float alpha, float u, float v,
-                           int overlay, int light, float normalX, float normalY, float normalZ) {
-            int base = this.count * STRIDE;
-            this.in[base] = x;
-            this.in[base + 1] = y;
-            this.in[base + 2] = z;
-            this.in[base + 3] = red;
-            this.in[base + 4] = green;
-            this.in[base + 5] = blue;
-            this.in[base + 6] = alpha;
-            this.in[base + 7] = u;
-            this.in[base + 8] = v;
-            this.in[base + 9] = normalX;
-            this.in[base + 10] = normalY;
-            this.in[base + 11] = normalZ;
-            this.inOverlay[this.count] = overlay;
-            this.inLight[this.count] = light;
-            this.next();
-        }
-
-        @Override
-        public void fixedColor(int red, int green, int blue, int alpha) {
-            this.parent.fixedColor(red, green, blue, alpha);
-        }
-
-        @Override
-        public void unfixColor() {
-            this.parent.unfixColor();
         }
 
         private void flush() {
@@ -236,9 +210,8 @@ public final class PortalClip {
 
         private void emit(float[] data, int[] overlay, int[] light, int index) {
             int base = index * STRIDE;
-            this.parent.vertex(data[base], data[base + 1], data[base + 2], data[base + 3], data[base + 4],
-                    data[base + 5], data[base + 6], data[base + 7], data[base + 8], overlay[index], light[index],
-                    data[base + 9], data[base + 10], data[base + 11]);
+            int color = ColorHelper.Argb.getArgb(Math.round(data[base + 6] * 255), Math.round(data[base + 3] * 255), Math.round(data[base + 4] * 255), Math.round(data[base + 5] * 255));
+            this.parent.vertex(data[base], data[base + 1], data[base + 2], color, data[base + 7], data[base + 8], overlay[index], light[index], data[base + 9], data[base + 10], data[base + 11]);
         }
     }
 }

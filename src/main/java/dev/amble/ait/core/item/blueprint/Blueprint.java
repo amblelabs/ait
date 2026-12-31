@@ -9,6 +9,7 @@ import dev.amble.ait.core.util.StackUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 
 public class Blueprint {
@@ -23,11 +24,11 @@ public class Blueprint {
         this.requirements = StackUtil.cloneList(initialRequirements);
     }
 
-    public Blueprint(NbtCompound nbt) {
-        this(BlueprintRegistry.getInstance().get(new Identifier(nbt.getString("id"))));
+    public Blueprint(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
+        this(BlueprintRegistry.getInstance().get(Identifier.of(nbt.getString("id"))));
 
         this.requirements.clear();
-        this.fromNbt(nbt);
+        this.fromNbt(nbt, lookup);
     }
 
     /**
@@ -99,22 +100,23 @@ public class Blueprint {
         return inserted;
     }
 
-    public NbtCompound toNbt() {
+    public NbtCompound toNbt(RegistryWrapper.WrapperLookup lookup) {
         NbtCompound nbt = new NbtCompound();
         nbt.putString("id", source.id().toString());
 
         NbtList list = new NbtList();
         for (ItemStack stack : requirements) {
-            list.add(stack.writeNbt(new NbtCompound()));
+            list.add(stack.encode(lookup));
         }
         nbt.put("requirements", list);
 
         return nbt;
     }
-    protected NbtCompound fromNbt(NbtCompound nbt) {
+
+    protected NbtCompound fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         NbtList list = nbt.getList("requirements", 10);
         for (int i = 0; i < list.size(); i++) {
-            requirements.add(ItemStack.fromNbt(list.getCompound(i)));
+            ItemStack.fromNbt(lookup, list.getCompound(i)).ifPresent(requirements::add);
         }
 
         return nbt;

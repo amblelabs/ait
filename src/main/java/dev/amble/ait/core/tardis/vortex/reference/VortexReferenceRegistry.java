@@ -24,6 +24,8 @@ public class VortexReferenceRegistry extends UnlockableRegistry<VortexReference>
         return TENNANT_BLUE;
     }
 
+
+
     public static VortexReferenceRegistry getInstance() {
         return instance;
     }

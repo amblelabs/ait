@@ -10,6 +10,7 @@ import dev.amble.ait.client.renderers.AITRenderLayers;
 import dev.amble.ait.client.renderers.EmissiveGeometry;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.client.util.ClientRenderPass;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.client.util.OffScreenCull;
 import dev.amble.ait.client.util.PortalClip;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
@@ -92,10 +93,10 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
             HartnellConsoleModel model = new HartnellConsoleModel(HartnellConsoleModel.getTexturedModelData().createModel());
             model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutout(ClientConsoleVariantRegistry.HARTNELL.texture())),
-                    light, overlay, 1, 1, 1, 1);
+                    light, overlay);
             RenderLayer layer = AITRenderLayers.tardisEmissiveCullZOffset(ClientConsoleVariantRegistry.HARTNELL.emission());
             model.render(matrices, vertexConsumers.getBuffer(layer),
-                    0xf000f0, overlay, 1, 1, 1, 1);
+                    0xf000f0, overlay);
             matrices.pop();
             matrices.pop();
             return;
@@ -120,7 +121,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
         matrices.translate(1, 2 + entity.getWorld().random.nextFloat() * 0.02, 0.5);
         matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(180f));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(30f));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getTickDelta() % 180));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) % 180));
         matrices.translate(0.58, 0.1, -0.25);
         matrices.scale(0.9f, 0.9f, 0.9f);
 
@@ -137,7 +138,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
         matrices.translate(-1, 2 + entity.getWorld().random.nextFloat() * 0.02, -0.5);
         matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(180f));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(30f));
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getTickDelta() % 180));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) % 180));
         matrices.translate(0.78, 0.15, -0.11);
         matrices.scale(0.9f, 0.9f, 0.9f);
 
@@ -177,7 +178,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
         profiler.swap("render");
         model.renderWithAnimations(tardis, entity, model.getPart(),
                 matrices, baseBuffer, light, overlay,
-                1, 1, 1, 1, tickDelta);
+                ColorUtil.DEFAULT, tickDelta);
 
         this.renderEmissions(profiler, matrices, vertexConsumers, tardis, entity, hasPower, light, overlay, tickDelta);
 
@@ -254,8 +255,7 @@ public class ConsoleRenderer<T extends ConsoleBlockEntity> implements BlockEntit
             EmissiveGeometry.Scope unlit = EmissiveGeometry.hideUnlit(model.getPart(), variant.emission());
 
             model.renderGeometryOnly(tardis, entity, model.getPart(),
-                    matrices, emissive, 0xf000f0, overlay,
-                    1, 1, 1, 1, tickDelta);
+                    matrices, emissive, 0xf000f0, overlay, ColorUtil.DEFAULT, tickDelta);
 
             unlit.restore();
         }

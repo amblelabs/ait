@@ -17,15 +17,16 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.world.LightType;
 
 public class EngineRenderer<T extends EngineBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier ENGINE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier ENGINE_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/engine_block.png"));
-    public static final Identifier EMISSIVE_ENGINE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSIVE_ENGINE_TEXTURE = AITMod.id(
             ("textures/blockentities/machines/engine_block_emission.png"));
 
     private static final float MIN_HEALTH_SPEED = 0.4f;
@@ -57,8 +58,8 @@ public class EngineRenderer<T extends EngineBlockEntity> implements BlockEntityR
         matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(180));
         matrices.translate(0.5, -1.5, -0.5);
 
-        this.engineModel.render(tardis, matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ENGINE_TEXTURE)),
-                LightmapTextureManager.pack(entity.getWorld().getLightLevel(LightType.BLOCK, entity.getPos().up()), entity.getWorld().getLightLevel(LightType.SKY, entity.getPos())), overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.engineModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(ENGINE_TEXTURE)),
+                LightmapTextureManager.pack(entity.getWorld().getLightLevel(LightType.BLOCK, entity.getPos().up()), entity.getWorld().getLightLevel(LightType.SKY, entity.getPos())), overlay, -1);
 
         if (powered && status != EngineSystem.Status.OFF) {
             Vector3f colour = status.colour;
@@ -66,7 +67,8 @@ public class EngineRenderer<T extends EngineBlockEntity> implements BlockEntityR
 
             this.engineModel.render(tardis, matrices, vertexConsumers.getBuffer(
                             RenderLayer.getEntityCutoutNoCullZOffset(EMISSIVE_ENGINE_TEXTURE, true)),
-                    0xf000f0, overlay, colour.x * glow, colour.y * glow, colour.z * glow, 1.0F);
+                    0xf000f0, overlay, ColorHelper.Argb.getArgb(255,
+                            (int) (colour.x * glow * 255), (int) (colour.y * glow * 255), (int) (colour.z * glow * 255)));
         }
 
         matrices.pop();
@@ -77,7 +79,7 @@ public class EngineRenderer<T extends EngineBlockEntity> implements BlockEntityR
         float speed = targetSpeed(tardis, status, powered, health, worldTicks);
 
         this.engineModel.animate(entity, EngineAnimation.ENGINE_IDLE,
-                MinecraftClient.getInstance().getTickDelta() + entity.getAge(), speed);
+                MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) + entity.getAge(), speed);
     }
 
     private static float targetSpeed(Tardis tardis, EngineSystem.Status status, boolean powered, float health,

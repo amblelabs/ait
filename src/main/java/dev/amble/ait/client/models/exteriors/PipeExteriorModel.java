@@ -24,27 +24,27 @@ public class PipeExteriorModel extends SimpleExteriorModel {
         return TexturedModelData.of(modelData, 128, 128);
     }
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
-        tardis.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        tardis.render(matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
 
-        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, alpha, false);
+        this.renderDoors(tardis, exterior, root, matrices, vertices, light, overlay, color, false);
 
-        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, red, green, blue, alpha);
+        super.renderWithAnimations(tardis, exterior, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 
     @Override
     public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices,
-                                                           VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+                                                           VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
         Tardis tardis = falling.tardis().get();
@@ -56,7 +56,7 @@ public class PipeExteriorModel extends SimpleExteriorModel {
 
         this.tardis.pivotY = 22f - leftRot(tardis.door()) * 14f;
 
-        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        super.renderEntity(falling, root, matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
@@ -66,7 +66,7 @@ public class PipeExteriorModel extends SimpleExteriorModel {
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
         this.tardis.pivotY = -leftRot(tardis.door()) * 14f;
     }
 }

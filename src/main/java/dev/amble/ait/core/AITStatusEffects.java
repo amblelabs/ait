@@ -8,17 +8,18 @@ import dev.amble.ait.module.planet.core.effect.LunarRegolithEffect;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 
 public class AITStatusEffects {
-    public static StatusEffect ZEITON_HIGH = register(new ZeitonHighEffect(), "zeiton_high");
+    public static final RegistryEntry<StatusEffect> ZEITON_HIGH = register(new ZeitonHighEffect(), "zeiton_high");
 
-    public static StatusEffect OXYGENATED = register(new OxygenatedEffect(), "oxygenated");
-    public static StatusEffect LUNAR_SICKNESS = register(new LunarRegolithEffect(), "lunar_sickness");
+    public static final RegistryEntry<StatusEffect> OXYGENATED = register(new OxygenatedEffect(), "oxygenated");
+    public static final RegistryEntry<StatusEffect> LUNAR_SICKNESS = register(new LunarRegolithEffect(), "lunar_sickness");
 
     public static void init() {
     }
 
-    private static StatusEffect register(StatusEffect effect, String name) {
-        return Registry.register(Registries.STATUS_EFFECT, AITMod.id(name), effect);
+    private static RegistryEntry<StatusEffect> register(StatusEffect effect, String name) {
+        return Registry.registerReference(Registries.STATUS_EFFECT, AITMod.id(name), effect);
     }
 }

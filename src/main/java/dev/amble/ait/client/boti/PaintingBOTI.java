@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.models.decoration.PaintingFrameModel;
 import dev.amble.ait.client.renderers.AITRenderLayers;
+import dev.amble.ait.client.util.ColorUtil;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.render.OverlayTexture;
@@ -33,7 +34,7 @@ public class PaintingBOTI extends BOTI {
 
         VertexConsumerProvider.Immediate botiProvider = AIT_BUF_BUILDER_STORAGE.getBotiVertexConsumer();
 
-        model.render(stack, botiProvider.getBuffer(AITRenderLayers.getEntityCutout(frameTexture)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        model.render(stack, botiProvider.getBuffer(AITRenderLayers.getEntityCutout(frameTexture)), light, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT);
         botiProvider.draw();
 
         stack.translate(0, 0, -0.125);
@@ -58,7 +59,7 @@ public class PaintingBOTI extends BOTI {
 
         RenderSystem.depthMask(true);
         stack.push();
-        frame.renderWithFbo(stack, botiProvider, 0xf000f0, OverlayTexture.DEFAULT_UV, 0, 0, 0, 1, frameTexture);
+        frame.renderWithFbo(stack, botiProvider, 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.BLACK, frameTexture);
         botiProvider.draw();
         BOTI.copyDepth(BOTI_HANDLER.afbo, client.getFramebuffer());
 
@@ -72,7 +73,7 @@ public class PaintingBOTI extends BOTI {
         stack.push();
         stack.translate(0, 0, -4f);
         RenderSystem.enableCull();
-        paintingContents.render(stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(paintingContentsTexture)), 0xf000f0, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        paintingContents.render(stack, botiProvider.getBuffer(AITRenderLayers.getBotiInterior(paintingContentsTexture)), 0xf000f0, OverlayTexture.DEFAULT_UV, ColorUtil.DEFAULT);
         RenderSystem.disableCull();
         botiProvider.draw();
         stack.pop();

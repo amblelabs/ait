@@ -18,7 +18,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -26,8 +25,7 @@ import net.minecraft.world.World;
 @Mixin(BedBlock.class)
 public class BedInTardisMixin {
     @Inject(at = @At("HEAD"), method = "onUse")
-    private void ait$useOn(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-                           BlockHitResult hit, CallbackInfoReturnable<ActionResult> cir) {
+    private void ait$useOn(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit, CallbackInfoReturnable<ActionResult> cir) {
         if (world.isClient()) { this.onClientSleep(player); }
     }
 

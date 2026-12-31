@@ -10,9 +10,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientSteamVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/steam_console.png"));
-    public static final Identifier EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/steam_console_emission.png"));
 
     public ClientSteamVariant() {

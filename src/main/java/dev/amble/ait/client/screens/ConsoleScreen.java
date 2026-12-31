@@ -7,6 +7,7 @@ import dev.amble.ait.core.AITSounds;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
@@ -60,6 +61,10 @@ public abstract class ConsoleScreen extends TardisScreen {
 
     public @Nullable SoundEvent getIdleSound() {
         return AITSounds.MONITOR_IDLE;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
     }
 
     @Override

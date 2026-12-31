@@ -11,6 +11,7 @@ import org.joml.Vector2i;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
@@ -74,8 +75,8 @@ public class Property<T> {
     public static final PropertyType.Nullable<DirectedGlobalPos> DIRECTED_GLOBAL_POS = new PropertyType.Nullable<>(DirectedGlobalPos.class,
             (buf, pos) -> pos.write(buf), DirectedGlobalPos::read);
 
-    public static final PropertyType.Nullable<BlockPos> BLOCK_POS = new PropertyType.Nullable<>(BlockPos.class, PacketByteBuf::writeBlockPos,
-            PacketByteBuf::readBlockPos);
+    public static final PropertyType.Nullable<BlockPos> BLOCK_POS = new PropertyType.Nullable<>(BlockPos.class,
+            (buf, pos) -> buf.writeBlockPos(pos), buf -> buf.readBlockPos());
 
     public static final PropertyType.Nullable<CachedDirectedGlobalPos> CDIRECTED_GLOBAL_POS = new PropertyType.Nullable<>(
             CachedDirectedGlobalPos.class, (buf, pos) -> pos.write(buf), CachedDirectedGlobalPos::read);
@@ -98,7 +99,7 @@ public class Property<T> {
     public static final PropertyType.Nullable<String> STR = new PropertyType.Nullable<>(String.class, PacketByteBuf::writeString,
             PacketByteBuf::readString);
 
-    public static final PropertyType.Nullable<UUID> UUID = new PropertyType.Nullable<>(UUID.class, PacketByteBuf::writeUuid, PacketByteBuf::readUuid);
+    public static final PropertyType.Nullable<UUID> UUID = new PropertyType.Nullable<>(java.util.UUID.class, (buf, id) -> buf.writeUuid(id), buf -> buf.readUuid());
 
     public static final PropertyType.Nullable<Double> DOUBLE = new PropertyType.Nullable<>(Double.class, PacketByteBuf::writeDouble,
             PacketByteBuf::readDouble);
@@ -119,6 +120,7 @@ public class Property<T> {
         return result;
     });
 
-    public static final PropertyType.Nullable<ItemStack> ITEM_STACK = new PropertyType.Nullable<>(ItemStack.class, PacketByteBuf::writeItemStack,
-            PacketByteBuf::readItemStack);
+    public static final PropertyType.Nullable<ItemStack> ITEM_STACK = new PropertyType.Nullable<>(ItemStack.class,
+            (buf, stack) -> ItemStack.OPTIONAL_PACKET_CODEC.encode((RegistryByteBuf) buf, stack),
+            buf -> ItemStack.OPTIONAL_PACKET_CODEC.decode((RegistryByteBuf) buf));
 }

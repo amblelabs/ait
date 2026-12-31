@@ -21,6 +21,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
@@ -142,21 +143,21 @@ public class FabricatorBlockEntity extends InteriorLinkableBlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         this.blueprint = null;
 
         if (nbt.contains("Blueprint"))
-            this.blueprint = new Blueprint(nbt.getCompound("Blueprint"));
+            this.blueprint = new Blueprint(nbt.getCompound("Blueprint"), registries);
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         if (blueprint != null)
-            nbt.put("Blueprint", blueprint.toNbt());
+            nbt.put("Blueprint", blueprint.toNbt(registries));
 
         nbt.putBoolean("HasBlueprint", this.hasBlueprint());
     }

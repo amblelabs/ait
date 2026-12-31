@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.api.PortalAPI;
-import qouteall.imm_ptl.core.chunk_loading.NewChunkTrackingGraph;
+import qouteall.imm_ptl.core.chunk_loading.ImmPtlChunkTracking;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.PortalManipulation;
 import qouteall.imm_ptl.core.render.PortalEntityRenderer;
@@ -33,6 +33,7 @@ import qouteall.q_misc_util.MiscNetworking;
 import qouteall.q_misc_util.my_util.DQuaternion;
 import qouteall.q_misc_util.my_util.Plane;
 
+import net.minecraft.network.listener.ClientCommonPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -127,9 +128,9 @@ public class PortalsHandler extends KeyedTardisComponent {
             else handler.closePortals();
         });
 
-        ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
-            Packet<?> dimSyncPacket = MiscNetworking.createDimSyncPacket();
-            serverPlayNetworkHandler.sendPacket(dimSyncPacket);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Packet<ClientCommonPacketListener> dimSyncPacket = MiscNetworking.DimIdSyncPacket.createPacket(server);
+            handler.sendPacket(dimSyncPacket);
         });
 
         PortalVisualizerUtil.init();
@@ -294,7 +295,7 @@ public class PortalsHandler extends KeyedTardisComponent {
         //portal.renderingMergable = true;w
         // closed door = invisible + no tp, ip won't let you interact through it anyway
         portal.setInteractable(AITMod.CONFIG.allowPortalsInteraction);
-        portal.hasCrossPortalCollision = false;
+        portal.setCrossPortalCollisionEnabled(false);
         portal.setIsVisible(open);
         portal.setTeleportable(open);
         portal.getWorld().spawnEntity(portal);
@@ -327,7 +328,7 @@ public class PortalsHandler extends KeyedTardisComponent {
 
     private static void updateLoading(Portal portal) {
         for (ServerPlayerEntity player : PlayerLookup.tracking(portal))
-            NewChunkTrackingGraph.getPlayerInfo(player).shouldUpdateImmediately = true;
+            ImmPtlChunkTracking.getPlayerInfo(player).shouldUpdateImmediately = true;
     }
 
     private static void removePortal(Portal portal) {

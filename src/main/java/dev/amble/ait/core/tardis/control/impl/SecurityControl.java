@@ -13,6 +13,7 @@ import dev.amble.ait.core.tardis.Tardis;
 import dev.amble.ait.core.tardis.control.Control;
 import dev.amble.ait.core.tardis.manager.old.DeprecatedServerTardisManager;
 import dev.amble.ait.core.tardis.util.TardisUtil;
+import dev.amble.ait.networking.payloads.TardisPayload;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -34,10 +35,11 @@ public class SecurityControl extends Control {
         return tardis.stats().security().get() && !SecurityControl.hasMatchingKey(player, tardis);
     }
 
-    public static DeprecatedServerTardisManager.Receiver withLoyaltyCheck(DeprecatedServerTardisManager.Receiver receiver) {
-        return (tardis, server, player, handler, buf, sender) -> {
-              if (cannotAccess(tardis, player)) return;
-              receiver.receive(tardis, server, player, handler, buf, sender);
+    public static <T extends TardisPayload> DeprecatedServerTardisManager.Receiver<T> withLoyaltyCheck(
+            DeprecatedServerTardisManager.Receiver<T> receiver) {
+        return (tardis, player, payload) -> {
+            if (cannotAccess(tardis, player)) return;
+            receiver.receive(tardis, player, payload);
         };
     }
 

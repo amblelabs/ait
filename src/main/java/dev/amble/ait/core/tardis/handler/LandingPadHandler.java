@@ -16,19 +16,17 @@ import dev.amble.ait.data.landing.LandingPadSpot;
 import dev.amble.ait.data.properties.Property;
 import dev.amble.ait.data.properties.Value;
 import dev.amble.ait.data.properties.bool.BoolValue;
+import dev.amble.ait.networking.payloads.SetLandingCodePayload;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 
 public class LandingPadHandler extends KeyedTardisComponent {
-
-    public static final Identifier LANDING_CODE = AITMod.id("landing_code");
 
     public static final Property<String> CODE = new Property<>(Property.STR, "code", "");
     private final Value<String> code = LandingPadHandler.CODE.create(this);
@@ -52,13 +50,9 @@ public class LandingPadHandler extends KeyedTardisComponent {
             return TardisEvents.Interaction.PASS;
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(LANDING_CODE, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-            if (tardis == null)
-                return;
-
-            String input = buf.readString();
-
-            server.execute(() -> tardis.landingPad().code().set(input));
+        ServerPlayNetworking.registerGlobalReceiver(SetLandingCodePayload.ID, ServerTardisManager.receiveTardis(SecurityControl.withLoyaltyCheck((tardis, player, payload) -> {
+            if (tardis != null)
+                tardis.landingPad().code().set(payload.code());
         })));
     }
 

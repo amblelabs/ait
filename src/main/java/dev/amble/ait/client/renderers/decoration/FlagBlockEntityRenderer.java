@@ -30,7 +30,7 @@ public class FlagBlockEntityRenderer<T extends FlagBlockEntity> implements Block
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
         float k = entity.getCachedState().get(FlagBlock.FACING).asRotation();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(k));
-        flagModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(FLAG_TEXTURE)), light, overlay, 1, 1, 1, 1);
+        flagModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(FLAG_TEXTURE)), light, overlay);
         matrices.pop();
     }
 }

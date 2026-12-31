@@ -5,7 +5,10 @@ import java.util.List;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.core.tardis.comms.PhoneDirectory;
-import dev.amble.ait.core.tardis.comms.RotaryPhones;
+import dev.amble.ait.networking.payloads.CopyNumberPayload;
+import dev.amble.ait.networking.payloads.DialPhonePayload;
+import dev.amble.ait.networking.payloads.OpenDialPayload;
+import dev.amble.ait.networking.payloads.RemoveRecentPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
@@ -67,22 +70,11 @@ public class DialScreen extends Screen {
     }
 
     public static void registerClient() {
-        ClientPlayNetworking.registerGlobalReceiver(RotaryPhones.COPY, (client, handler, buf, responseSender) -> {
-            String number = buf.readString();
-            client.execute(() -> client.keyboard.setClipboard(number));
-        });
-
-        ClientPlayNetworking.registerGlobalReceiver(RotaryPhones.OPEN, (client, handler, buf, responseSender) -> {
-            BlockPos pos = buf.readBlockPos();
-            String number = buf.readString();
-            int cooldown = buf.readVarInt();
-            int count = buf.readVarInt();
-            List<Recent> recents = new ArrayList<>(count);
-
-            for (int i = 0; i < count; i++)
-                recents.add(new Recent(buf.readString(), buf.readString(), buf.readBoolean()));
-
-            client.execute(() -> client.setScreen(new DialScreen(pos, number, cooldown, recents)));
+        ClientPlayNetworking.registerGlobalReceiver(CopyNumberPayload.ID, (p, context) -> context.client().keyboard.setClipboard(p.number()));
+        ClientPlayNetworking.registerGlobalReceiver(OpenDialPayload.ID, (p, context) -> {
+            List<Recent> recents = new ArrayList<>();
+            for (var recent : p.recents()) recents.add(new Recent(recent.number(), recent.label(), recent.outgoing()));
+            context.client().setScreen(new DialScreen(p.pos(), p.number(), p.cooldown(), recents));
         });
     }
 
@@ -92,6 +84,10 @@ public class DialScreen extends Screen {
 
     private int top() {
         return (this.height - HEIGHT) / 2;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
     }
 
     @Override
@@ -132,7 +128,7 @@ public class DialScreen extends Screen {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBlockPos(this.pos);
         buf.writeString(recent.number());
-        ClientPlayNetworking.send(RotaryPhones.REMOVE_RECENT, buf);
+        ClientPlayNetworking.send(new RemoveRecentPayload(this.pos, recent.number()));
 
         this.recents.remove(recent);
         RotaryClicks.click(0.9f);
@@ -143,7 +139,7 @@ public class DialScreen extends Screen {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBlockPos(this.pos);
         buf.writeString(number);
-        ClientPlayNetworking.send(RotaryPhones.DIAL, buf);
+        ClientPlayNetworking.send(new DialPhonePayload(this.pos, number));
 
         this.close();
     }
@@ -160,7 +156,7 @@ public class DialScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
 
         int left = this.left();
         int top = this.top();
@@ -225,7 +221,7 @@ public class DialScreen extends Screen {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             TextRenderer font = MinecraftClient.getInstance().textRenderer;
             boolean hovered = this.isHovered();
             boolean removing = hovered && this.overRemove(mouseX);

@@ -30,11 +30,7 @@ import dev.amble.ait.module.planet.core.space.planet.PlanetRegistry;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.block.AbstractGlassBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.StainedGlassPaneBlock;
+import net.minecraft.block.*;
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -71,6 +67,7 @@ import net.minecraft.world.World;
 
 public class FlightTardisEntity extends LinkableLivingEntity implements JumpingMount {
 
+    public static Vec3d PASSENGER_HEIGHT = new Vec3d(0, 0.5, 0);
     public static BiConsumer<FlightTardisEntity, Tardis> CLIENT_TICK = (entity, tardis) -> { };
     public static Runnable CLIENT_LAND = () -> { };
     public static Consumer<FlightTardisEntity> CLIENT_SOUNDS = entity -> { };
@@ -341,7 +338,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    public boolean canUsePortals() {
+    public boolean canUsePortals(boolean allowVehicles) {
         return false;
     }
 
@@ -362,10 +359,10 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(GROUND_COLLISION, false);
-        this.dataTracker.startTracking(PHASING, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(GROUND_COLLISION, false);
+        builder.add(PHASING, false);
     }
 
     private void applyGravCircuitDamageEffects(Tardis tardis) {
@@ -615,7 +612,7 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
 
     private static boolean isGlass(BlockState state) {
         Block block = state.getBlock();
-        return block instanceof AbstractGlassBlock || block instanceof StainedGlassPaneBlock
+        return block instanceof TransparentBlock || block instanceof StainedGlassPaneBlock
                 || block == Blocks.GLASS_PANE;
     }
 
@@ -868,8 +865,8 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
     }
 
     @Override
-    public double getMountedHeightOffset() {
-        return 0.5f;
+    protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
+        return PASSENGER_HEIGHT;
     }
 
     private static float restingYaw(Tardis tardis) {
@@ -898,6 +895,31 @@ public class FlightTardisEntity extends LinkableLivingEntity implements JumpingM
             this.visualYaw -= wrap;
             this.prevVisualYaw -= wrap;
         }
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        boolean grounded = this.isOnGround();
+        float slip = grounded ? this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() : 1.0f;
+        Vec3d before = this.getVelocity();
+
+        super.travel(movementInput);
+
+        if (this.noClip || this.horizontalCollision || (this.isLinked() && this.tardis().get().travel().isCrashing()))
+            return;
+
+        double vanilla = slip * 0.91;
+        double airKeep = 1.0 - 0.09 * 0.01f;
+        double groundKeep = grounded ? 1.0 - (1.0 - slip) * 0.05f : 1.0;
+        double keep = airKeep * groundKeep;
+
+        Vec3d after = this.getVelocity();
+        double accel = (1.0 - keep) / (1.0 - vanilla);
+
+        double x = (before.x + (after.x / vanilla - before.x) * accel) * keep;
+        double z = (before.z + (after.z / vanilla - before.z) * accel) * keep;
+
+        this.setVelocity(x, after.y, z);
     }
 
     public float getVisualYaw(float tickDelta) {

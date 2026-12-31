@@ -34,6 +34,6 @@ public abstract class BakedModelManagerMixin implements BakedModelEditor {
 
     @Override
     public void ait$setModel(ModelIdentifier identifier, BakedModel model) {
-        this.models.put(identifier, model);
+        this.models.put(identifier.id(), model);
     }
 }

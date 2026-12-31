@@ -10,7 +10,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -22,12 +21,10 @@ public class MachineCasingBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand,
-            BlockHitResult hit) {
-        if (world.isClient())
-            return ActionResult.SUCCESS;
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (world.isClient()) return ActionResult.SUCCESS;
 
-        ItemStack stack = player.getStackInHand(hand);
+        ItemStack stack = player.getMainHandStack();
 
         if (world.getBlockEntity(pos) instanceof MachineCasingBlockEntity casing)
             casing.onUse(world, stack, player);
@@ -36,11 +33,11 @@ public class MachineCasingBlock extends Block implements BlockEntityProvider {
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (world.getBlockEntity(pos) instanceof MachineCasingBlockEntity casing)
             casing.onBreak(world);
 
-        super.onBreak(world, pos, state, player);
+        return state;
     }
 
     @Nullable @Override

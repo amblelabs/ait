@@ -1,6 +1,5 @@
 package dev.amble.ait.client.screens.interior;
 
-import static dev.amble.ait.core.tardis.handler.InteriorChangingHandler.CHANGE_DESKTOP;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,12 +23,12 @@ import dev.amble.ait.client.screens.widget.IconButtonWidget;
 import dev.amble.ait.client.screens.widget.SwitcherManager;
 import dev.amble.ait.client.sounds.ClientSoundManager;
 import dev.amble.ait.client.tardis.ClientTardis;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.client.util.LockedDisplay;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
 import dev.amble.ait.core.sounds.flight.FlightSound;
 import dev.amble.ait.core.sounds.landing.LandingNotification;
-import dev.amble.ait.core.tardis.TardisDesktop;
 import dev.amble.ait.core.tardis.animation.v2.TardisAnimation;
 import dev.amble.ait.core.tardis.handler.FuelHandler;
 import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
@@ -40,14 +39,16 @@ import dev.amble.ait.data.schema.exterior.ClientExteriorVariantSchema;
 import dev.amble.ait.data.schema.exterior.ExteriorCategorySchema;
 import dev.amble.ait.data.schema.exterior.category.ClassicCategory;
 import dev.amble.ait.data.schema.exterior.category.PoliceBoxCategory;
+import dev.amble.ait.networking.payloads.CacheConsolePayload;
+import dev.amble.ait.networking.payloads.ChangeDesktopPayload;
 import dev.amble.ait.registry.impl.CategoryRegistry;
 import dev.amble.ait.registry.impl.DesktopRegistry;
 import dev.amble.lib.register.unlockable.Unlockable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
 import net.minecraft.client.MinecraftClient;
@@ -64,7 +65,6 @@ import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -76,13 +76,13 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class InteriorSettingsScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier ANIM_BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier ANIM_BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings_anim.png");
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/tardis/monitor/interior_settings.png");
-    private static final Identifier MISSING_PREVIEW = new Identifier(AITMod.MOD_ID,
+    private static final Identifier MISSING_PREVIEW = AITMod.id(
             "textures/gui/tardis/monitor/presets/missing_preview.png");
     private static final int PREVIEW_X_OFFSET = 151;
     private static final int PREVIEW_Y_OFFSET = 10;
@@ -176,11 +176,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
         if (this.console == null)
             return;
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(this.tardis().getUuid());
-        buf.writeBlockPos(this.console);
-
-        ClientPlayNetworking.send(TardisDesktop.CACHE_CONSOLE, buf);
+        ClientPlayNetworking.send(new CacheConsolePayload(this.tardis().getUuid(), this.console));
         this.close();
     }
 
@@ -535,47 +531,53 @@ public class InteriorSettingsScreen extends ConsoleScreen {
         int boxX = this.left + PREVIEW_X_OFFSET;
         int boxY = this.top + PREVIEW_Y_OFFSET;
 
-        context.draw();
-
         Window window = client.getWindow();
+
         double scale = window.getScaleFactor();
+
         int fbX = (int) (boxX * scale);
         int fbY = (int) (window.getFramebufferHeight() - (boxY + PREVIEW_SIZE) * scale);
         int fbSize = (int) (PREVIEW_SIZE * scale);
 
-        Matrix4f prevProjection = RenderSystem.getProjectionMatrix();
-        VertexSorter prevSorter = RenderSystem.getVertexSorting();
+        Matrix4f prevProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
 
         context.enableScissor(boxX, boxY, boxX + PREVIEW_SIZE, boxY + PREVIEW_SIZE);
-        RenderSystem.viewport(fbX, fbY, fbSize, fbSize);
-        RenderSystem.setProjectionMatrix(
-                new Matrix4f().perspective((float) Math.toRadians(70.0), 1f, 0.05f, 4000f), VertexSorter.BY_DISTANCE);
 
-        MatrixStack modelView = RenderSystem.getModelViewStack();
-        modelView.push();
-        modelView.loadIdentity();
+        RenderSystem.viewport(fbX, fbY, fbSize, fbSize);
+
+        RenderSystem.setProjectionMatrix(new Matrix4f().perspective((float) Math.toRadians(70.0), 1f, 0.05f, 4000f), VertexSorter.BY_DISTANCE);
+
+        MatrixStack vortexStack = new MatrixStack();
+
+        float spin = (client.player.age + client.getRenderTickCounter().getTickDelta(false)) / 100f * 360f;
+
+        vortexStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));
+
+        vortexStack.translate(0, 0, 500);
+
+        Matrix4fStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix();
+        modelView.identity();
         RenderSystem.applyModelViewMatrix();
 
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
 
-        float spin = (client.player.age + client.getTickDelta()) / 100f * 360f;
-
-        MatrixStack vortexStack = new MatrixStack();
-        vortexStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));
-        vortexStack.translate(0, 0, 500);
+        RenderSystem.disableCull();
         ref.toRender().render(vortexStack);
+        RenderSystem.enableCull();
 
-        modelView.pop();
+        modelView.popMatrix();
         RenderSystem.applyModelViewMatrix();
-
-        RenderSystem.setProjectionMatrix(prevProjection, prevSorter);
+        RenderSystem.setProjectionMatrix(prevProjection, VertexSorter.BY_Z);
         RenderSystem.viewport(0, 0, window.getFramebufferWidth(), window.getFramebufferHeight());
+
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+
         context.disableScissor();
     }
 
@@ -594,7 +596,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
             return;
 
         MinecraftClient client = MinecraftClient.getInstance();
-        float delta = client.getTickDelta();
+        float delta = client.getRenderTickCounter().getTickDelta(false);
 
         float alpha = 1f;
         Vector3f animPosition = new Vector3f();
@@ -634,7 +636,7 @@ public class InteriorSettingsScreen extends ConsoleScreen {
 
         model.render(stack,
                 context.getVertexConsumers().getBuffer(AITRenderLayers.getEntityTranslucentCull(variant.texture())),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1f, 1f, 1f, alpha);
+                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, ColorUtil.packColor(1, 1, 1, alpha));
 
         stack.pop();
     }
@@ -835,15 +837,8 @@ public class InteriorSettingsScreen extends ConsoleScreen {
     }
 
     private void applyDesktop() {
-        if (this.selectedDesktop == null || !isCurrentUnlocked())
-            return;
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(tardis().getUuid());
-        buf.writeIdentifier(this.selectedDesktop.id());
-
-        ClientPlayNetworking.send(CHANGE_DESKTOP, buf);
-
+        if (this.selectedDesktop == null || !isCurrentUnlocked()) return;
+        ClientPlayNetworking.send(new ChangeDesktopPayload(tardis().getUuid(), this.selectedDesktop.id()));
         MinecraftClient.getInstance().setScreen(null);
     }
 

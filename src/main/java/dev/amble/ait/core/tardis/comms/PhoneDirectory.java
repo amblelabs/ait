@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -36,8 +37,10 @@ public class PhoneDirectory extends PersistentState {
     private final Map<String, UUID> numbers = new HashMap<>();
     private final Map<UUID, List<UUID>> callbacks = new HashMap<>();
 
+    private static final PersistentState.Type<PhoneDirectory> TYPE = new PersistentState.Type<>(PhoneDirectory::new, PhoneDirectory::read, null);
+
     public static PhoneDirectory get(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(PhoneDirectory::read, PhoneDirectory::new, ID);
+        return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE, ID);
     }
 
     @Nullable public Entry phone(UUID id) {
@@ -152,7 +155,7 @@ public class PhoneDirectory extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         NbtList phones = new NbtList();
 
         for (Entry entry : this.phones.values()) {
@@ -161,7 +164,13 @@ public class PhoneDirectory extends PersistentState {
             tag.putUuid("Id", entry.id());
             tag.putString("Number", entry.number());
             tag.putString("World", entry.world().getValue().toString());
-            tag.put("Pos", NbtHelper.fromBlockPos(entry.pos()));
+
+            NbtCompound pos = new NbtCompound();
+            pos.putInt("X", entry.pos().getX());
+            pos.putInt("Y", entry.pos().getY());
+            pos.putInt("Z", entry.pos().getZ());
+            tag.put("Pos", pos);
+
             phones.add(tag);
         }
 
@@ -196,7 +205,7 @@ public class PhoneDirectory extends PersistentState {
         return nbt;
     }
 
-    private static PhoneDirectory read(NbtCompound nbt) {
+    private static PhoneDirectory read(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         PhoneDirectory directory = new PhoneDirectory();
 
         for (NbtElement element : nbt.getList("Phones", NbtElement.COMPOUND_TYPE)) {
@@ -206,8 +215,12 @@ public class PhoneDirectory extends PersistentState {
             if (world == null)
                 continue;
 
+            NbtCompound pos = tag.getCompound("Pos");
             Entry entry = new Entry(tag.getUuid("Id"), tag.getString("Number"),
-                    RegistryKey.of(RegistryKeys.WORLD, world), NbtHelper.toBlockPos(tag.getCompound("Pos")));
+                    RegistryKey.of(RegistryKeys.WORLD, world),
+                    new BlockPos(pos.getInt("X"), pos.getInt("Y"), pos.getInt("Z")));
+
+
 
             directory.phones.put(entry.id(), entry);
             directory.numbers.put(entry.number(), entry.id());

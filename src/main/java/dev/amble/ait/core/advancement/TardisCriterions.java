@@ -11,9 +11,8 @@ import dev.drtheo.scheduler.api.common.Scheduler;
 import dev.drtheo.scheduler.api.common.TaskStage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
-import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 
 public class TardisCriterions {
@@ -63,13 +62,13 @@ public class TardisCriterions {
             if (!(entity instanceof ServerPlayerEntity player))
                 return TardisEvents.Interaction.PASS;
 
-            Advancement advancement = player.getServer().getAdvancementLoader().get(new Identifier("ait/enter_tardis"));
+            AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Identifier.of("ait/enter_tardis"));
 
             Scheduler.get().runTaskLater(() -> {
                     if (advancement == null) {
                     AITMod.LOGGER.warn("Failed to get the enter_tardis advancement");
                     } else if (TardisServerWorld.isTardisDimension(player.getServerWorld()) && !player.getAdvancementTracker().getProgress(advancement).isDone()) {
-                        player.playSound(AITSounds.ENTER_TARDIS, SoundCategory.PLAYERS, 1f,1.0f);
+                        player.playSound(AITSounds.ENTER_TARDIS, 1f,1.0f);
                     }
 
                 TardisCriterions.ENTER_TARDIS.trigger(player);

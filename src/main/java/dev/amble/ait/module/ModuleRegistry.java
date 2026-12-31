@@ -1,5 +1,7 @@
 package dev.amble.ait.module;
 
+import java.util.List;
+
 import dev.amble.ait.module.decoration.DecorationModule;
 import dev.amble.ait.module.gun.GunModule;
 import dev.amble.ait.module.planet.PlanetModule;
@@ -7,7 +9,6 @@ import dev.amble.lib.register.datapack.DatapackRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 // these arent datapack definable
@@ -51,7 +52,7 @@ public class ModuleRegistry extends DatapackRegistry<Module> {
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
+    public void readFromServer(List<Module> values) {
 
     }
 

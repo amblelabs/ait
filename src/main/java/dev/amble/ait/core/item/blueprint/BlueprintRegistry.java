@@ -33,6 +33,8 @@ public class BlueprintRegistry extends SimpleDatapackRegistry<BlueprintSchema> {
         return null;
     }
 
+
+
     public static BlueprintRegistry getInstance() {
         return instance;
     }

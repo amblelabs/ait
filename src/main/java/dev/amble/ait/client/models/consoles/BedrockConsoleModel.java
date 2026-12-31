@@ -39,15 +39,11 @@ public class BedrockConsoleModel implements ConsoleModel, Identifiable {
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, ConsoleBlockEntity console, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, float tickDelta) {
+    public void renderWithAnimations(ClientTardis tardis, ConsoleBlockEntity console, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
-
         ConsoleVariantSchema schema = console.getVariant();
-
         this.applyOffsets(matrices, schema);
-
-        getPart().render(matrices, vertices, light, overlay);
-
+        getPart().render(matrices, vertices, light, overlay, color);
         matrices.pop();
 
     }

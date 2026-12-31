@@ -1,5 +1,7 @@
 package dev.amble.ait.registry.impl.console.variant;
 
+import java.util.List;
+
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.consoles.BedrockConsoleModel;
 import dev.amble.ait.client.models.consoles.ConsoleModel;
@@ -27,7 +29,6 @@ import dev.amble.lib.client.bedrock.BedrockModelRegistry;
 import dev.amble.lib.register.datapack.DatapackRegistry;
 import org.joml.Vector3f;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
@@ -85,14 +86,15 @@ public class ClientConsoleVariantRegistry extends DatapackRegistry<ClientConsole
     }
 
     @Override
-    public void readFromServer(PacketByteBuf buf) {
-        int size = buf.readInt();
+    public void readFromServer(List<ClientConsoleVariantSchema> values) {
 
-        for (int i = 0; i < size; i++) {
-            this.register(convertDatapack(buf.decodeAsJson(DatapackConsole.CODEC)));
+    }
+
+    public static void syncDatapacks(List<ConsoleVariantSchema> values) {
+        for (ConsoleVariantSchema schema : values) {
+            if (schema instanceof DatapackConsole variant && variant.wasDatapack())
+                getInstance().register(convertDatapack(variant));
         }
-
-        AITMod.LOGGER.info("Read {} client console variants from server", size);
     }
 
     public static ClientConsoleVariantSchema convertDatapack(DatapackConsole variant) {

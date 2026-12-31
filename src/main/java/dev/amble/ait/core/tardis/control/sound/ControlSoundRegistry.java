@@ -37,6 +37,8 @@ public class ControlSoundRegistry extends SimpleDatapackRegistry<ControlSound> {
         return EMPTY;
     }
 
+
+
     @Override
     protected void defaults() {
         EMPTY = new ControlSound(AITMod.id("empty"), AITMod.id("empty"), AITSounds.ERROR.getId(), AITSounds.ERROR.getId());

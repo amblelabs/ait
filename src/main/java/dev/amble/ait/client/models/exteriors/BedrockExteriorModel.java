@@ -38,7 +38,7 @@ public class BedrockExteriorModel implements ExteriorModel, Identifiable {
     }
 
     @Override
-    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha, float tickDelta) {
+    public void renderWithAnimations(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, float tickDelta) {
         matrices.push();
 
         ExteriorVariantSchema schema = tardis.getExterior().getVariant();
@@ -52,7 +52,7 @@ public class BedrockExteriorModel implements ExteriorModel, Identifiable {
             runTravelAnimations(holder, tardis, tickDelta);
         }
 
-        this.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+        this.render(matrices, vertices, light, overlay, color);
 
         matrices.pop();
     }
@@ -78,12 +78,12 @@ public class BedrockExteriorModel implements ExteriorModel, Identifiable {
     }
 
     @Override
-    public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        this.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public <T extends Entity & Linkable> void renderEntity(T falling, ModelPart root, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        this.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override
-    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha, boolean isBOTI) {
+    public void renderDoors(ClientTardis tardis, ExteriorBlockEntity exterior, ModelPart root, MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color, boolean isBOTI) {
 
     }
 

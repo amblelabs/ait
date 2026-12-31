@@ -4,6 +4,7 @@ import dev.amble.ait.AITMod;
 import dev.amble.ait.client.AITModClient;
 import dev.amble.ait.client.models.consoles.ControlModel;
 import dev.amble.ait.client.renderers.SonicRendering;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
 import dev.amble.ait.core.entities.ConsoleControlEntity;
 import dev.amble.ait.core.item.RepairToolItem;
@@ -20,6 +21,7 @@ import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityAttachmentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.OrderedText;
@@ -29,6 +31,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(value = EnvType.CLIENT)
 public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> {
@@ -53,7 +56,7 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
 
     @Override
     protected void renderLabelIfPresent(ConsoleControlEntity entity, Text text, MatrixStack matrices,
-            VertexConsumerProvider vertexConsumers, int light) {
+                                        VertexConsumerProvider vertexConsumers, int light, float tickDelta) {
         double d = this.dispatcher.getSquaredDistanceToCamera(entity);
 
         if (d > 4096.0)
@@ -77,12 +80,13 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
 
         TextRenderer textRenderer = this.getTextRenderer();
         float h = (float) -textRenderer.getWidth(label) / 2;
-        float f = entity.getNameLabelHeight() - 0.3f;
+        Vec3d labelPos = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getYaw(tickDelta));
+        float f = labelPos == null ? entity.getHeight() : (float) labelPos.y + 0.2f;
 
         matrices.push();
         matrices.translate(0.0f, f, 0.0f);
         matrices.multiply(this.dispatcher.getRotation());
-        matrices.scale(-0.0075f, -0.0075f, 0.0075f);
+        matrices.scale(0.0075f, -0.0075f, 0.0075f);
 
         Matrix4f matrix4f = matrices.peek().getPositionMatrix();
         HitResult hitresult = MinecraftClient.getInstance().crosshairTarget;
@@ -116,7 +120,7 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
         matrices.scale(0.4f, 0.4f, 0.4f);
         matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(180f));
         matrices.translate(0, (-2 - entity.getControlHeight() / 2) + entity.getWorld().random.nextFloat() * 0.02, 0);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getTickDelta() % 180));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false) % 180));
 
         float alpha = entity.getWorld().random.nextInt(32) != 6 ? 0.4f : 0.05f;
         float red = entity.wasSequenced() ? 0.0f : 1.0f;
@@ -124,17 +128,11 @@ public class ControlEntityRenderer extends EntityRenderer<ConsoleControlEntity> 
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)), light,
                 OverlayTexture.DEFAULT_UV,
-                red,
-                green,
-                0,
-                alpha);
+                ColorUtil.packColor(red, green, 0, alpha));
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEyes(TEXTURE)), 0xFF00F0,
                 OverlayTexture.DEFAULT_UV,
-                red,
-                green,
-                0,
-                alpha);
+                ColorUtil.packColor(red, green, 0, alpha));
 
         matrices.pop();
     }

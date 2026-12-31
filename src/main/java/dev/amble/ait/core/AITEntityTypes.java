@@ -11,35 +11,35 @@ public class AITEntityTypes implements EntityContainer {
 
     @AssignedName("control_entity")
     public static final EntityType<ConsoleControlEntity> CONTROL_ENTITY_TYPE = EntityType.Builder
-            .create(ConsoleControlEntity::new, SpawnGroup.MISC).setDimensions(0.125f, 0.125f)
+            .create(ConsoleControlEntity::new, SpawnGroup.MISC).dimensions(0.125f, 0.125f)
             .disableSummon()
             .build("control_entity");
 
     @AssignedName("falling_tardis")
     public static final EntityType<FallingTardisEntity> FALLING_TARDIS_TYPE = EntityType.Builder
-            .create(FallingTardisEntity::new, SpawnGroup.MISC).setDimensions(0.98f, 0.98f)
+            .create(FallingTardisEntity::new, SpawnGroup.MISC).dimensions(0.98f, 0.98f)
             .disableSummon()
             .build("falling_tardis");
 
     @AssignedName("flight_tardis")
     public static final EntityType<FlightTardisEntity> FLIGHT_TARDIS_TYPE = EntityType.Builder
-            .create(FlightTardisEntity::new, SpawnGroup.MISC).setDimensions(0.98f, 0.98f)
+            .create(FlightTardisEntity::new, SpawnGroup.MISC).dimensions(0.98f, 0.98f)
             .disableSummon()
             .build("flight_tardis");
 
     public static final EntityType<GallifreyFallsPaintingEntity> GALLIFREY_FALLS_PAINTING_ENTITY_TYPE = EntityType.Builder
             .create(GallifreyFallsPaintingEntity::new, SpawnGroup.MISC)
-            .setDimensions(0.5f, 0.5f).build("gallifrey_falls_painting_entity_type");
+            .dimensions(0.5f, 0.5f).build("gallifrey_falls_painting_entity_type");
 
     public static final EntityType<TrenzalorePaintingEntity> TRENZALORE_PAINTING_ENTITY_TYPE = EntityType.Builder
             .create(TrenzalorePaintingEntity::new, SpawnGroup.MISC)
-            .setDimensions(0.5f, 0.5f).build("trenzalore_painting_entity_type");
+            .dimensions(0.5f, 0.5f).build("trenzalore_painting_entity_type");
 
 //    public static final EntityType<CobbledSnowballEntity> COBBLED_SNOWBALL_TYPE = EntityType.Builder
 //            .<CobbledSnowballEntity>create(SpawnGroup.MISC, CobbledSnowballEntity::new)
 //            .dimensions(EntityDimensions.fixed(0.25f, 0.25f)).trackRangeBlocks(4).trackedUpdateRate(10).build();
 
     public static final EntityType<RiftEntity> RIFT_ENTITY = EntityType.Builder
-            .<RiftEntity>create(RiftEntity::new, SpawnGroup.MISC).setDimensions(1.5f, 2f)
+            .<RiftEntity>create(RiftEntity::new, SpawnGroup.MISC).dimensions(1.5f, 2f)
             .spawnableFarFromPlayer().build("rift_entity");
 }

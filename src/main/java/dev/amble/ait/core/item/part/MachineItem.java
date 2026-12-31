@@ -1,27 +1,22 @@
 package dev.amble.ait.core.item.part;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.item.SonicItem;
 import dev.amble.ait.core.item.sonic.SonicMode;
 import dev.amble.ait.data.schema.MachineRecipeSchema;
+import dev.amble.ait.networking.payloads.DisassembleMachinePayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ClickType;
-import net.minecraft.util.Identifier;
 
 public class MachineItem extends Item {
-
-    public static final Identifier MACHINE_DISASSEMBLE = AITMod.id("machine_disassemble");
 
     public MachineItem(Settings settings) {
         super(settings);
@@ -47,10 +42,7 @@ public class MachineItem extends Item {
 
     @Environment(value = EnvType.CLIENT)
     public static void disassemble(ItemStack machine) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeItemStack(machine.copyWithCount(1));
-
-        ClientPlayNetworking.send(MACHINE_DISASSEMBLE, data);
+        ClientPlayNetworking.send(new DisassembleMachinePayload(machine.copyWithCount(1)));
         machine.decrement(1);
     }
 

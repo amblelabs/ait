@@ -18,7 +18,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 
 public class FoodMachineRenderer<T extends FoodMachineBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             "textures/blockentities/machines/food_machine.png");
 
     private final FoodMachineModel foodMachineModel;
@@ -46,7 +46,7 @@ public class FoodMachineRenderer<T extends FoodMachineBlockEntity> implements Bl
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(h));
 
         this.foodMachineModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                light, overlay);
 
         matrices.pop();
     }

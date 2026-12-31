@@ -65,7 +65,7 @@ public record PlanetTransition(Identifier target, int height) {
     public boolean isEmpty() {
         return this == EMPTY;
     }
-    public static final PlanetTransition EMPTY = new PlanetTransition(new Identifier("empty"), 0);
+    public static final PlanetTransition EMPTY = new PlanetTransition(Identifier.of("empty"), 0);
     public static PlanetTransition toSpace(int height) {
         return new PlanetTransition(AITDimensions.SPACE.getValue(), height);
     }

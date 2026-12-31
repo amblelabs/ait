@@ -1,7 +1,5 @@
 package dev.amble.ait.client.util;
 
-import static dev.amble.ait.core.tardis.util.TardisUtil.*;
-
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,25 +10,24 @@ import dev.amble.ait.api.tardis.link.v2.TardisRef;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.client.tardis.manager.ClientTardisManager;
 import dev.amble.ait.core.tardis.Tardis;
-import dev.amble.ait.core.tardis.TardisExterior;
-import dev.amble.ait.core.tardis.handler.SonicHandler;
 import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.schema.sonic.SonicSchema;
+import dev.amble.ait.networking.payloads.*;
+import dev.amble.ait.networking.payloads.ChangeSonicPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -68,11 +65,7 @@ public class ClientTardisUtil {
     }
 
     public static void changeExteriorWithScreen(UUID uuid, Identifier variant, boolean variantchange) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-        buf.writeBoolean(variantchange);
-        buf.writeIdentifier(variant);
-        ClientPlayNetworking.send(TardisExterior.CHANGE_EXTERIOR, buf);
+        ClientPlayNetworking.send(new ChangeExteriorPayload(uuid, variantchange, variant));
     }
 
     public static void changeExteriorWithScreen(ClientTardis tardis, Identifier variant, boolean variantchange) {
@@ -80,11 +73,7 @@ public class ClientTardisUtil {
     }
 
     public static void changeSonicWithScreen(UUID uuid, SonicSchema schema, BlockPos consolePos) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-        buf.writeIdentifier(schema.id());
-        buf.writeBlockPos(consolePos);
-        ClientPlayNetworking.send(SonicHandler.CHANGE_SONIC, buf);
+        ClientPlayNetworking.send(new ChangeSonicPayload(uuid, schema.id(), consolePos));
     }
 
     public static void snapToOpenDoors(Tardis tardis) {
@@ -92,10 +81,7 @@ public class ClientTardisUtil {
     }
 
     public static void snapToOpenDoors(UUID uuid) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-
-        ClientPlayNetworking.send(SNAP, buf);
+        ClientPlayNetworking.send(new SnapPayload(uuid));
     }
 
     public static void flyingSpeedPacket(Tardis tardis, String direction) {
@@ -103,11 +89,7 @@ public class ClientTardisUtil {
     }
 
     public static void flyingSpeedPacket(UUID uuid, String direction) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-        buf.writeString(direction);
-
-        ClientPlayNetworking.send(FLYING_SPEED, buf);
+        ClientPlayNetworking.send(new FlyingSpeedPayload(uuid, direction));
     }
 
     public static void toggleAntigravs(Tardis tardis) {
@@ -115,10 +97,7 @@ public class ClientTardisUtil {
     }
 
     public static void toggleAntigravs(UUID uuid) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-
-        ClientPlayNetworking.send(TOGGLE_ANTIGRAVS, buf);
+        ClientPlayNetworking.send(new ToggleAntigravsPayload(uuid));
     }
 
     public static void phasePacket(Tardis tardis) {
@@ -126,10 +105,7 @@ public class ClientTardisUtil {
     }
 
     public static void phasePacket(UUID uuid) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-
-        ClientPlayNetworking.send(PHASE, buf);
+        ClientPlayNetworking.send(new PhasePayload(uuid));
     }
 
     public static boolean isPlayerInATardis() {
@@ -332,14 +308,15 @@ public class ClientTardisUtil {
         int o = DyeColor.values().length;
         int p = n % o;
         int q = (n + 1) % o;
-        float r = ((float)(player.age % m)) / m;
-        float[] fs = SheepEntity.getRgbColor(DyeColor.byId(p));
-        float[] gs = SheepEntity.getRgbColor(DyeColor.byId(q));
+        float r = ((float) (player.age % m)) / m;
 
-        float s = fs[0] * (1f - r) + gs[0] * r;
-        float t = fs[1] * (1f - r) + gs[1] * r;
-        float u = fs[2] * (1f - r) + gs[2] * r;
+        int color = ColorHelper.Argb.lerp(r,
+                SheepEntity.getRgbColor(DyeColor.byId(p)),
+                SheepEntity.getRgbColor(DyeColor.byId(q)));
 
-        return new float[] { s, t, u };
+        return new float[] {
+                ColorHelper.Argb.getRed(color) / 255f,
+                ColorHelper.Argb.getGreen(color) / 255f,
+                ColorHelper.Argb.getBlue(color) / 255f };
     }
 }

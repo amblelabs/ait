@@ -1,6 +1,7 @@
 package dev.amble.ait.core.util;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ItemScatterer;
@@ -79,17 +81,14 @@ public class StackUtil {
         scatter(world, pos.toCenterPos(), stacks);
     }
 
-    public static NbtCompound writeUnordered(NbtCompound nbt, Collection<ItemStack> stacks) {
+    public static NbtCompound writeUnordered(NbtCompound nbt, Collection<ItemStack> stacks, RegistryWrapper.WrapperLookup lookup) {
         NbtList nbtList = new NbtList();
 
         for (ItemStack stack : stacks) {
             if (stack == null || stack.isEmpty())
                 continue;
 
-            NbtCompound nbtCompound = new NbtCompound();
-
-            stack.writeNbt(nbtCompound);
-            nbtList.add(nbtCompound);
+            nbtList.add(stack.encode(lookup));
         }
 
         if (!nbtList.isEmpty())
@@ -98,23 +97,18 @@ public class StackUtil {
         return nbt;
     }
 
-    public static NbtCompound write(NbtCompound nbt, List<ItemStack> stacks) {
+    public static NbtCompound write(NbtCompound nbt, List<ItemStack> stacks, RegistryWrapper.WrapperLookup lookup) {
         NbtList nbtList = new NbtList();
 
         for (int i = 0; i < stacks.size(); i++) {
             ItemStack stack = stacks.get(i);
 
-            if (stack == null)
-                stack = new ItemStack(Items.AIR);
-
-            if (stack.isEmpty())
+            if (stack == null || stack.isEmpty())
                 continue;
 
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putByte("Slot", (byte) i);
-
-            stack.writeNbt(nbtCompound);
-            nbtList.add(nbtCompound);
+            NbtCompound slot = new NbtCompound();
+            slot.putByte("Slot", (byte) i);
+            nbtList.add(stack.encode(lookup, slot));
         }
 
         if (!nbtList.isEmpty())
@@ -123,65 +117,42 @@ public class StackUtil {
         return nbt;
     }
 
-    public static NbtCompound write(NbtCompound nbt, ItemStack... stacks) {
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < stacks.length; i++) {
-            ItemStack stack = stacks[i];
-
-            if (stack == null)
-                stack = new ItemStack(Items.AIR);
-
-            if (stack.isEmpty())
-                continue;
-
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putByte("Slot", (byte) i);
-
-            stack.writeNbt(nbtCompound);
-            nbtList.add(nbtCompound);
-        }
-
-        if (!nbtList.isEmpty())
-            nbt.put("Items", nbtList);
-
-        return nbt;
+    public static NbtCompound write(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup, ItemStack... stacks) {
+        return write(nbt, Arrays.asList(stacks), lookup);
     }
 
-    public static void read(NbtCompound nbt, List<ItemStack> stacks) {
+    public static void read(NbtCompound nbt, List<ItemStack> stacks, RegistryWrapper.WrapperLookup lookup) {
         NbtList nbtList = nbt.getList("Items", 10);
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            int j = nbtCompound.getByte("Slot") & 255;
+            NbtCompound compound = nbtList.getCompound(i);
+            int slot = compound.getByte("Slot") & 255;
 
-            if (j < stacks.size()) {
-                stacks.set(j, ItemStack.fromNbt(nbtCompound));
-            }
+            if (slot < stacks.size())
+                stacks.set(slot, ItemStack.fromNbtOrEmpty(lookup, compound));
         }
     }
 
-    public static ItemStack[] read(NbtCompound nbt) {
+    public static ItemStack[] read(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         NbtList nbtList = nbt.getList("Items", 10);
         ItemStack[] stacks = new ItemStack[nbtList.size()];
 
         for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            int j = nbtCompound.getByte("Slot") & 255;
+            NbtCompound compound = nbtList.getCompound(i);
+            int slot = compound.getByte("Slot") & 255;
 
-            if (j < stacks.length) {
-                stacks[j] = ItemStack.fromNbt(nbtCompound);
-            }
+            if (slot < stacks.length)
+                stacks[slot] = ItemStack.fromNbtOrEmpty(lookup, compound);
         }
 
         return stacks;
     }
 
-    public static void readUnordered(NbtCompound nbt, Collection<ItemStack> stacks) {
+    public static void readUnordered(NbtCompound nbt, Collection<ItemStack> stacks, RegistryWrapper.WrapperLookup lookup) {
         NbtList nbtList = nbt.getList("Items", 10);
 
         for (int i = 0; i < nbtList.size(); i++) {
-            stacks.add(ItemStack.fromNbt(nbtList.getCompound(i)));
+            ItemStack.fromNbt(lookup, nbtList.getCompound(i)).ifPresent(stacks::add);
         }
     }
 
@@ -196,7 +167,7 @@ public class StackUtil {
         if (raw.isEmpty())
             return null;
 
-        return Registries.ITEM.get(new Identifier(raw));
+        return Registries.ITEM.get(Identifier.of(raw));
     }
 
     public static Item readItemNonNull(NbtCompound nbt, String key) {
@@ -220,12 +191,13 @@ public class StackUtil {
     }
 
     public static void writeItem(PacketByteBuf buf, Item item) {
-        buf.writeRegistryValue(Registries.ITEM, item);
+        buf.writeIdentifier(Registries.ITEM.getId(item));
     }
 
     public static Item readItem(PacketByteBuf buf) {
-        return buf.readRegistryValue(Registries.ITEM);
+        return Registries.ITEM.get(buf.readIdentifier());
     }
+
 
     public static ItemStack orAir(ItemStack stack) {
         return stack == null ? air() : stack;

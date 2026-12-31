@@ -184,7 +184,7 @@ public class SequenceHandler extends KeyedTardisComponent implements TardisTicka
     }
 
     public static void missedControlEffects(ServerWorld world, BlockPos pos) {
-        TardisDesktop.playSoundAtConsole(world, pos, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 3f, 1f);
+        TardisDesktop.playSoundAtConsole(world, pos, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS, 3f, 1f);
         Vec3d vec3d = Vec3d.ofBottomCenter(pos).add(0.0, 1.2f, 0.0);
 
         world.spawnParticles(ParticleTypes.SMALL_FLAME, vec3d.getX(), vec3d.getY(), vec3d.getZ(), 20, 0.4F, 1F, 0.4F,

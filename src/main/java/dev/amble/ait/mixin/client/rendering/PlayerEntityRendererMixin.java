@@ -27,6 +27,7 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -95,12 +96,13 @@ public abstract class PlayerEntityRendererMixin
                 player.getLerpedPos(tickDelta).add(this.getPositionOffset(player, tickDelta)));
     }
 
-    @Inject(method = "renderLabelIfPresent(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/text/Text;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V", at = @At("HEAD"), cancellable = true)
-    public void ait$psychicPaperNaming(AbstractClientPlayerEntity abstractClientPlayerEntity, Text text, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, CallbackInfo ci) {
-        List<ItemStack> papers = getItemInInventory(abstractClientPlayerEntity);
+    @Inject(method = "renderLabelIfPresent(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/text/Text;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IF)V", at = @At("HEAD"), cancellable = true)
+    public void ait$psychicPaperNaming(AbstractClientPlayerEntity player, Text text, MatrixStack matrices,
+                                       VertexConsumerProvider vertexConsumers, int light, float tickDelta, CallbackInfo ci) {
+        List<ItemStack> papers = getItemInInventory(player);
 
-        if (!papers.isEmpty() && papers.get(0).hasCustomName()) {
-            super.renderLabelIfPresent(abstractClientPlayerEntity, papers.get(0).getName(), matrixStack, vertexConsumerProvider, i);
+        if (!papers.isEmpty() && papers.get(0).contains(DataComponentTypes.CUSTOM_NAME)) {
+            super.renderLabelIfPresent(player, papers.get(0).getName(), matrices, vertexConsumers, light, tickDelta);
             ci.cancel();
         }
     }

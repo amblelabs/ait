@@ -1,5 +1,6 @@
 package dev.amble.ait.module.planet.core;
 
+import dev.amble.ait.AITMod;
 import dev.amble.ait.core.blocks.FlagBlock;
 import dev.amble.ait.module.planet.PlanetModule;
 import dev.amble.ait.module.planet.core.block.OxygenatorBlock;
@@ -10,10 +11,12 @@ import dev.amble.lib.datagen.util.PickaxeMineable;
 import dev.amble.lib.datagen.util.ShovelMineable;
 import dev.amble.lib.item.AItemSettings;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
 
 import net.minecraft.block.*;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.Item;
+import net.minecraft.util.ColorCode;
 
 public class PlanetBlocks extends BlockContainer {
 
@@ -28,7 +31,7 @@ public class PlanetBlocks extends BlockContainer {
 
     // Mars
 
-        // Stone
+    // Stone
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block MARTIAN_STONE = new Block(
@@ -48,13 +51,20 @@ public class PlanetBlocks extends BlockContainer {
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block MARTIAN_STONE_BUTTON = new ButtonBlock(
-            AbstractBlock.Settings.copy(Blocks.STONE_BUTTON), BlockSetType.STONE, 10, false);
+            BlockSetType.STONE, 10, AbstractBlock.Settings.copy(Blocks.STONE_BUTTON));
+
+    // Pressure Plate
+
+    public static final BlockSetType MARTIAN_PLATE_TYPE = BlockSetTypeBuilder.copyOf(BlockSetType.STONE)
+            .pressurePlateActivationRule(BlockSetType.ActivationRule.EVERYTHING)
+            .register(AITMod.id("martian_stone"));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block MARTIAN_STONE_PRESSURE_PLATE  = new PressurePlateBlock(
-            PressurePlateBlock.ActivationRule.EVERYTHING, AbstractBlock.Settings.copy(Blocks.STONE_PRESSURE_PLATE),BlockSetType.STONE);
+    public static final Block MARTIAN_STONE_PRESSURE_PLATE = new PressurePlateBlock(
+            MARTIAN_PLATE_TYPE, AbstractBlock.Settings.copy(Blocks.STONE_PRESSURE_PLATE));
 
-        // Ores
+
+    // Ores
 
     @AutomaticModel
     @PickaxeMineable(tool = PickaxeMineable.Tool.NONE)
@@ -162,8 +172,8 @@ public class PlanetBlocks extends BlockContainer {
         // Sand
 
     @ShovelMineable(tool = ShovelMineable.Tool.IRON)
-    public static final Block MARTIAN_SAND = new FallingBlock(
-            AbstractBlock.Settings.copy(Blocks.SAND));
+    public static final Block MARTIAN_SAND = new ColoredFallingBlock(
+            new ColorCode(0xFFA95821), AbstractBlock.Settings.copy(Blocks.SAND));
 
         // Martian Sandstone
 
@@ -353,8 +363,8 @@ public class PlanetBlocks extends BlockContainer {
         // Sand (Regolith)
 
     @ShovelMineable(tool = ShovelMineable.Tool.IRON)
-    public static final Block REGOLITH = new FallingBlock(
-            AbstractBlock.Settings.copy(Blocks.SAND));
+    public static final Block REGOLITH = new ColoredFallingBlock(
+            new ColorCode(0xFF8A8A8A), AbstractBlock.Settings.copy(Blocks.SAND));
 
         // Sandstone
 

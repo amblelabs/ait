@@ -19,6 +19,7 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
@@ -153,20 +154,20 @@ public class GenericStructureSystemBlockEntity extends StructureSystemBlockEntit
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
 
-        if (this.idSource != null) {
-            nbt.put("SourceStack", this.idSource.writeNbt(new NbtCompound()));
+        if (this.idSource != null && !this.idSource.isEmpty()) {
+            nbt.put("SourceStack", this.idSource.encode(registryLookup));
         }
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.readNbt(nbt, registryLookup);
 
         if (nbt.contains("SourceStack")) {
-            this.idSource = ItemStack.fromNbt(nbt.getCompound("SourceStack"));
+            this.idSource = ItemStack.fromNbtOrEmpty(registryLookup, nbt.getCompound("SourceStack"));
         }
     }
 

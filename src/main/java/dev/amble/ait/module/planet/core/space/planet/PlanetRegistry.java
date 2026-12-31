@@ -38,6 +38,8 @@ public class PlanetRegistry extends SimpleDatapackRegistry<Planet> {
         return OVERWORLD;
     }
 
+
+
     /**
      * @implNote O(N) - worst scenario (cache miss), O(1) otherwise.
      */

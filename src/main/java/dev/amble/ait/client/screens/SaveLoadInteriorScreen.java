@@ -32,7 +32,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 
 public class SaveLoadInteriorScreen extends ConsoleScreen {
-    private static final Identifier BACKGROUND = new Identifier(AITMod.MOD_ID,
+    private static final Identifier BACKGROUND = AITMod.id(
             "textures/gui/tardis/monitor/security_menu.png");
     private final List<ButtonWidget> buttons = Lists.newArrayList();
     int bgHeight = 138;
@@ -446,8 +446,8 @@ public class SaveLoadInteriorScreen extends ConsoleScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        zoom += (float) amount * 0.5f;
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        zoom += (float) verticalAmount * 0.5f;
         zoom = Math.max(1.0f, Math.min(100.0f, zoom));
         return true;
     }

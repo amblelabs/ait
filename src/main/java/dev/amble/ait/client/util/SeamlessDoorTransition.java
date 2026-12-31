@@ -1,6 +1,6 @@
 package dev.amble.ait.client.util;
 
-import dev.amble.ait.core.tardis.util.TardisUtil;
+import dev.amble.ait.networking.payloads.DoorTransitionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.MinecraftClient;
@@ -21,10 +21,10 @@ public final class SeamlessDoorTransition {
     }
 
     public static void init() {
-        ClientPlayNetworking.registerGlobalReceiver(TardisUtil.DOOR_TRANSITION, (client, handler, buf, responseSender) -> {
-            float turn = buf.readFloat();
+        ClientPlayNetworking.registerGlobalReceiver(DoorTransitionPayload.ID, (payload, context) -> {
+            float turn = payload.yaw();
 
-            client.execute(() -> begin(client, turn));
+            context.client().execute(() -> begin(context.client(), turn));
         });
     }
 

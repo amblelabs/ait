@@ -67,7 +67,7 @@ public class SpacesuitFeatureRenderer<T extends LivingEntity, M extends EntityMo
         this.model.setAngles(livingEntity, f, g, j, k, l);
 
         VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCullZOffset(BLANK_SPACESUIT));
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1, 1, 1, 1f);
+        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
 
         matrixStack.pop();
     }

@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 
 import net.minecraft.block.*;
-import net.minecraft.block.enums.Instrument;
+import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -45,41 +45,41 @@ public class AITBlocks extends BlockContainer {
     @PickaxeMineable
     @NoEnglish
     public static final Block DOOR_BLOCK = new DoorBlock(FabricBlockSettings.create().nonOpaque().noCollision()
-            .instrument(Instrument.BASEDRUM).requiresTool().strength(0.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE).luminance(ExteriorBlock.STATE_TO_LUMINANCE));
+            .instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(0.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE).luminance(ExteriorBlock.STATE_TO_LUMINANCE));
 
     @NoBlockDrop
     @NoEnglish
     public static final Block CONSOLE = new ConsoleBlock(
             FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().strength(-1.0f, 3600000.0f).dropsNothing()
-                    .instrument(Instrument.COW_BELL).pistonBehavior(PistonBehavior.IGNORE));
+                    .instrument(NoteBlockInstrument.COW_BELL).pistonBehavior(PistonBehavior.IGNORE));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     @NoBlockDrop
     public static final Block WAYPOINT_BANK = new WaypointBankBlock(
-            FabricBlockSettings.create().nonOpaque().requiresTool().instrument(Instrument.BASEDRUM).strength(0.5F, 6.0F)
+            FabricBlockSettings.create().nonOpaque().requiresTool().instrument(NoteBlockInstrument.BASEDRUM).strength(0.5F, 6.0F)
                     .pistonBehavior(PistonBehavior.IGNORE).luminance(light -> 3));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     @NoEnglish
     public static final Block LANDING_PAD = new LandingPadBlock(FabricBlockSettings.create().requiresTool()
-            .instrument(Instrument.BASEDRUM).strength(0.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE));
+            .instrument(NoteBlockInstrument.BASEDRUM).strength(0.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE));
 
     @NoEnglish
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block ENGINE_BLOCK = new EngineBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).requiresTool()
-            .instrument(Instrument.BASEDRUM).nonOpaque().strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE)
+            .instrument(NoteBlockInstrument.BASEDRUM).nonOpaque().strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.IGNORE)
             .luminance(state -> state.get(EngineBlock.LIGHT)));
 
     @PickaxeMineable
     public static final Block CONSOLE_GENERATOR = new ConsoleGeneratorBlock(
             FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().requiresTool().strength(1.5F)
-                    .instrument(Instrument.COW_BELL).pistonBehavior(PistonBehavior.DESTROY));
+                    .instrument(NoteBlockInstrument.COW_BELL).pistonBehavior(PistonBehavior.DESTROY));
     @PickaxeMineable
     @NoEnglish
     public static final Block ARTRON_COLLECTOR_BLOCK = new ArtronCollectorBlock(
             FabricBlockSettings.create().noBlockBreakParticles().requiresTool().strength(1F).nonOpaque().lightLevel(6)
-                    .instrument(Instrument.BANJO).pistonBehavior(PistonBehavior.IGNORE));
+                    .instrument(NoteBlockInstrument.BANJO).pistonBehavior(PistonBehavior.IGNORE));
 
     // Coral Blocks
     @NoEnglish
@@ -87,26 +87,26 @@ public class AITBlocks extends BlockContainer {
             .noCollision().breakInstantly().sounds(BlockSoundGroup.GRASS).pistonBehavior(PistonBehavior.DESTROY));
     @PickaxeMineable(tool = PickaxeMineable.Tool.STONE)
     public static final Block MATRIX_ENERGIZER = new MatrixEnergizerBlock(FabricBlockSettings.create().ticksRandomly().nonOpaque()
-            .luminance(light -> 0).instrument(Instrument.COW_BELL)
+            .luminance(light -> 0).instrument(NoteBlockInstrument.COW_BELL)
             .strength(1.5F, 6.0F).requiresTool().sounds(BlockSoundGroup.ANVIL).pistonBehavior(PistonBehavior.IGNORE));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block TARDIS_CORAL_BLOCK = new Block(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(Instrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
+    public static final Block TARDIS_CORAL_BLOCK = new Block(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block TARDIS_CORAL_STAIRS = new StairsBlock(TARDIS_CORAL_BLOCK.getDefaultState(), FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(Instrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
+    public static final Block TARDIS_CORAL_STAIRS = new StairsBlock(TARDIS_CORAL_BLOCK.getDefaultState(), FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block TARDIS_CORAL_FENCE = new FenceBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(Instrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
+    public static final Block TARDIS_CORAL_FENCE = new FenceBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block TARDIS_CORAL_WALL = new WallBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(Instrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
+    public static final Block TARDIS_CORAL_WALL = new WallBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block TARDIS_CORAL_LEAVES = new LeavesBlock(ABlockSettings.copyOf(Blocks.CHERRY_LEAVES));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
-    public static final Block TARDIS_CORAL_SLAB = new SlabBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(Instrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
+    public static final Block TARDIS_CORAL_SLAB = new SlabBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).solid().instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(7f, 6.0f));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block TARDIS_CORAL_FAN = new TardisCoralFanBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).noCollision().breakInstantly().sounds(BlockSoundGroup.WET_GRASS).pistonBehavior(PistonBehavior.DESTROY).requiresTool().strength(7f, 6.0f));
@@ -116,18 +116,18 @@ public class AITBlocks extends BlockContainer {
     @PickaxeMineable(tool = PickaxeMineable.Tool.STONE)
     @NoEnglish
     public static final Block MONITOR_BLOCK = new MonitorBlock(FabricBlockSettings.create().nonOpaque().requiresTool()
-            .instrument(Instrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
+            .instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
     @NoEnglish
     public static final Block PLAQUE_BLOCK = new PlaqueBlock(
-            FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().instrument(Instrument.COW_BELL)
+            FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().instrument(NoteBlockInstrument.COW_BELL)
                     .strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
     @NoEnglish
     public static final Block WALL_MONITOR_BLOCK = new WallMonitorBlock(
-            FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().instrument(Instrument.COW_BELL)
+            FabricBlockSettings.create().nonOpaque().noBlockBreakParticles().instrument(NoteBlockInstrument.COW_BELL)
                     .strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
     @NoEnglish
     public static final Block DETECTOR_BLOCK = new DetectorBlock(FabricBlockSettings.create().nonOpaque()
-            .instrument(Instrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.NORMAL));
+            .instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.NORMAL));
 
     // Zeiton Blocks
 
@@ -174,19 +174,19 @@ public class AITBlocks extends BlockContainer {
     @AutomaticModel()
     public static final Block POWER_CONVERTER = new PowerConverterBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
-            .requiresTool().instrument(Instrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
+            .requiresTool().instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     @NoEnglish
     public static final Block GENERIC_SUBSYSTEM = new GenericSubSystemBlock(ABlockSettings.create().lightLevel(5)
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
-            .requiresTool().instrument(Instrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
+            .requiresTool().instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     @NoEnglish
     public static final Block FOOD_MACHINE = new FoodMachineBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.MAIN)).nonOpaque()
-            .requiresTool().instrument(Instrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
+            .requiresTool().instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F).pistonBehavior(PistonBehavior.DESTROY));
 
     @NoBlockItem
     public static final Block RADIO = new RadioBlock(FabricBlockSettings.create().nonOpaque());
@@ -194,12 +194,12 @@ public class AITBlocks extends BlockContainer {
     // Machines
     @NoBlockItem
     public static final Block MACHINE_CASING = new MachineCasingBlock(FabricBlockSettings.create().nonOpaque()
-            .requiresTool().instrument(Instrument.COW_BELL).strength(1.5F, 6.0F));
+            .requiresTool().instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block FABRICATOR = new FabricatorBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
-            .requiresTool().instrument(Instrument.COW_BELL).strength(1.5F, 6.0F));
+            .requiresTool().instrument(NoteBlockInstrument.COW_BELL).strength(1.5F, 6.0F));
 
     @AutomaticModel(justItem = true)
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
@@ -216,12 +216,12 @@ public class AITBlocks extends BlockContainer {
     @PickaxeMineable
     @NoEnglish
     public static final Block ROTARY_PHONE = new RotaryPhoneBlock(FabricBlockSettings.create().nonOpaque()
-            .instrument(Instrument.BELL).strength(1.5F, 6.0F).sounds(BlockSoundGroup.COPPER).pistonBehavior(PistonBehavior.DESTROY));
+            .instrument(NoteBlockInstrument.BELL).strength(1.5F, 6.0F).sounds(BlockSoundGroup.COPPER).pistonBehavior(PistonBehavior.DESTROY));
 
     // TODO ADVENT
     static {
         if (isUnlockedOnThisDay(Calendar.DECEMBER, 30)) {
-            SNOW_GLOBE = new SnowGlobeBlock(FabricBlockSettings.create().nonOpaque().instrument(Instrument.GUITAR).strength(1.5F, 6.0F));
+            SNOW_GLOBE = new SnowGlobeBlock(FabricBlockSettings.create().nonOpaque().instrument(NoteBlockInstrument.GUITAR).strength(1.5F, 6.0F));
         }
     }
 
@@ -251,12 +251,12 @@ public class AITBlocks extends BlockContainer {
     @NoEnglish
     public static final Block CABLE_BLOCK = new CableBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
-            .instrument(Instrument.GUITAR).strength(1.5F, 6.0F));
+            .instrument(NoteBlockInstrument.GUITAR).strength(1.5F, 6.0F));
 
     @NoEnglish
     public static final Block CABLE_CONNECTOR_BLOCK = new FullCableBlock(ABlockSettings.create()
             .itemSettings(new AItemSettings().group(AITItemGroups.FABRICATOR)).nonOpaque()
-            .instrument(Instrument.GUITAR).strength(1.5F, 6.0F));
+            .instrument(NoteBlockInstrument.GUITAR).strength(1.5F, 6.0F));
 
     @PickaxeMineable(tool = PickaxeMineable.Tool.IRON)
     public static final Block UNTEMPERED_SCHISM = new UntemperedSchismBlock(ABlockSettings.create()

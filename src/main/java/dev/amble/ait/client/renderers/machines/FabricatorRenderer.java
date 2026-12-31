@@ -28,7 +28,7 @@ import net.minecraft.util.profiler.Profiler;
 public class FabricatorRenderer<T extends FabricatorBlockEntity> implements BlockEntityRenderer<T> {
 
     public static final Identifier FABRICATOR_TEXTURE = AITMod.id("textures/block/fabricator.png");
-    public static final Identifier EMISSIVE_FABRICATOR_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSIVE_FABRICATOR_TEXTURE = AITMod.id(
             "textures/block/fabricator_emission.png");
     private final FabricatorModel fabricatorModel;
 
@@ -50,13 +50,11 @@ public class FabricatorRenderer<T extends FabricatorBlockEntity> implements Bloc
                 .rotationDegrees(entity.getCachedState().get(FabricatorBlock.FACING).asRotation()));
 
         this.fabricatorModel.render(matrices,
-                vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(FABRICATOR_TEXTURE)), light, overlay, 1.0F,
-                1.0F, 1.0F, 1.0F);
+                vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(FABRICATOR_TEXTURE)), light, overlay);
 
         if (entity.isValid()) {
             this.fabricatorModel.render(matrices,
-                    vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(EMISSIVE_FABRICATOR_TEXTURE)), 0xf000f0, overlay, 1.0F,
-                    1.0F, 1.0F, 1.0F);
+                    vertexConsumers.getBuffer(AITRenderLayers.tardisEmissiveCullZOffset(EMISSIVE_FABRICATOR_TEXTURE)), 0xf000f0, overlay);
         }
 
         matrices.pop();

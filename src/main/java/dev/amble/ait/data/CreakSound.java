@@ -25,6 +25,6 @@ public class CreakSound {
     }
 
     private static Identifier createId(String modid, String name) {
-        return new Identifier(modid, "creak/" + name);
+        return Identifier.of(modid, "creak/" + name);
     }
 }

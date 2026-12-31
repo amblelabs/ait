@@ -9,7 +9,6 @@ import dev.amble.ait.compat.portal.PortalsAPI;
 import dev.amble.ait.core.entities.RiftEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.render.OverlayTexture;
@@ -73,14 +72,13 @@ public class RiftEntityRenderer extends EntityRenderer<RiftEntity> {
     private static void renderCircleQuad(MatrixStack matrixStack, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha, float size) {
         MatrixStack.Entry entry = matrixStack.peek();
         Matrix4f positionMatrix = entry.getPositionMatrix();
-        Matrix3f normalMatrix = entry.getNormalMatrix();
 
         float half = size / 2.0f;
 
-        vertexConsumer.vertex(positionMatrix, -half, -half, 0).color(red, green, blue, alpha).texture(0.0f, 0.5f).overlay(overlay).light(light).normal(normalMatrix, 0.0f, 0.0f, 1.0f).next();
-        vertexConsumer.vertex(positionMatrix, half, -half, 0).color(red, green, blue, alpha).texture(0.5f, 0.5f).overlay(overlay).light(light).normal(normalMatrix, 0.0f, 0.0f, 1.0f).next();
-        vertexConsumer.vertex(positionMatrix, half, half, 0).color(red, green, blue, alpha).texture(0.5f, 0.0f).overlay(overlay).light(light).normal(normalMatrix, 0.0f, 0.0f, 1.0f).next();
-        vertexConsumer.vertex(positionMatrix, -half, half, 0).color(red, green, blue, alpha).texture(0.0f, 0.0f).overlay(overlay).light(light).normal(normalMatrix, 0.0f, 0.0f, 1.0f).next();
+        vertexConsumer.vertex(positionMatrix, -half, -half, 0).color(red, green, blue, alpha).texture(0.0f, 0.5f).overlay(overlay).light(light).normal(0.0f, 0.0f, 1.0f);
+        vertexConsumer.vertex(positionMatrix, half, -half, 0).color(red, green, blue, alpha).texture(0.5f, 0.5f).overlay(overlay).light(light).normal(0.0f, 0.0f, 1.0f);
+        vertexConsumer.vertex(positionMatrix, half, half, 0).color(red, green, blue, alpha).texture(0.5f, 0.0f).overlay(overlay).light(light).normal(0.0f, 0.0f, 1.0f);
+        vertexConsumer.vertex(positionMatrix, -half, half, 0).color(red, green, blue, alpha).texture(0.0f, 0.0f).overlay(overlay).light(light).normal(0.0f, 0.0f, 1.0f);
     }
 
     @Override

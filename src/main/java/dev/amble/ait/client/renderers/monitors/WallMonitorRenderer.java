@@ -2,6 +2,7 @@ package dev.amble.ait.client.renderers.monitors;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.client.models.decoration.PlaqueModel;
+import dev.amble.ait.client.util.ColorUtil;
 import dev.amble.ait.core.blockentities.WallMonitorBlockEntity;
 import dev.amble.ait.core.blocks.PlaqueBlock;
 import dev.amble.ait.core.tardis.Tardis;
@@ -28,7 +29,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class WallMonitorRenderer<T extends WallMonitorBlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier PLAQUE_TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier PLAQUE_TEXTURE = AITMod.id(
             ("textures/blockentities/monitors/wall_monitor.png"));
     private final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     private final PlaqueModel plaqueModel;
@@ -57,7 +58,7 @@ public class WallMonitorRenderer<T extends WallMonitorBlockEntity> implements Bl
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
 
         this.plaqueModel.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(PLAQUE_TEXTURE)),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                light, overlay, ColorUtil.DEFAULT);
         matrices.pop();
 
         if (!entity.isLinked())

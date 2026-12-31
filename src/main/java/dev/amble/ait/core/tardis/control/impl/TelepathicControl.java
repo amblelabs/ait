@@ -37,6 +37,7 @@ import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.drtheo.queue.api.ActionQueue;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -117,7 +118,7 @@ public class TelepathicControl extends Control {
         }
 
         if (type instanceof NameTagItem) {
-            if (!held.hasCustomName())
+            if (!held.contains(DataComponentTypes.CUSTOM_NAME))
                 return Result.FAILURE;
 
             tardis.stats().setName(held.getName().getString());
@@ -134,7 +135,7 @@ public class TelepathicControl extends Control {
 
             if (call == null) {
                 // create new call
-                call = DistressCall.create(tardis, held.hasCustomName() ? held.getName().getString() : "SOS", true);
+                call = DistressCall.create(tardis, held.contains(DataComponentTypes.CUSTOM_NAME) ? held.getName().getString() : "SOS", true);
                 HypercubeItem.setCall(held, call);
             }
 
@@ -241,7 +242,7 @@ public class TelepathicControl extends Control {
                     5 * 10, 0, 0, 0, 0.1f * 10);
 
 
-            world.playSound(null, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, 1.0f);
+            world.playSound(null, console, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS, 1.0f, 1.0f);
             world.playSound(null, console, AITSounds.SIEGE_ENABLE, SoundCategory.BLOCKS, 1.0f, 1.0f);
 
             if (player != null) {
@@ -273,7 +274,7 @@ public class TelepathicControl extends Control {
                 world.spawnParticles(ParticleTypes.EXPLOSION, console.toCenterPos().getX() + 0.5f, console.toCenterPos().getY() + 1.25, console.toCenterPos().getZ() + 0.5f,
                         5 * 10, 0, 0, 0, 0.1f * 10);
 
-                world.playSound(null, console, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, 1.0f);
+                world.playSound(null, console, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS, 1.0f, 1.0f);
                 world.playSound(null, console, AITSounds.SIEGE_ENABLE, SoundCategory.BLOCKS, 1.0f, 1.0f);
             });
 

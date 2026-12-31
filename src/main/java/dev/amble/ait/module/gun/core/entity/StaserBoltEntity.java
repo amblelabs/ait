@@ -35,11 +35,11 @@ public class StaserBoltEntity extends PersistentProjectileEntity implements ISpa
     }
 
     private StaserBoltEntity(World world, double x, double y, double z) {
-        super(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, x, y, z, world);
+        super(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, x, y, z, world, new ItemStack(GunItems.STASER_BOLT_MAGAZINE), null);
     }
 
     private StaserBoltEntity(World world, LivingEntity shooter) {
-        super(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, shooter, world);
+        super(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, shooter, world, new ItemStack(GunItems.STASER_BOLT_MAGAZINE), null);
     }
 
     // this exists because I forgot how to do the constructors so the registry doesn't scream at me - Loqor
@@ -49,6 +49,11 @@ public class StaserBoltEntity extends PersistentProjectileEntity implements ISpa
 
     @Override
     protected ItemStack asItemStack() {
+        return new ItemStack(GunItems.STASER_BOLT_MAGAZINE);
+    }
+
+    @Override
+    protected ItemStack getDefaultItemStack() {
         return new ItemStack(GunItems.STASER_BOLT_MAGAZINE);
     }
 
@@ -69,7 +74,7 @@ public class StaserBoltEntity extends PersistentProjectileEntity implements ISpa
             boolean allowGriefing = world.getServer().getGameRules().getBoolean(AITMod.STASER_GRIEFING);
             BlockHitResult result = (BlockHitResult) hitResult;
             Block block = this.getWorld().getBlockState(result.getBlockPos()).getBlock();
-            if (allowGriefing && (block instanceof IceBlock || block instanceof LanternBlock || block instanceof TorchBlock || this.getWorld().getBlockState(result.getBlockPos()).isReplaceable() || block instanceof GlassBlock || block instanceof PaneBlock || block instanceof StainedGlassBlock)) {
+            if (allowGriefing && (block instanceof IceBlock || block instanceof LanternBlock || block instanceof TorchBlock || this.getWorld().getBlockState(result.getBlockPos()).isReplaceable() || block instanceof TransparentBlock || block instanceof PaneBlock || block instanceof StainedGlassBlock)) {
                 this.getWorld().breakBlock(result.getBlockPos(), false);
             }
             this.getWorld().playSound(null, result.getBlockPos(), AITSounds.STASER, SoundCategory.BLOCKS, 0.25f, 0.5f);

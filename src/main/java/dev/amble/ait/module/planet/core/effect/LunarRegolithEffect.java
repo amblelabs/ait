@@ -1,5 +1,7 @@
 package dev.amble.ait.module.planet.core.effect;
 
+import dev.amble.ait.core.AITStatusEffects;
+
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -18,17 +20,16 @@ public class LunarRegolithEffect extends StatusEffect {
     }
 
     @Override
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, amplifier, false, false));
         entity.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 100, amplifier, false, false));
 
-        int lunarDuration = entity.getStatusEffect(this).getDuration();
+        StatusEffectInstance lunar = entity.getStatusEffect(AITStatusEffects.LUNAR_SICKNESS);
 
-        int delayBeforeEffect = lunarDuration - 1000;
-
-        if (delayBeforeEffect <= 0) {
+        if (lunar != null && lunar.getDuration() <= 1000) {
             entity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 6, false, false));
-
         }
+
+        return true;
     }
 }

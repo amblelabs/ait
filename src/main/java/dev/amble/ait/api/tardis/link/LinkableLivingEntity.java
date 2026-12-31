@@ -80,9 +80,9 @@ public abstract class LinkableLivingEntity extends LivingEntity implements Linka
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(TARDIS_ID, Optional.empty());
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(TARDIS_ID, Optional.empty());
     }
 
     @Override

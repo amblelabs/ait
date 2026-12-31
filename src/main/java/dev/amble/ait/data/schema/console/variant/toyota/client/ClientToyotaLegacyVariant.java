@@ -10,9 +10,9 @@ import org.joml.Vector3f;
 import net.minecraft.util.Identifier;
 
 public class ClientToyotaLegacyVariant extends ClientConsoleVariantSchema {
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/consoles/toyota_legacy_default.png"));
-    public static final Identifier EMISSION = new Identifier(AITMod.MOD_ID,
+    public static final Identifier EMISSION = AITMod.id(
             ("textures/blockentities/consoles/toyota_legacy_emission.png"));
 
     public ClientToyotaLegacyVariant() {

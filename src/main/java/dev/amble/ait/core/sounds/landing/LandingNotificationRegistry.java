@@ -39,4 +39,6 @@ public class LandingNotificationRegistry extends UnlockableRegistry<LandingNotif
     public LandingNotification fallback() {
         return DEFAULT;
     }
+
+
 }

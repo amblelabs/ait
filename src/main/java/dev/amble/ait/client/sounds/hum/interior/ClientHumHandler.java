@@ -14,13 +14,13 @@ import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.client.util.ClientTardisUtil;
 import dev.amble.ait.core.tardis.handler.ServerHumHandler;
 import dev.amble.ait.data.hum.Hum;
+import dev.amble.ait.networking.payloads.SendHumPayload;
+import dev.amble.ait.networking.payloads.SetHumPayload;
 import dev.amble.ait.registry.impl.HumRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
@@ -48,9 +48,8 @@ public class ClientHumHandler extends SoundHandler {
     }
 
     protected ClientHumHandler() {
-        ClientPlayNetworking.registerGlobalReceiver(ServerHumHandler.SEND, (client, handler, buf, responseSender) -> {
-            Identifier id = buf.readIdentifier();
-            SoundInstance sound = findSoundById(id);
+        ClientPlayNetworking.registerGlobalReceiver(SendHumPayload.ID, (payload, context) -> {
+            SoundInstance sound = findSoundById(payload.soundId());
 
             if (sound.getId() == SoundEvents.INTENTIONALLY_EMPTY.getId())
                 return;
@@ -86,11 +85,7 @@ public class ClientHumHandler extends SoundHandler {
     }
 
     public void setServersHum(ClientTardis tardis, Hum hum) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(tardis.getUuid());
-        buf.writeIdentifier(hum.id());
-
-        ClientPlayNetworking.send(ServerHumHandler.RECEIVE, buf);
+        ClientPlayNetworking.send(new SetHumPayload(tardis.getUuid(), hum.id()));
     }
 
     public static ClientHumHandler create() {

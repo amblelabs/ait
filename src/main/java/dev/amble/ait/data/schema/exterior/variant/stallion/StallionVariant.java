@@ -17,7 +17,7 @@ public abstract class StallionVariant extends ExteriorVariantSchema {
     protected static final String TEXTURE_PATH = "textures/blockentities/exteriors/stallion/stallion_";
 
     protected StallionVariant(String name, String modId) {
-        super(StallionCategory.REFERENCE, new Identifier(modId, "exterior/stallion/" + name),
+        super(StallionCategory.REFERENCE, Identifier.of(modId, "exterior/stallion/" + name),
                 new Loyalty(Loyalty.Type.COMPANION));
     }
 

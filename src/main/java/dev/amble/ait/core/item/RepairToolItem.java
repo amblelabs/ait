@@ -8,14 +8,13 @@ import dev.amble.ait.core.AITItems;
 import dev.amble.ait.core.engine.DurableSubSystem;
 import dev.amble.ait.core.engine.block.SubSystemBlockEntity;
 import dev.amble.ait.core.entities.ConsoleControlEntity;
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.*;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -43,15 +42,15 @@ public class RepairToolItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
         addMultilineTooltip(tooltip, Text.translatable("tooltip.ait.repair_tool")
                 .formatted(Formatting.DARK_GRAY, Formatting.ITALIC));
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 72000;
     }
 
@@ -73,7 +72,7 @@ public class RepairToolItem extends Item {
         if (!(user instanceof PlayerEntity playerEntity)) {
             return;
         }
-        if ((double)(f = RepairToolItem.getPullProgress(this.getMaxUseTime(stack) - remainingUseTicks)) < 0.1) {
+        if ((double)(f = RepairToolItem.getPullProgress(this.getMaxUseTime(stack, user) - remainingUseTicks)) < 0.1) {
             return;
         }
 
@@ -92,7 +91,7 @@ public class RepairToolItem extends Item {
                     if (durable.durability() < DurableSubSystem.MAX_DURABILITY) {
                         float val = world.getRandom().nextBetween(2, 10) * DurableSubSystem.MAX_DURABILITY / 100f;
                         durable.addDurability(val);
-                        stack.damage(1, playerEntity, p -> p.sendToolBreakStatus(playerEntity.getActiveHand()));
+                        stack.damage(1, playerEntity, LivingEntity.getSlotForHand(playerEntity.getActiveHand()));
 
                         world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 0.5f, 1.5f);
 
@@ -108,7 +107,7 @@ public class RepairToolItem extends Item {
                 world.playSound(null, consoleControl.getBlockPos(), SoundEvents.BLOCK_ANCIENT_DEBRIS_HIT, SoundCategory.BLOCKS, 0.5f, 0.8f);
                 if (consoleControl.getDurability() < ConsoleControlEntity.MAX_DURABILITY) {
                     consoleControl.addDurability(world.getRandom().nextFloat());
-                    stack.damage(1, playerEntity, p -> p.sendToolBreakStatus(playerEntity.getActiveHand()));
+                    stack.damage(1, playerEntity, LivingEntity.getSlotForHand(playerEntity.getActiveHand()));
 
                     world.playSound(null, consoleControl.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 0.5f, 1.5f);
 

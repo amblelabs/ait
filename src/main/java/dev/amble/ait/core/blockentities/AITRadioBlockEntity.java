@@ -10,7 +10,6 @@ import dev.amble.ait.core.AITBlockEntityTypes;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -167,16 +166,6 @@ public class AITRadioBlockEntity extends BlockEntity {
     }
 
     public void toggleRadio(boolean bool) {
-    }
-
-    @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-    }
-
-    @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
     }
 
     record Handle(Function<Direction, VoxelShape> shape) {

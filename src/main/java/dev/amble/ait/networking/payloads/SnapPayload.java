@@ -1,0 +1,21 @@
+package dev.amble.ait.networking.payloads;
+
+import java.util.UUID;
+
+import dev.amble.ait.AITMod;
+
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.util.Uuids;
+
+public record SnapPayload(UUID tardis) implements CustomPayload {
+
+    public static final CustomPayload.Id<SnapPayload> ID = new CustomPayload.Id<>(AITMod.id("snap"));
+    public static final PacketCodec<RegistryByteBuf, SnapPayload> CODEC = PacketCodec.tuple(Uuids.PACKET_CODEC, SnapPayload::tardis, SnapPayload::new);
+
+    @Override
+    public CustomPayload.Id<? extends CustomPayload> getId() {
+        return ID;
+    }
+}

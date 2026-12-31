@@ -6,16 +6,16 @@ import dev.amble.ait.api.ArtronHolderItem;
 import dev.amble.ait.core.item.ZeitonShardItem;
 import dev.amble.ait.module.gun.core.entity.GunEntityTypes;
 import dev.amble.ait.module.gun.core.entity.StaserBoltEntity;
-import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
@@ -33,13 +33,11 @@ public class StaserBoltMagazine extends Item implements ArtronHolderItem {
         StaserBoltEntity staserBoltEntity = new StaserBoltEntity(GunEntityTypes.STASER_BOLT_ENTITY_TYPE, world);
         return staserBoltEntity.createFromConstructor(world, shooter);
     }
+
     @Override
     public ItemStack getDefaultStack() {
         ItemStack stack = new ItemStack(this);
-        NbtCompound nbt = stack.getOrCreateNbt();
-
-        nbt.putDouble(FUEL_KEY, MAX_FUEL);
-
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(FUEL_KEY, MAX_FUEL));
         return stack;
     }
 
@@ -61,10 +59,9 @@ public class StaserBoltMagazine extends Item implements ArtronHolderItem {
     }
 
     @Override
-    public void onCraft(ItemStack stack, World world, PlayerEntity player) {
-        super.onCraft(stack, world, player);
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putDouble(FUEL_KEY, 0);
+    public void onCraftByPlayer(ItemStack stack, World world, PlayerEntity player) {
+        super.onCraftByPlayer(stack, world, player);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(FUEL_KEY, 0));
     }
 
     @Override
@@ -73,17 +70,15 @@ public class StaserBoltMagazine extends Item implements ArtronHolderItem {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         int currentFuel = (int) Math.round(this.getCurrentFuel(stack));
         Formatting fuelColor = currentFuel > (MAX_FUEL / 4) ? Formatting.GREEN : Formatting.RED;
 
-        tooltip.add(
-                Text.translatable("message.ait.artron_units", currentFuel)
-                        .formatted(fuelColor)
-                        .append(Text.literal(" / ").formatted(Formatting.GRAY))
-                        .append(Text.literal(String.valueOf(MAX_FUEL)).formatted(Formatting.GRAY))
-        );
+        tooltip.add(Text.translatable("message.ait.artron_units", currentFuel)
+                .formatted(fuelColor)
+                .append(Text.literal(" / ").formatted(Formatting.GRAY))
+                .append(Text.literal(String.valueOf(MAX_FUEL)).formatted(Formatting.GRAY)));
 
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, type);
     }
 }

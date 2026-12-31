@@ -1,6 +1,5 @@
 package dev.amble.ait.core.tardis.handler.travel;
 
-import java.util.UUID;
 
 import dev.amble.ait.client.tardis.manager.ClientTardisManager;
 import dev.amble.ait.core.tardis.animation.v2.AnimationHolder;
@@ -10,6 +9,8 @@ import dev.amble.ait.core.tardis.animation.v2.datapack.TardisAnimationRegistry;
 import dev.amble.ait.data.Exclude;
 import dev.amble.ait.data.properties.Property;
 import dev.amble.ait.data.properties.Value;
+import dev.amble.ait.networking.payloads.AnimationProgressPayload;
+import dev.amble.ait.networking.payloads.AnimationUpdatePayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -36,32 +37,19 @@ public abstract class AnimatedTravelHandler extends ProgressiveTravelHandler {
 
     @Environment(EnvType.CLIENT)
     public static void initClient() {
-        ClientPlayNetworking.registerGlobalReceiver(AnimationHolder.UPDATE_PACKET, (client, handler, buf, responseSender) -> {
-            State state = buf.readEnumConstant(State.class);
-            Identifier id = buf.readIdentifier();
-            UUID uuid = buf.readUuid();
+        ClientPlayNetworking.registerGlobalReceiver(AnimationUpdatePayload.ID, (p, context) ->
+                ClientTardisManager.getInstance().getTardis(p.tardisId(), tardis -> {
+                    if (p.state() == State.LANDED)
+                        tardis.travel().setTemporaryAnimation(p.animation());
+                    else
+                        tardis.travel().getAnimations().onStateChange(p.state());
+                }));
 
-            ClientTardisManager.getInstance().getTardis(uuid, tardis -> {
-                if (state == State.LANDED) {
-                    tardis.travel().setTemporaryAnimation(id);
-                    return;
-                }
-
-                tardis.travel().getAnimations().onStateChange(state);
-            });
-        });
-
-        ClientPlayNetworking.registerGlobalReceiver(AnimationHolder.PROGRESS_PACKET, (client, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            State state = buf.readEnumConstant(State.class);
-            Identifier id = buf.readIdentifier();
-            int elapsed = buf.readVarInt();
-
-            client.execute(() -> ClientTardisManager.getInstance().getTardis(uuid, tardis -> {
-                if (tardis.travel().getState() == state)
-                    tardis.travel().getAnimations().followProgress(state, id, elapsed);
-            }));
-        });
+        ClientPlayNetworking.registerGlobalReceiver(AnimationProgressPayload.ID, (p, context) ->
+                ClientTardisManager.getInstance().getTardis(p.tardis(), tardis -> {
+                    if (tardis.travel().getState() == p.state())
+                        tardis.travel().getAnimations().followProgress(p.state(), p.animation(), p.elapsed());
+                }));
     }
 
     @Exclude

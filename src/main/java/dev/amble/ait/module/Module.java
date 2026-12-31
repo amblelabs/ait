@@ -16,7 +16,7 @@ import dev.amble.lib.itemgroup.AItemGroup;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.data.client.BlockStateModelGenerator;
@@ -66,6 +66,11 @@ public abstract class Module implements Identifiable {
         return null;
     }
 
+    public void registerItemGroup() {
+        if (this.shouldRegister() && this.buildItemGroup() != null)
+            this.getItemGroup();
+    }
+
     public AItemGroup getItemGroup() {
         AItemGroup.Builder builder = buildItemGroup();
 
@@ -105,6 +110,6 @@ public abstract class Module implements Identifiable {
 
         void models(AmbleModelProvider provider, BlockStateModelGenerator generator);
 
-        void advancements(Consumer<Advancement> consumer);
+        void advancements(Consumer<AdvancementEntry> consumer);
     }
 }

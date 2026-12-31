@@ -9,7 +9,7 @@ import net.minecraft.util.StringIdentifiable;
 
 public class GroundSearchArgumentType extends EnumArgumentType<SafePosSearch.Kind> {
 
-    public static final StringIdentifiable.Codec<SafePosSearch.Kind> CODEC = StringIdentifiable
+    public static final StringIdentifiable.EnumCodec<SafePosSearch.Kind> CODEC = StringIdentifiable
             .createCodec(SafePosSearch.Kind::values);
 
     protected GroundSearchArgumentType() {

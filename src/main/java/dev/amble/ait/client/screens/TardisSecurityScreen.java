@@ -6,16 +6,14 @@ import java.util.function.Supplier;
 
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.TardisComponent;
-import dev.amble.ait.client.screens.widget.SwitcherManager;
 import dev.amble.ait.client.tardis.ClientTardis;
 import dev.amble.ait.compat.DependencyChecker;
 import dev.amble.ait.compat.svc.CommsHandler;
-import dev.amble.ait.core.tardis.handler.LandingPadHandler;
-import dev.amble.ait.core.tardis.handler.ServerAlarmHandler;
-import dev.amble.ait.core.tardis.handler.StatsHandler;
 import dev.amble.ait.core.tardis.handler.permissions.PermissionHandler;
-import dev.amble.ait.core.tardis.handler.travel.TravelHandlerBase;
 import dev.amble.ait.data.Loyalty;
+import dev.amble.ait.networking.payloads.*;
+import dev.amble.ait.networking.payloads.compat.CallTracingPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -31,7 +29,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public class TardisSecurityScreen extends ConsoleScreen {
-    private static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier TEXTURE = AITMod.id(
             "textures/gui/tardis/monitor/security_menu.png");
 
     private static final int PANEL_WIDTH = 216;
@@ -130,7 +128,7 @@ public class TardisSecurityScreen extends ConsoleScreen {
     private void receiveDistressCalls() {
         boolean bool = !this.tardis().stats().receiveCalls().get();
         this.tardis().stats().receiveCalls().set(bool);
-        SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), StatsHandler.SHOULD_RECEIVE_CALLS);
+        ClientPlayNetworking.send(new ShouldReceiveCallsPayload(tardis().getUuid(), bool));
     }
 
     private void toggleCallTracing() {
@@ -138,13 +136,13 @@ public class TardisSecurityScreen extends ConsoleScreen {
         boolean bool = !comms.callTracing().get();
 
         comms.callTracing().set(bool);
-        SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), CommsHandler.CALL_TRACING);
+        ClientPlayNetworking.send(new CallTracingPayload(tardis().getUuid(), bool));
     }
 
     private void toggleLeaveBehind() {
         boolean bool = !this.tardis().travel().leaveBehind().get();
         this.tardis().travel().leaveBehind().set(bool);
-        SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), TravelHandlerBase.TOGGLE_LEAVE_BEHIND);
+        ClientPlayNetworking.send(new LeaveBehindPayload(tardis().getUuid(), bool));
     }
 
     private void changeMinimumLoyalty(boolean next) {
@@ -160,14 +158,13 @@ public class TardisSecurityScreen extends ConsoleScreen {
     private void toggleHostileAlarms() {
         boolean bool = !this.tardis().alarm().hostilePresence().get();
         this.tardis().alarm().hostilePresence().set(bool);
-        SwitcherManager.sync(this.tardis(), buf -> buf.writeBoolean(bool), ServerAlarmHandler.TOGGLE_HOSTILE_ALARMS);
+        ClientPlayNetworking.send(new HostileAlarmsPayload(tardis().getUuid(), bool));
     }
 
     private void updateLandingCode() {
         String input = this.landingCodeInput.getText();
-
         this.tardis().landingPad().code().set(input);
-        SwitcherManager.sync(this.tardis(), buf -> buf.writeString(input), LandingPadHandler.LANDING_CODE);
+        ClientPlayNetworking.send(new SetLandingCodePayload(tardis().getUuid(), input));
     }
 
     private <T extends ClickableWidget> void addButton(T button) {

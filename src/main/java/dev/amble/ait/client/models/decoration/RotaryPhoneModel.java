@@ -53,8 +53,8 @@ public class RotaryPhoneModel extends SinglePartEntityModel<Entity> {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-        this.bone.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        this.bone.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     @Override

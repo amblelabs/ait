@@ -43,7 +43,7 @@ public class RotaryPhoneRenderer implements BlockEntityRenderer<RotaryPhoneBlock
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(RotaryPhoneBlock.degrees(entity.getCachedState())));
 
         model.animate(entity.ringState, entity.getAge() + tickDelta, entity.isLifted());
-        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light, overlay, 1, 1, 1, 1);
+        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light, overlay);
 
         matrices.pop();
     }
@@ -57,7 +57,7 @@ public class RotaryPhoneRenderer implements BlockEntityRenderer<RotaryPhoneBlock
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
 
         model.animate(IDLE, 0, false);
-        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light, overlay, 1, 1, 1, 1);
+        model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light, overlay);
 
         matrices.pop();
     }

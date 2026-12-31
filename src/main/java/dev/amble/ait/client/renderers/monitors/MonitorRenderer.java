@@ -32,9 +32,9 @@ import net.minecraft.util.math.RotationPropertyHelper;
 public class MonitorRenderer<T extends MonitorBlockEntity> implements BlockEntityRenderer<T> {
 
 
-    private static final Identifier MONITOR_TEXTURE_DEFAULT = new Identifier(AITMod.MOD_ID, "textures/blockentities/monitors/crt_monitor.png");
-    private static final Identifier MONITOR_TEXTURE_BLAZE = new Identifier(AITMod.MOD_ID, "textures/blockentities/monitors/crt_monitor/blaze.png");
-    public static final Identifier EMISSIVE_MONITOR_TEXTURE = new Identifier(AITMod.MOD_ID,
+    private static final Identifier MONITOR_TEXTURE_DEFAULT = AITMod.id( "textures/blockentities/monitors/crt_monitor.png");
+    private static final Identifier MONITOR_TEXTURE_BLAZE = AITMod.id( "textures/blockentities/monitors/crt_monitor/blaze.png");
+    public static final Identifier EMISSIVE_MONITOR_TEXTURE = AITMod.id(
             ("textures/blockentities/monitors/crt_monitor_emission.png"));
     private final TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
     private final CRTMonitorModel crtMonitorModel;
@@ -66,12 +66,11 @@ public class MonitorRenderer<T extends MonitorBlockEntity> implements BlockEntit
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
 
         this.crtMonitorModel.render(matrices,
-                vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(texture)), light, overlay, 1.0F,
-                1.0F, 1.0F, 1.0F);
+                vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(texture)), light, overlay);
         if (state == MonitorStateUtil.DEFAULT) {
             this.crtMonitorModel.render(matrices,
                     vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(EMISSIVE_MONITOR_TEXTURE)),
-                    0xF000F00, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    0xF000F00, overlay);
         }
         matrices.pop();
 

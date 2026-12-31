@@ -38,6 +38,8 @@ public class CategoryRegistry extends SimpleDatapackRegistry<ExteriorCategorySch
         return schema == CategoryRegistry.CORAL_GROWTH ? CategoryRegistry.TARDIM : schema;
     }
 
+
+
     public static CategoryRegistry getInstance() {
         if (INSTANCE == null) {
             AITMod.LOGGER.info("CategoryRegistry was not initialized, Creating a new instance");

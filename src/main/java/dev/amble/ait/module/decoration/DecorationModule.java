@@ -19,7 +19,7 @@ import dev.amble.lib.itemgroup.AItemGroup;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Blocks;
 import net.minecraft.data.client.BlockStateModelGenerator;
 import net.minecraft.data.client.ItemModelGenerator;
@@ -103,7 +103,7 @@ public class DecorationModule extends Module {
             }
 
             @Override
-            public void advancements(Consumer<Advancement> consumer) {
+            public void advancements(Consumer<AdvancementEntry> consumer) {
 
             }
         });

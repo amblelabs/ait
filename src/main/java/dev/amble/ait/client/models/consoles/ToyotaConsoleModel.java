@@ -1627,14 +1627,10 @@ public class ToyotaConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
-
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(180f));
-
-        toyota.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
-
+        toyota.render(matrices, vertexConsumer, light, overlay, color);
         matrices.pop();
     }
 
@@ -1646,7 +1642,7 @@ public class ToyotaConsoleModel extends SimpleConsoleModel {
 
     @Override
     public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         float delta = this.controlDelta();
         matrices.push();
         this.applyRootTransform(matrices);
@@ -1775,7 +1771,7 @@ public class ToyotaConsoleModel extends SimpleConsoleModel {
         ModelPart refuelLight = this.toyota.getChild("panel4").getChild("yellow6");
         refuelLight.pivotY = tardis.isRefueling() ? refuelLight.pivotY : refuelLight.pivotY + 1;
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

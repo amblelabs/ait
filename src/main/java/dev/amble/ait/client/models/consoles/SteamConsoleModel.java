@@ -1471,15 +1471,14 @@ public class SteamConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-            float green, float blue, float alpha) {
-        steam.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        steam.render(matrices, vertexConsumer, light, overlay, color);
     }
 
 
     @Override
     public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
+                                     VertexConsumer vertices, int light, int overlay, int color) {
         float delta = this.controlDelta();
         matrices.push();
         this.applyRootTransform(matrices);
@@ -1585,7 +1584,7 @@ public class SteamConsoleModel extends SimpleConsoleModel {
         float autopilotTarget = tardis.travel().autopilot() ? 1.35f : 0;
         autopilot.roll = getAngle(console, "autopilot", autopilotTarget, delta) - 0.5f;
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, color);
         matrices.pop();
     }
 

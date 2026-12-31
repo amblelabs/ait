@@ -1,33 +1,31 @@
 package dev.amble.ait.core.item.component;
 
-import dev.amble.ait.AITMod;
 import dev.amble.ait.core.AITTags;
 import dev.amble.ait.core.item.SonicItem;
 import dev.amble.ait.core.item.link.AbstractLinkItem;
 import dev.amble.ait.core.item.sonic.SonicMode;
 import dev.amble.ait.core.util.StackUtil;
 import dev.amble.ait.data.schema.MachineRecipeSchema;
+import dev.amble.ait.networking.payloads.AttachPartPayload;
+import dev.amble.ait.networking.payloads.DisassemblePartPayload;
+import dev.amble.ait.networking.payloads.UnattachPartPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ClickType;
-import net.minecraft.util.Identifier;
 
 public class AbstractTardisPart extends Item {
-
-    public static final Identifier DISASSEMBLE = AITMod.id("part_disassemble");
-    public static final Identifier ATTACH = AITMod.id("link_attach");
-    public static final Identifier UNATTACH = AITMod.id("link_unattach");
 
     private final AbstractLinkItem.Type[] slots;
 
@@ -37,8 +35,7 @@ public class AbstractTardisPart extends Item {
     }
 
     private static void set(ItemStack stack, AbstractLinkItem item, AbstractLinkItem.Type type) {
-        NbtCompound nbt = stack.getOrCreateNbt();
-        StackUtil.write(nbt, type.toString(), item);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> StackUtil.write(nbt, type.toString(), item));
     }
 
     public static void remove(ItemStack stack, AbstractLinkItem.Type type) {
@@ -54,7 +51,7 @@ public class AbstractTardisPart extends Item {
     }
 
     public static AbstractLinkItem get(ItemStack stack, AbstractLinkItem.Type type) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         Item result = StackUtil.readItem(nbt, type.toString());
 
         if (result != null)
@@ -131,31 +128,19 @@ public class AbstractTardisPart extends Item {
 
     @Environment(value = EnvType.CLIENT)
     public static void disassemble(ItemStack machine) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeItemStack(StackUtil.take(machine));
-
-        ClientPlayNetworking.send(DISASSEMBLE, data);
+        ClientPlayNetworking.send(new DisassemblePartPayload(StackUtil.take(machine)));
     }
 
     @Environment(value = EnvType.CLIENT)
     public static void unattach(ItemStack machine, AbstractLinkItem.Type link) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeItemStack(machine);
-        data.writeEnumConstant(link);
-
-        ClientPlayNetworking.send(UNATTACH, data);
+        ClientPlayNetworking.send(new UnattachPartPayload(machine, link));
     }
 
     @Environment(value = EnvType.CLIENT)
     public static void attach(ItemStack machine, AbstractLinkItem link) {
-        PacketByteBuf data = PacketByteBufs.create();
-        data.writeItemStack(machine);
-        StackUtil.writeItem(data, link);
-
-        ClientPlayNetworking.send(ATTACH, data);
+        ClientPlayNetworking.send(new AttachPartPayload(machine, Registries.ITEM.getId(link)));
     }
 
-    @Environment(value = EnvType.SERVER)
     public static void disassemble(ServerPlayerEntity player, ItemStack machine, MachineRecipeSchema recipe) {
         machine.decrement(1);
 
@@ -164,8 +149,8 @@ public class AbstractTardisPart extends Item {
         }
     }
 
-    @Environment(value = EnvType.SERVER)
     public static void unattach(ServerPlayerEntity player, ItemStack machine, AbstractLinkItem.Type type) {
         AbstractTardisPart.remove(machine, type);
     }
+
 }

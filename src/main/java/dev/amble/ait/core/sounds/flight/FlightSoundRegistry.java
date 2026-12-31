@@ -37,4 +37,6 @@ public class FlightSoundRegistry extends UnlockableRegistry<FlightSound> {
     public FlightSound fallback() {
         return DEFAULT;
     }
+
+
 }

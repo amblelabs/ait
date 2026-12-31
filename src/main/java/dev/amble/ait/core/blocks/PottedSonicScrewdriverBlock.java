@@ -3,6 +3,7 @@ package dev.amble.ait.core.blocks;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.serialization.MapCodec;
 import dev.amble.ait.core.blockentities.PottedSonicScrewdriverBlockEntity;
 import dev.amble.ait.core.item.SonicItem;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,6 @@ import net.minecraft.item.Items;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
@@ -34,6 +34,11 @@ public class PottedSonicScrewdriverBlock extends BlockWithEntity {
 
     public PottedSonicScrewdriverBlock(Settings settings) {
         super(settings);
+    }
+
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(PottedSonicScrewdriverBlock::new);
     }
 
     @Nullable @Override
@@ -52,8 +57,8 @@ public class PottedSonicScrewdriverBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.getStackInHand(hand).getItem() instanceof SonicItem)
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (player.getMainHandStack().getItem() instanceof SonicItem)
             return ActionResult.PASS;
 
         if (!world.isClient && world.getBlockEntity(pos) instanceof PottedSonicScrewdriverBlockEntity pot) {

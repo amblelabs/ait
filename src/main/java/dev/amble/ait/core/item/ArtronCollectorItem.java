@@ -5,13 +5,14 @@ import java.util.UUID;
 
 import dev.amble.ait.core.blockentities.ConsoleBlockEntity;
 import dev.amble.ait.core.blockentities.ExteriorBlockEntity;
-import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -31,35 +32,38 @@ public class ArtronCollectorItem extends Item {
     @Override
     public ItemStack getDefaultStack() {
         ItemStack stack = new ItemStack(this);
-        NbtCompound nbt = stack.getOrCreateNbt();
-        nbt.putDouble(AU_LEVEL, 0);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(AU_LEVEL, 0));
         return super.getDefaultStack();
     }
 
     public static UUID getUuid(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
         if (nbt.contains(UUID_KEY))
             return nbt.getUuid(UUID_KEY);
-        nbt.putUuid(UUID_KEY, UUID.randomUUID());
-        return nbt.getUuid(UUID_KEY);
+        UUID uuid = UUID.randomUUID();
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, data -> data.putUuid(UUID_KEY, uuid));
+        return uuid;
     }
 
     public static double getFuel(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
         if (nbt.contains(AU_LEVEL))
             return nbt.getDouble(AU_LEVEL);
-        nbt.putDouble(AU_LEVEL, 0);
+        setFuel(stack, 0);
         return 0d;
     }
 
+    private static void setFuel(ItemStack stack, double fuel) {
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putDouble(AU_LEVEL, fuel));
+    }
+
     public static double addFuel(ItemStack stack, double fuel) {
-        NbtCompound nbt = stack.getOrCreateNbt();
         double currentFuel = getFuel(stack);
-        nbt.putDouble(AU_LEVEL, getFuel(stack) <= COLLECTOR_MAX_FUEL ? getFuel(stack) + fuel : COLLECTOR_MAX_FUEL);
+        setFuel(stack, getFuel(stack) <= COLLECTOR_MAX_FUEL ? getFuel(stack) + fuel : COLLECTOR_MAX_FUEL);
         if (getFuel(stack) > COLLECTOR_MAX_FUEL)
-            nbt.putDouble(AU_LEVEL, COLLECTOR_MAX_FUEL);
+            setFuel(stack, COLLECTOR_MAX_FUEL);
         if (getFuel(stack) == COLLECTOR_MAX_FUEL)
             return fuel - (COLLECTOR_MAX_FUEL - currentFuel);
         return 0;
@@ -71,7 +75,6 @@ public class ArtronCollectorItem extends Item {
         World world = context.getWorld();
         BlockPos clickedPos = context.getBlockPos();
         ItemStack cellItemStack = context.getStack();
-        NbtCompound nbt = cellItemStack.getOrCreateNbt();
 
         if (world.isClient())
             return ActionResult.SUCCESS;
@@ -81,15 +84,15 @@ public class ArtronCollectorItem extends Item {
                 if (exterior.tardis().isEmpty())
                     return ActionResult.FAIL;
 
-                double residual = exterior.tardis().get().addFuel(nbt.getDouble(AU_LEVEL));
-                nbt.putDouble(AU_LEVEL, residual);
+                double residual = exterior.tardis().get().addFuel(getFuel(cellItemStack));
+                setFuel(cellItemStack, residual);
                 return ActionResult.CONSUME;
             } else if (world.getBlockEntity(clickedPos) instanceof ConsoleBlockEntity console) {
                 if (console.tardis().isEmpty())
                     return ActionResult.FAIL;
 
-                double residual = console.tardis().get().addFuel(nbt.getDouble(AU_LEVEL));
-                nbt.putDouble(AU_LEVEL, residual);
+                double residual = console.tardis().get().addFuel(getFuel(cellItemStack));
+                setFuel(cellItemStack, residual);
                 return ActionResult.CONSUME;
             }
             return ActionResult.FAIL;
@@ -99,8 +102,8 @@ public class ArtronCollectorItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        NbtCompound tag = stack.getOrCreateNbt();
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        NbtCompound tag = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         String text = tag.contains(AU_LEVEL) ? "" + tag.getDouble(AU_LEVEL) : "0.0";
         tooltip.add(Text.literal(text + " / " + COLLECTOR_MAX_FUEL + ".0").formatted(Formatting.BLUE));
     }

@@ -474,12 +474,12 @@ public class EngineBlockModel extends SinglePartEntityModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        this.engine.render(matrices, vertexConsumer, light, overlay, color);
     }
 
-    public void render(Tardis tardis, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
-        engine.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+    public void render(Tardis tardis, MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+        engine.render(matrices, vertexConsumer, light, overlay, color);
     }
 
     public void animate(EngineBlockEntity engine, Animation animation, float progress, float speed) {

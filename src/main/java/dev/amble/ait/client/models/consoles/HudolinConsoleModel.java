@@ -1680,23 +1680,21 @@ public class HudolinConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red,
-                       float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, int color) {
         matrices.push();
 
         matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(180f));
 
-        console.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
-        this.renderExtras(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+        console.render(matrices, vertexConsumer, light, overlay, color);
+        this.renderExtras(matrices, vertexConsumer, light, overlay, color);
 
         matrices.pop();
     }
 
     /** The toolbox is a sibling of the console root, so it is not drawn by the root part. */
     @Override
-    protected void renderExtras(MatrixStack matrices, VertexConsumer vertices, int light, int overlay,
-            float red, float green, float blue, float alpha) {
-        this.toolbox.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+    protected void renderExtras(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        this.toolbox.render(matrices, vertices, light, overlay, color);
     }
 
     @Override
@@ -1706,9 +1704,8 @@ public class HudolinConsoleModel extends SimpleConsoleModel {
     }
 
     @Override
-    public void renderWithAnimations(ConsoleBlockEntity console, ClientTardis tardis, ModelPart root, MatrixStack matrices,
-                                     VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float pAlpha) {
-        float delta = this.controlDelta();
+    public void renderWithAnimations(ClientTardis tardis, ConsoleBlockEntity console, ModelPart root, MatrixStack matrices,
+                                     VertexConsumer vertices, int light, int overlay, int color, float delta) {
         matrices.push();
         this.applyRootTransform(matrices);
 
@@ -1804,8 +1801,8 @@ public class HudolinConsoleModel extends SimpleConsoleModel {
         ModelPart hammer = this.toolbox.getChild("hammer");
         hammer.hidden = tardis.extra().getConsoleHammer() == null || tardis.extra().getConsoleHammer().isEmpty();
 
-        super.renderWithAnimations(console, tardis, root, matrices, vertices, light, overlay, red, green, blue, pAlpha);
-        this.renderExtras(matrices, vertices, light, overlay, red, green, blue, pAlpha);
+        super.renderWithAnimations(tardis, console, root, matrices, vertices, light, overlay, color, delta);
+        this.renderExtras(matrices, vertices, light, overlay, color);
 
         matrices.pop();
     }

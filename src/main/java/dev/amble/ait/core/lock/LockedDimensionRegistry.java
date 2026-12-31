@@ -49,6 +49,8 @@ public class LockedDimensionRegistry extends SimpleDatapackRegistry<LockedDimens
         return NETHER;
     }
 
+
+
     public LockedDimension get(World world) {
         return this.get(world.getRegistryKey().getValue());
     }

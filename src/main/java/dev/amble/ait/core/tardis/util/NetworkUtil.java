@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import dev.amble.ait.AITMod;
 import dev.amble.ait.api.tardis.link.LinkableItem;
 import dev.amble.ait.core.tardis.ServerTardis;
@@ -18,10 +17,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -35,19 +33,11 @@ import net.minecraft.world.World;
 
 public class NetworkUtil {
 
-    public static <T> void send(ServerPlayerEntity player, PacketByteBuf buf, Identifier id, Codec<T> codec, T t) {
-        DataResult<NbtElement> result = codec.encodeStart(NbtOps.INSTANCE, t);
-        NbtElement nbt = result.resultOrPartial(AITMod.LOGGER::error).orElseThrow();
-
-        buf.writeNbt((NbtCompound) nbt);
-        send(player, id, buf);
-    }
-
-    public static void send(ServerPlayerEntity player, Identifier id, PacketByteBuf buf) {
+    public static void send(ServerPlayerEntity player, CustomPayload payload) {
         if (player == null)
             return;
 
-        ServerPlayNetworking.send(player, id, buf);
+        ServerPlayNetworking.send(player, payload);
     }
 
     public static <T> T receive(Codec<T> codec, PacketByteBuf buf) {
@@ -56,11 +46,11 @@ public class NetworkUtil {
                 .orElseThrow().getFirst();
     }
 
-    public static void sendToInterior(ServerTardis tardis, Identifier id, PacketByteBuf buf) {
+    public static void sendToInterior(ServerTardis tardis, CustomPayload payload) {
         if (!tardis.hasWorld()) return;
 
         for (ServerPlayerEntity player : tardis.world().getPlayers()) {
-            send(player, id, buf);
+            send(player, payload);
         }
     }
 

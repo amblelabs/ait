@@ -20,7 +20,7 @@ public class BuiltinSonic extends SonicSchema {
         Identifier[] identifiers = new Identifier[MODES.length];
 
         for (int i = 0; i < MODES.length; i++) {
-            identifiers[i] = new Identifier(MOD_ID, prefix + id + "/" + MODES[i]);
+            identifiers[i] = Identifier.of(MOD_ID, prefix + id + "/" + MODES[i]);
         }
 
         Identifier sonicId = AITMod.id(id);

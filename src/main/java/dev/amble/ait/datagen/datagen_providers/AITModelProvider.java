@@ -31,7 +31,7 @@ public class AITModelProvider extends AmbleModelProvider {
     }
 
     private static Model item(String modid, String parent, TextureKey... requiredTextureKeys) {
-        return new Model(Optional.of(new Identifier(modid, "item/" + parent)), Optional.empty(), requiredTextureKeys);
+        return new Model(Optional.of(Identifier.of(modid, "item/" + parent)), Optional.empty(), requiredTextureKeys);
     }
 
     private static Model item(String parent, TextureKey... requiredTextureKeys) {
@@ -77,7 +77,7 @@ public class AITModelProvider extends AmbleModelProvider {
         });
 
         Identifier rotaryPhone = Models.PARTICLE.upload(AITBlocks.ROTARY_PHONE,
-                TextureMap.particle(new Identifier("minecraft", "block/black_terracotta")), generator.modelCollector);
+                TextureMap.particle(Identifier.of("minecraft", "block/black_terracotta")), generator.modelCollector);
         generator.blockStateCollector.accept(BlockStateModelGenerator.createSingletonBlockState(AITBlocks.ROTARY_PHONE, rotaryPhone));
 
         BlockStateModelGenerator.BlockTexturePool tardis_coral_pool = generator.registerCubeAllModelTexturePool(AITBlocks.TARDIS_CORAL_BLOCK);
@@ -128,7 +128,7 @@ public class AITModelProvider extends AmbleModelProvider {
     }
 
     private TextureMap createTextureMap(Item item, String modid) {
-        Identifier texture = new Identifier(modid, "item/" + getItemName(item));
+        Identifier texture = Identifier.of(modid, "item/" + getItemName(item));
         if (!(doesTextureExist(texture))) {
             texture = AITMod.id("item/error");
         }

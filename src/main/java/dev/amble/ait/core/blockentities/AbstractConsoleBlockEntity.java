@@ -12,9 +12,9 @@ import net.minecraft.inventory.ContainerLock;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Nameable;
@@ -32,20 +32,20 @@ public abstract class AbstractConsoleBlockEntity extends InteriorLinkableBlockEn
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
         this.lock = ContainerLock.fromNbt(nbt);
         if (nbt.contains("CustomName", NbtElement.STRING_TYPE)) {
-            this.customName = Text.Serializer.fromJson(nbt.getString("CustomName"));
+            this.customName = Text.Serialization.fromJson(nbt.getString("CustomName"), registries);
         }
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
         this.lock.writeNbt(nbt);
         if (this.customName != null) {
-            nbt.putString("CustomName", Text.Serializer.toJson(this.customName));
+            nbt.putString("CustomName", Text.Serialization.toJsonString(this.customName, registries));
         }
     }
 
@@ -82,7 +82,7 @@ public abstract class AbstractConsoleBlockEntity extends InteriorLinkableBlockEn
             return true;
         }
         player.sendMessage(Text.translatable("container.isLocked", containerName), true);
-        player.playSound(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0f, 1.0f);
+        player.playSound(SoundEvents.BLOCK_CHEST_LOCKED, 1.0f, 1.0f);
         return false;
     }
 

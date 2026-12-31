@@ -34,6 +34,8 @@ import org.joml.Vector3f;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -44,6 +46,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustColorTransitionParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
@@ -91,15 +94,16 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
 
         nbt.putString("type", this.getTypeSchema().id().toString());
         nbt.putString("variant", this.getVariant().id().toString());
-        Inventories.writeNbt(nbt, this.inventory);
-        if (this.sonicScrewdriver != null) {
-            nbt.put("sonic_screwdriver", this.sonicScrewdriver.writeNbt(new NbtCompound()));
+        Inventories.writeNbt(nbt, this.inventory, registries);
+        if (!this.sonicScrewdriver.isEmpty()) {
+            nbt.put("sonic_screwdriver", this.sonicScrewdriver.encode(registries));
         }
+
 
         NbtCompound controlNbt = new NbtCompound();
 
@@ -160,19 +164,16 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
 
         this.setType(ConsoleRegistry.getInstance().get(Identifier.tryParse(nbt.getString("type"))));
 
         this.setVariant(ConsoleVariantRegistry.getInstance().get(Identifier.tryParse(nbt.getString("variant"))));
 
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
-        Inventories.readNbt(nbt, this.inventory);
-        if (nbt.contains("sonic_screwdriver")) {
-            this.sonicScrewdriver = ItemStack.fromNbt(nbt.getCompound("sonic_screwdriver"));
-        }
-
+        Inventories.readNbt(nbt, this.inventory, registries);
+        this.sonicScrewdriver = ItemStack.fromNbtOrEmpty(registries, nbt.getCompound("sonic_screwdriver"));
         if (!nbt.contains("ControlStates", NbtCompound.COMPOUND_TYPE)) return;
 
         NbtCompound controlStatesNbt = nbt.getCompound("ControlStates");
@@ -202,14 +203,12 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        if (world.getRegistryKey().equals(World.OVERWORLD)) {
-            return super.toInitialChunkDataNbt();
-        }
-        // only when they're gone, this runs on every sync too
-        if (this.controlEntities.isEmpty() || this.controlEntities.stream().anyMatch(Entity::isRemoved))
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        if (!world.getRegistryKey().equals(World.OVERWORLD)
+                && (this.controlEntities.isEmpty() || this.controlEntities.stream().anyMatch(Entity::isRemoved)))
             this.markNeedsControl();
-        return super.toInitialChunkDataNbt();
+
+        return super.toInitialChunkDataNbt(registries);
     }
 
     public ConsoleTypeSchema getTypeSchema() {
@@ -258,13 +257,14 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
         }
 
         if (itemStack.getItem() instanceof ChargedZeitonCrystalItem) {
-            NbtCompound nbt = itemStack.getOrCreateNbt();
+            NbtCompound nbt = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
             if (!nbt.contains(ChargedZeitonCrystalItem.FUEL_KEY))
                 return;
 
             this.tardis().get().addFuel(nbt.getDouble(ChargedZeitonCrystalItem.FUEL_KEY));
-            nbt.putDouble(ChargedZeitonCrystalItem.FUEL_KEY, 0);
+            NbtComponent.set(DataComponentTypes.CUSTOM_DATA, itemStack,
+                    data -> data.putDouble(ChargedZeitonCrystalItem.FUEL_KEY, 0));
         }
     }
 
@@ -507,9 +507,8 @@ public class ConsoleBlockEntity extends AbstractConsoleBlockEntity implements Bl
 
     @Override
     public ItemStack removeStack(int slot) {
-        return this.getInventory().remove(slot);
+        return Inventories.removeStack(this.inventory, slot);
     }
-
     @Override
     public void setStack(int slot, ItemStack stack) {
         this.getInventory().set(slot, stack);

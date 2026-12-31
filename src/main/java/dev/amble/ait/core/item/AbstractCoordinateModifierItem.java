@@ -11,11 +11,12 @@ import dev.amble.ait.core.world.TardisServerWorld;
 import dev.amble.ait.data.Waypoint;
 import dev.amble.lib.data.CachedDirectedGlobalPos;
 import dev.amble.lib.data.DirectedGlobalPos;
-import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.text.Text;
@@ -33,22 +34,16 @@ public abstract class AbstractCoordinateModifierItem extends Item {
     }
 
     @Override
-    public ItemStack getDefaultStack() {
-        return super.getDefaultStack();
-    }
-
-    @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
 
         addShiftHiddenTooltip(stack, tooltip, tooltips -> {
-            NbtCompound main = stack.getOrCreateNbt();
+            NbtCompound main = getData(stack);
 
             if (!main.contains(POS_KEY))
                 return;
 
-            NbtCompound nbt = main.getCompound(POS_KEY);
-            DirectedGlobalPos globalPos = DirectedGlobalPos.fromNbt(nbt);
+            DirectedGlobalPos globalPos = DirectedGlobalPos.fromNbt(main.getCompound(POS_KEY));
 
             BlockPos pos = globalPos.getPos();
             String dir = DirectionControl.rotationToDirection(globalPos.getRotation());
@@ -75,32 +70,35 @@ public abstract class AbstractCoordinateModifierItem extends Item {
         setPos(stack, pos.getPos());
 
         if (pos.hasName())
-            stack.setCustomName(Text.literal(pos.name()));
+            stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(pos.name()));
 
         return stack;
     }
 
     public static CachedDirectedGlobalPos getPos(ItemStack stack) {
-        NbtCompound nbt = stack.getOrCreateNbt();
+        NbtCompound nbt = getData(stack);
 
         if (!nbt.contains(POS_KEY))
             return null;
 
         CachedDirectedGlobalPos cached = CachedDirectedGlobalPos.fromNbt(nbt.getCompound(POS_KEY));
-        if (cached.getWorld() instanceof TardisServerWorld) {
+
+        if (cached.getWorld() instanceof TardisServerWorld)
             cached = CachedDirectedGlobalPos.create(TardisServerWorld.OVERWORLD, cached.getPos(), cached.getRotation());
-        }
 
         return cached;
     }
 
     public static void setPos(ItemStack stack, DirectedGlobalPos pos) {
-        NbtCompound nbt = stack.getOrCreateNbt();
         if (pos == null) return;
         CachedDirectedGlobalPos cached = CachedDirectedGlobalPos.create(pos.getDimension(), pos.getPos(), pos.getRotation());
-        if (cached.getWorld() instanceof TardisServerWorld) {
-            cached = CachedDirectedGlobalPos.create(TardisServerWorld.OVERWORLD, cached.getPos(), cached.getRotation());
-        }
-        nbt.put(POS_KEY, cached.toNbt());
+        if (cached.getWorld() instanceof TardisServerWorld) cached = CachedDirectedGlobalPos.create(TardisServerWorld.OVERWORLD, cached.getPos(), cached.getRotation());
+
+        NbtCompound posNbt = cached.toNbt();
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.put(POS_KEY, posNbt));
+    }
+
+    private static NbtCompound getData(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
     }
 }

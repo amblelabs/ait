@@ -208,20 +208,14 @@ public class EnvironmentProjectorScreen extends TardisScreen {
         );
         this.enabledLabel.alignRight();
         this.addDrawable(this.enabledLabel);
-        this.enabledCheckbox = this.addDrawableChild(new CheckboxWidget(
-                checkboxX,
-                (height / 2 - 53),
-                20, 20,
-                Text.empty(),
-                enabled
-        ) {@Override
-            public void onPress() {
-                super.onPress();
-                boolean checked = this.isChecked();
-                EnvironmentProjectorScreen.this.enabledLabel.setMessage(EnvironmentProjectorScreen.this.projectorText(
-                        checked ? "enabled.on" : "enabled.off"));
-                AITMod.sendProjectorToggle(projectorPos, checked);
-            }});
+        this.enabledCheckbox = this.addDrawableChild(CheckboxWidget.builder(Text.empty(), this.textRenderer)
+                .pos(checkboxX, height / 2 - 53)
+                .checked(enabled)
+                .callback((checkbox, checked) -> {
+                    this.enabledLabel.setMessage(this.projectorText(checked ? "enabled.on" : "enabled.off"));
+                    AITMod.sendProjectorToggle(projectorPos, checked);
+                })
+                .build());
         Text currentLabel = this.projectorText("current");
         this.addDrawable(new TextWidget(
                 (width / 2 - this.textRenderer.getWidth(currentLabel) / 2 - 72),
@@ -296,5 +290,9 @@ public class EnvironmentProjectorScreen extends TardisScreen {
         } else {
             context.drawTexture(DIRECTION_TEXTURE, left, top, 0, 0, bgWidth, bgHeight);
         }
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
     }
 }

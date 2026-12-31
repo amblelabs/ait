@@ -31,12 +31,9 @@ public class DatapackCategory extends ExteriorCategorySchema {
     public static DatapackCategory fromJson(JsonObject json) {
         AtomicReference<DatapackCategory> created = new AtomicReference<>();
 
-        CODEC.decode(JsonOps.INSTANCE, json).get().ifLeft(var -> {
-            created.set((DatapackCategory) var.getFirst());
-        }).ifRight(err -> {
-            created.set(null);
-            AITMod.LOGGER.error("Error decoding datapack category: " + err);
-        });
+        CODEC.decode(JsonOps.INSTANCE, json)
+                .ifSuccess(category -> created.set((DatapackCategory) category.getFirst()))
+                .ifError(err -> AITMod.LOGGER.error("Error decoding datapack category: {}", err.message()));
 
         return created.get();
     }

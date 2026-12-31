@@ -21,6 +21,7 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -39,16 +40,15 @@ public class ArtronCollectorBlockEntity extends FluidLinkBlockEntity implements 
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         nbt.putDouble("artronAmount", this.artronAmount);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registry) {
         if (nbt.contains("artronAmount"))
             this.setCurrentFuel(nbt.getDouble("artronAmount"));
-        super.readNbt(nbt);
+        super.readNbt(nbt, registry);
     }
 
     public void useOn(World world, boolean sneaking, PlayerEntity player) {
@@ -99,8 +99,8 @@ public class ArtronCollectorBlockEntity extends FluidLinkBlockEntity implements 
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        NbtCompound nbtCompound = super.toInitialChunkDataNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        NbtCompound nbtCompound = super.toInitialChunkDataNbt(registries);
         nbtCompound.putDouble("artronAmount", this.artronAmount);
         return nbtCompound;
     }

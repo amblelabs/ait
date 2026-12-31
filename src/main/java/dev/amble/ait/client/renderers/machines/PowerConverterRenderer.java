@@ -17,7 +17,7 @@ import net.minecraft.util.math.RotationAxis;
 
 public class PowerConverterRenderer<T extends PowerConverterBlock.BlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final Identifier TEXTURE = new Identifier(AITMod.MOD_ID,
+    public static final Identifier TEXTURE = AITMod.id(
             ("textures/blockentities/machines/power_converter.png"));;
     private final PowerConverterModel model;
 
@@ -40,7 +40,7 @@ public class PowerConverterRenderer<T extends PowerConverterBlock.BlockEntity> i
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180));
 
         this.model.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE)),
-                light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                light, overlay);
 
         matrices.pop();
     }

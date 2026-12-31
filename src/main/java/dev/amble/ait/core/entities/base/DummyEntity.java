@@ -1,25 +1,16 @@
 package dev.amble.ait.core.entities.base;
 
-import java.util.Collections;
-
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.ItemStack;
+import net.minecraft.entity.data.DataTracker;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class DummyEntity extends Entity {
 
-    private static final Iterable<ItemStack> ARMOR = Collections.singleton(ItemStack.EMPTY);
-
     public DummyEntity(EntityType<?> type, World world) {
         super(type, world);
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorItems() {
-        return ARMOR;
     }
 
     @Override
@@ -53,7 +44,7 @@ public abstract class DummyEntity extends Entity {
     }
 
     @Override
-    protected void initDataTracker() {
+    protected void initDataTracker(DataTracker.Builder builder) {
     }
 
     @Override

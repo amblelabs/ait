@@ -13,19 +13,18 @@ import dev.amble.ait.core.tardis.control.impl.SecurityControl;
 import dev.amble.ait.core.tardis.manager.ServerTardisManager;
 import dev.amble.ait.data.properties.bool.BoolProperty;
 import dev.amble.ait.data.properties.bool.BoolValue;
+import dev.amble.ait.networking.payloads.compat.BroadcastPayload;
+import dev.amble.ait.networking.payloads.compat.CallTracingPayload;
 import dev.amble.ait.registry.impl.TardisComponentRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 public class CommsHandler extends KeyedTardisComponent {
 
     public static final IdLike ID = new AbstractId<>("COMMS", CommsHandler::new, CommsHandler.class);
 
-    public static final Identifier BROADCAST = AITMod.id("tardis_broadcast");
     public static final Identifier CALL_TRACING = AITMod.id("call_tracing");
 
     private static final BoolProperty TRACEABLE = new BoolProperty("call_tracing", true);
@@ -51,15 +50,13 @@ public class CommsHandler extends KeyedTardisComponent {
         TardisPhones.init();
         RotaryPhones.init();
 
-        ServerPlayNetworking.registerGlobalReceiver(BROADCAST, ServerTardisManager.receiveTardis(
-                SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) ->
-                        server.execute(() -> AITVoiceChatBroadcast.toggle(player, tardis)))));
+        ServerPlayNetworking.registerGlobalReceiver(BroadcastPayload.ID, ServerTardisManager.receiveTardis(
+                SecurityControl.withLoyaltyCheck((tardis, player, payload) ->
+                        AITVoiceChatBroadcast.toggle(player, tardis))));
 
-        ServerPlayNetworking.registerGlobalReceiver(CALL_TRACING, ServerTardisManager.receiveTardis(
-                SecurityControl.withLoyaltyCheck((tardis, server, player, handler, buf, responseSender) -> {
-                    boolean traceable = buf.readBoolean();
-                    server.execute(() -> of(tardis).callTracing().set(traceable));
-                })));
+        ServerPlayNetworking.registerGlobalReceiver(CallTracingPayload.ID, ServerTardisManager.receiveTardis(
+                SecurityControl.withLoyaltyCheck((tardis, player, payload) ->
+                        of(tardis).callTracing().set(payload.traceable()))));
     }
 
     public static void clientInit() {
@@ -69,9 +66,7 @@ public class CommsHandler extends KeyedTardisComponent {
     }
 
     public static void sendBroadcastToggle(Tardis tardis) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(tardis.getUuid());
-        ClientPlayNetworking.send(BROADCAST, buf);
+        ClientPlayNetworking.send(new BroadcastPayload(tardis.getUuid()));
     }
 
     @Override

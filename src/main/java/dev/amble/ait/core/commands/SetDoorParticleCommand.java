@@ -15,6 +15,7 @@ import dev.amble.ait.core.tardis.ServerTardis;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.ParticleEffectArgumentType;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 
@@ -32,7 +33,7 @@ public class SetDoorParticleCommand {
         tardis.door().setDoorParticles(particle);
 
         source.sendFeedback(
-                () -> Text.translatableWithFallback("command.ait.door_particle.done", "Particle of [%s] set to [%s]", tardis.getUuid(), particle.asString()),
+                () -> Text.translatableWithFallback("command.ait.door_particle.done", "Particle of [%s] set to [%s]", tardis.getUuid(), Registries.PARTICLE_TYPE.getId(particle.getType()).toString()),
                 true);
 
         return Command.SINGLE_SUCCESS;
