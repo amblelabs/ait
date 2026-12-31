@@ -194,7 +194,7 @@ public class TardisServerWorld extends MultiDimServerWorld {
     }
 
     public static boolean isTardisDimension(RegistryKey<World> key) {
-        return NAMESPACE.equals(key.getValue().getNamespace());
+        return key != null && NAMESPACE.equals(key.getValue().getNamespace());
     }
 
     public static boolean isTardisDimension(World world) {
